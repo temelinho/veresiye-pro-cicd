@@ -1,0 +1,21 @@
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><c:out value="${pageTitle}"/> · Veresiye Pro</title>
+    <link rel="stylesheet" href="${ctx}/static/app.css">
+</head>
+<body>
+<header class="topbar">
+    <a id="brand" class="brand" href="${ctx}/">📒 Veresiye Pro</a>
+    <span class="tagline">Esnaf Cari Takip</span>
+</header>
+<main>
+<c:if test="${not empty flash}">
+    <div id="flash" class="alert ${flash.type == 'error' ? 'error' : 'success'}" role="status"><c:out value="${flash.message}"/></div>
+</c:if>
+<c:if test="${not empty error}">
+    <div id="form-error" class="alert error" role="alert"><c:out value="${error}"/></div>
+</c:if>

@@ -1,0 +1,257 @@
+package com.veresiyepro.web.api;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.veresiyepro.App;
+import com.veresiyepro.model.CustomerAccount;
+import com.veresiyepro.model.LedgerEntry;
+import com.veresiyepro.model.LedgerSummary;
+import com.veresiyepro.service.BusinessRuleException;
+import com.veresiyepro.service.NotFoundException;
+import com.veresiyepro.service.ValidationException;
+import com.veresiyepro.web.AppContextListener;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+/**
+ * JSON REST API. Uç noktalar docs/api.md dosyasında belgelenmiştir.
+ *
+ * <pre>
+ * GET    /api/customers?q=          müşteriler + bakiyeler
+ * POST   /api/customers             yeni müşteri
+ * GET    /api/customers/{id}        müşteri hesabı
+ * DELETE /api/customers/{id}        müşteri sil (bakiye 0 ise)
+ * GET    /api/customers/{id}/entries  hareket geçmişi
+ * POST   /api/customers/{id}/entries  veresiye / tahsilat
+ * GET    /api/summary               toplam alacak özeti
+ * </pre>
+ */
+@WebServlet("/api/*")
+public class ApiServlet extends HttpServlet {
+
+    private static final Logger LOG = Logger.getLogger(ApiServlet.class.getName());
+    private static final ObjectMapper MAPPER = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
+            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+
+    @Override
+    protected void service(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        String path = req.getPathInfo() == null ? "/" : req.getPathInfo();
+        try {
+            route(req.getMethod(), path.split("/"), req, resp);
+        } catch (ValidationException e) {
+            error(resp, 400, "VALIDATION_ERROR", e.getMessage(), e.getField());
+        } catch (BusinessRuleException e) {
+            error(resp, 409, e.getCode(), e.getMessage(), null);
+        } catch (NotFoundException e) {
+            error(resp, 404, "NOT_FOUND", e.getMessage(), null);
+        } catch (MethodNotAllowed e) {
+            resp.setHeader("Allow", e.allowed);
+            error(resp, 405, e.code, e.getMessage(), null);
+        } catch (BadRequest e) {
+            error(resp, 400, e.code, e.getMessage(), null);
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "Beklenmeyen hata: " + req.getMethod() + " " + req.getRequestURI(), e);
+            error(resp, 500, "INTERNAL_ERROR", "Beklenmeyen bir hata oluştu", null);
+        }
+    }
+
+    private void route(String method, String[] p, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        // p[0] her zaman "" (yol "/" ile başlar)
+        if (p.length == 2 && p[1].equals("summary")) {
+            requireMethod(method, "GET");
+            write(resp, 200, summaryJson(app().ledger().summary()));
+            return;
+        }
+        if (p.length >= 2 && p[1].equals("customers")) {
+            if (p.length == 2) {
+                customers(method, req, resp);
+                return;
+            }
+            long id = parseId(p[2]);
+            if (p.length == 3) {
+                customer(method, id, resp);
+                return;
+            }
+            if (p.length == 4 && p[3].equals("entries")) {
+                entries(method, id, req, resp);
+                return;
+            }
+        }
+        error(resp, 404, "NOT_FOUND", "Böyle bir API uç noktası yok: " + req.getPathInfo(), null);
+    }
+
+    private void customers(String method, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (method.equals("GET")) {
+            List<Map<String, Object>> list = app().customers().listAccounts(req.getParameter("q")).stream()
+                    .map(ApiServlet::accountJson).toList();
+            write(resp, 200, list);
+        } else if (method.equals("POST")) {
+            JsonNode body = readBody(req);
+            CustomerAccount created = app().customers().register(
+                    text(body, "fullName"), text(body, "phone"), text(body, "creditLimit"));
+            resp.setHeader("Location", req.getContextPath() + "/api/customers/" + created.customer().id());
+            write(resp, 201, accountJson(created));
+        } else {
+            throw new MethodNotAllowed("GET, POST");
+        }
+    }
+
+    private void customer(String method, long id, HttpServletResponse resp) throws IOException {
+        if (method.equals("GET")) {
+            write(resp, 200, accountJson(app().customers().getAccount(id)));
+        } else if (method.equals("DELETE")) {
+            app().customers().delete(id);
+            resp.setStatus(204);
+        } else {
+            throw new MethodNotAllowed("GET, DELETE");
+        }
+    }
+
+    private void entries(String method, long id, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (method.equals("GET")) {
+            write(resp, 200, app().ledger().history(id).stream().map(ApiServlet::entryJson).toList());
+        } else if (method.equals("POST")) {
+            JsonNode body = readBody(req);
+            LedgerEntry entry = app().ledger().record(id, text(body, "type"), text(body, "amount"),
+                    text(body, "description"));
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("entry", entryJson(entry));
+            result.put("balance", app().ledger().balanceOf(id));
+            write(resp, 201, result);
+        } else {
+            throw new MethodNotAllowed("GET, POST");
+        }
+    }
+
+    // ---- JSON dönüşümleri ----
+
+    static Map<String, Object> accountJson(CustomerAccount a) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", a.customer().id());
+        m.put("fullName", a.customer().fullName());
+        m.put("phone", a.customer().phone());
+        m.put("creditLimit", a.customer().creditLimit());
+        m.put("balance", a.balance());
+        m.put("remainingLimit", a.getRemainingLimit());
+        m.put("createdAt", a.customer().createdAt());
+        return m;
+    }
+
+    static Map<String, Object> entryJson(LedgerEntry e) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", e.id());
+        m.put("customerId", e.customerId());
+        m.put("type", e.type().name());
+        m.put("amount", e.amount());
+        m.put("description", e.description());
+        m.put("createdAt", e.createdAt());
+        return m;
+    }
+
+    static Map<String, Object> summaryJson(LedgerSummary s) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("totalReceivable", s.totalReceivable());
+        m.put("debtorCount", s.debtorCount());
+        m.put("customerCount", s.customerCount());
+        return m;
+    }
+
+    // ---- yardımcılar ----
+
+    private App app() {
+        return (App) getServletContext().getAttribute(AppContextListener.APP_ATTRIBUTE);
+    }
+
+    private static JsonNode readBody(HttpServletRequest req) throws IOException {
+        try {
+            JsonNode node = MAPPER.readTree(req.getInputStream());
+            if (node == null || !node.isObject()) {
+                throw new BadRequest("INVALID_JSON", "İstek gövdesi bir JSON nesnesi olmalı");
+            }
+            return node;
+        } catch (JsonProcessingException e) {
+            throw new BadRequest("INVALID_JSON", "İstek gövdesi geçerli bir JSON değil");
+        }
+    }
+
+    /** Alanı metin olarak okur; sayı gelirse metne çevirir, yoksa null döner. */
+    private static String text(JsonNode body, String field) {
+        JsonNode v = body.get(field);
+        if (v == null || v.isNull()) {
+            return null;
+        }
+        if (v.isTextual()) {
+            return v.textValue();
+        }
+        if (v.isNumber()) {
+            return v.decimalValue().toPlainString();
+        }
+        throw new ValidationException(field, field + " alanı metin veya sayı olmalı");
+    }
+
+    private static long parseId(String raw) {
+        try {
+            long id = Long.parseLong(raw);
+            if (id > 0) {
+                return id;
+            }
+        } catch (NumberFormatException ignored) {
+            // aşağıda
+        }
+        throw new BadRequest("INVALID_ID", "Geçersiz müşteri numarası: " + raw);
+    }
+
+    private static void requireMethod(String method, String allowed) {
+        if (!method.equals(allowed)) {
+            throw new MethodNotAllowed(allowed);
+        }
+    }
+
+    private static void write(HttpServletResponse resp, int status, Object body) throws IOException {
+        resp.setStatus(status);
+        resp.setContentType("application/json;charset=UTF-8");
+        MAPPER.writeValue(resp.getOutputStream(), body);
+    }
+
+    private static void error(HttpServletResponse resp, int status, String code, String message, String field)
+            throws IOException {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("error", code);
+        body.put("message", message);
+        if (field != null) {
+            body.put("field", field);
+        }
+        write(resp, status, body);
+    }
+
+    private static class BadRequest extends RuntimeException {
+        final String code;
+
+        BadRequest(String code, String message) {
+            super(message);
+            this.code = code;
+        }
+    }
+
+    private static class MethodNotAllowed extends BadRequest {
+        final String allowed;
+
+        MethodNotAllowed(String allowed) {
+            super("METHOD_NOT_ALLOWED", "Bu uç nokta için izin verilen metotlar: " + allowed);
+            this.allowed = allowed;
+        }
+    }
+}

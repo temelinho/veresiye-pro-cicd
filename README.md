@@ -1,0 +1,70 @@
+# 📒 Veresiye Pro – AI Destekli Esnaf Cari Takip ve Test Otomasyonu
+
+Esnafların müşteri, borç (veresiye) ve tahsilat kayıtlarını takip ettiği **Java (Jakarta EE)** web uygulaması.
+Proje, Yazılım Doğrulama ve Geçerleme dersi kapsamında uçtan uca bir CI/CD ve test otomasyonu altyapısı kurmayı hedefler:
+
+```
+Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test → Deploy
+```
+
+## Teknolojiler
+
+| Katman | Araç |
+|---|---|
+| Uygulama | Jakarta EE 10 (Servlet 6, JSP/JSTL), Tomcat 10.1, Java 17 |
+| Veritabanı | H2 + JDBC |
+| Unit test | JUnit 5, Mockito, AssertJ, JaCoCo |
+| Integration test | JUnit 5 + gerçek H2 veritabanı + gömülü Tomcat |
+| E2E test | Selenium WebDriver (headless Chrome) |
+| AI Agent test | Ücretsiz LLM (Groq / Gemini) veya yerel Ollama |
+| CI/CD | GitHub Actions, Docker |
+
+## Fonksiyonel gereksinimler
+
+| Kod | Gereksinim |
+|---|---|
+| FR-01 | Müşteri ekleme: ad zorunlu (2–100 karakter), telefon isteğe bağlı ama girilirse geçerli cep numarası (05XXXXXXXXX biçimine normalleştirilir) |
+| FR-02 | Aynı telefon numarasıyla ikinci müşteri eklenemez |
+| FR-03 | Müşteri listesi güncel bakiyeyle gösterilir; ad (Türkçe harf duyarsız) veya telefonla aranabilir |
+| FR-04 | Veresiye (borç) yazma: tutar > 0, en fazla 2 ondalık, en fazla 1.000.000 ₺; açıklama en fazla 200 karakter |
+| FR-05 | Tahsilat: borcu olmayan müşteriden tahsilat alınamaz, tahsilat mevcut borcu aşamaz |
+| FR-06 | Bakiye = toplam borç − toplam tahsilat |
+| FR-07 | Veresiye limiti tanımlıysa (0 = limitsiz) bakiye limiti aşamaz |
+| FR-08 | Bakiyesi sıfır olmayan müşteri silinemez |
+| FR-09 | Hareket geçmişi yeniden eskiye listelenir |
+| FR-10 | Özet: toplam alacak, borçlu müşteri sayısı, toplam müşteri sayısı |
+| FR-11 | `/health` uç noktası uygulama ve veritabanı durumunu döner |
+| FR-12 | Tutarlar Türkçe yazımla girilebilir (`1.250,50`) |
+
+## REST API
+
+| Metot | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/customers?q=` | Müşteriler ve bakiyeleri |
+| POST | `/api/customers` | Yeni müşteri `{fullName, phone, creditLimit}` |
+| GET | `/api/customers/{id}` | Müşteri hesabı |
+| DELETE | `/api/customers/{id}` | Müşteriyi sil (bakiye 0 ise) |
+| GET | `/api/customers/{id}/entries` | Hareket geçmişi |
+| POST | `/api/customers/{id}/entries` | Veresiye / tahsilat `{type: DEBT\|PAYMENT, amount, description}` |
+| GET | `/api/summary` | Toplam alacak özeti |
+| GET | `/health` | Sağlık kontrolü |
+
+Hata kodları: `400` geçersiz girdi, `404` kayıt yok, `409` iş kuralı ihlali (ör. `PAYMENT_EXCEEDS_DEBT`).
+
+## Çalıştırma
+
+Gereksinim: JDK 17. Maven kurulu olmasına gerek yok (Maven Wrapper).
+
+```powershell
+.\mvnw.cmd test        # unit testler
+.\mvnw.cmd package     # WAR üretir: target/veresiye-pro.war
+```
+
+## Durum
+
+- [x] Uygulama (model, JDBC, servis, servlet, JSP, REST API)
+- [x] Unit testler (JUnit 5 + Mockito, parametreli testler)
+- [ ] Integration testler
+- [ ] Selenium E2E testler
+- [ ] AI test ajanı
+- [ ] GitHub Actions pipeline + deploy

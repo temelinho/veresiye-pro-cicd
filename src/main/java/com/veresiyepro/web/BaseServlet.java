@@ -1,0 +1,61 @@
+package com.veresiyepro.web;
+
+import com.veresiyepro.App;
+import com.veresiyepro.service.NotFoundException;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+
+/** HTML sayfaları üreten servlet'ler için ortak yardımcılar. */
+abstract class BaseServlet extends HttpServlet {
+
+    protected App app() {
+        return (App) getServletContext().getAttribute(AppContextListener.APP_ATTRIBUTE);
+    }
+
+    protected void render(HttpServletRequest req, HttpServletResponse resp, String view)
+            throws ServletException, IOException {
+        HttpSession session = req.getSession(false);
+        if (session != null && session.getAttribute("flash") != null) {
+            req.setAttribute("flash", session.getAttribute("flash"));
+            session.removeAttribute("flash");
+        }
+        req.setAttribute("appVersion", app().version());
+        req.getRequestDispatcher("/WEB-INF/views/" + view + ".jsp").forward(req, resp);
+    }
+
+    protected void flash(HttpServletRequest req, String type, String message) {
+        req.getSession().setAttribute("flash", new Flash(type, message));
+    }
+
+    protected void redirect(HttpServletRequest req, HttpServletResponse resp, String path) throws IOException {
+        resp.sendRedirect(req.getContextPath() + path);
+    }
+
+    /** Formda girilen değerleri hata sonrası sayfada yeniden göstermek için. */
+    protected Map<String, String> formValues(HttpServletRequest req, String... names) {
+        Map<String, String> form = new HashMap<>();
+        for (String name : names) {
+            form.put(name, req.getParameter(name));
+        }
+        return form;
+    }
+
+    protected static long parseId(String raw) {
+        try {
+            long id = Long.parseLong(raw == null ? "" : raw.trim());
+            if (id > 0) {
+                return id;
+            }
+        } catch (NumberFormatException ignored) {
+            // aşağıda NotFound fırlatılır
+        }
+        throw new NotFoundException("Geçersiz müşteri numarası: " + raw);
+    }
+}

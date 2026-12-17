@@ -1,0 +1,4 @@
+</main>
+<footer class="footer">Veresiye Pro · sürüm <span id="app-version"><c:out value="${appVersion}"/></span></footer>
+</body>
+</html>
