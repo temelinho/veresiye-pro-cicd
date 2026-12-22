@@ -37,6 +37,7 @@ Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test �
 | FR-12 | Tutarlar Türkçe yazımla girilebilir (`1.250,50`) |
 | FR-13 | Müşterinin adı, telefonu ve limiti düzenlenebilir; başka müşterinin numarası verilemez, limit mevcut borcun altına indirilebilir |
 | FR-14 | Hatalı hareket iptal edilebilir: kayıt silinmez, bakiyeye katılmaz; tahsilatı alınmış veresiye, tahsilat iptal edilmeden iptal edilemez |
+| FR-15 | Müşteri silme ve hareket iptali, kullanıcı onayladıktan sonra yapılır |
 
 ## REST API
 

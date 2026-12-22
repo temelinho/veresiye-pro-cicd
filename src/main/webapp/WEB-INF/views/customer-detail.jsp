@@ -61,7 +61,8 @@
             <button id="save-entry" type="submit">Kaydet</button>
         </form>
 
-        <form id="delete-form" class="danger-zone" method="post" action="${ctx}/customers/delete">
+        <form id="delete-form" class="danger-zone" method="post" action="${ctx}/customers/delete"
+              data-confirm="<c:out value='${cust.fullName}'/> ve tüm hesap geçmişi kalıcı olarak silinecek. Emin misiniz?">
             <input type="hidden" name="id" value="${cust.id}">
             <button id="delete-customer" class="danger" type="submit">Müşteriyi Sil</button>
             <small>Yalnızca bakiyesi sıfır olan müşteri silinebilir.</small>
@@ -91,7 +92,8 @@
                                 <c:choose>
                                     <c:when test="${e.cancelled}"><span class="badge">İptal edildi</span></c:when>
                                     <c:otherwise>
-                                        <form class="cancel-form" method="post" action="${ctx}/customers/entries/cancel">
+                                        <form class="cancel-form" method="post" action="${ctx}/customers/entries/cancel"
+                                              data-confirm="Bu hareket iptal edilecek ve bakiyeye katılmayacak. Emin misiniz?">
                                             <input type="hidden" name="customerId" value="${cust.id}">
                                             <input type="hidden" name="entryId" value="${e.id}">
                                             <button class="link-button cancel-entry" type="submit">İptal et</button>

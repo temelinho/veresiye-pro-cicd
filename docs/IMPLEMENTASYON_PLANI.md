@@ -62,7 +62,7 @@ Kurallar:
 
 #### 1.3 Silme onayı (FR-15)
 
-- [ ] "Müşteriyi Sil" ve "İptal et" için onay adımı
+- [x] "Müşteriyi Sil" ve "İptal et" için onay adımı
 
 #### 1.4 Giriş ekranı (FR-16)
 
