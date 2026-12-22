@@ -56,9 +56,14 @@ Hata kodları: `400` geçersiz girdi, `404` kayıt yok, `409` iş kuralı ihlali
 Gereksinim: JDK 17. Maven kurulu olmasına gerek yok (Maven Wrapper).
 
 ```powershell
+.\mvnw.cmd test-compile exec:java   # http://localhost:8080 (örnek kayıtlarla açılır)
 .\mvnw.cmd test        # unit testler
 .\mvnw.cmd package     # WAR üretir: target/veresiye-pro.war
 ```
+
+Port değiştirmek için `"-Dport=8090"` eklenir. Veriler varsayılan olarak bellekte tutulur ve uygulama kapanınca
+silinir. Kalıcı olması için `VERESIYE_DB_URL` ortam değişkenine bir dosya adresi verilir
+(ör. `jdbc:h2:file:./data/veresiye`).
 
 ## Durum
 

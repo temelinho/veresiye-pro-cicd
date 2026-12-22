@@ -61,3 +61,22 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   > hocanın iletisi doğrultusunda promptları ve commitleri saklayacağız ve prfesyonel şekilde çalışacağız(her doğru eklediğimizi push and commit)
 - **Sonuç:** Bu günlük ve README'deki çalışma düzeni eklendi.
 - **Commit:** `docs: prompt günlüğü ve çalışma düzeni eklendi`
+
+## 7 · Önce uygulama, sonra testler
+
+- **Tarih:** 2026-12-22 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > önce uygulamayı yazacağız ardından testleri uygulamanın bitmesi gerekiyor başta
+- **Sonuç:** Uygulama ilk kez çalıştırıldı, arayüz ve API gereksinimlere göre elle denendi. Bulunan ve düzeltilen hatalar:
+  1. API'de JSON sayısı `1.125` binlik ayraç sanılıp 1.125,00 ₺ borç yazılıyordu (bin kat fazla); artık 400 döner.
+  2. Üssü aşırı büyük sayılar (`1e999999999`) 500 hatası veriyordu; artık 400 döner.
+  3. Müşteri adı ve açıklamada kontrol karakterleri kabul ediliyordu; artık reddedilir.
+  4. Ortak başlık UTF-8 okunmadığı için bozuk karakter gösteriyordu.
+  5. Form adresleri doğrudan açılınca 405 sayfası çıkıyordu; artık ana sayfaya yönlendirilir.
+  6. 404 sayfasında Tomcat'in İngilizce mesajı görünüyordu.
+  7. Hareket tablosunda yalnızca tutar yerine tüm satır kırmızıydı.
+  8. İstek logu, yakalanmayan hatalarda durum kodunu yanlış yazabiliyordu (kod incelemesinde bulundu).
+
+  Unit testler (96) bu hataların hiçbirini yakalamamıştı. Test aşamasında 1-6 için kalıcı testler yazılacak.
+- **Commit:** `chore: yerel geliştirme sunucusu eklendi`, `fix: API sayı ayrıştırma ve girdi doğrulama hataları düzeltildi`,
+  `fix: arayüzdeki karakter, yönlendirme ve hata sayfası sorunları düzeltildi`
