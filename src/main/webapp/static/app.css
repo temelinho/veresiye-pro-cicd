@@ -57,6 +57,10 @@ button.danger { background: transparent; color: var(--debt); border: 1px solid v
 .danger-zone { margin-top: 22px; padding-top: 14px; border-top: 1px dashed var(--line); }
 .danger-zone small { display: block; color: var(--muted); margin-top: 6px; }
 
+.narrow { max-width: 480px; }
+.hint { display: block; color: var(--muted); margin-top: 6px; }
+.button-link { margin-left: 12px; }
+
 .search { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
 .search input { flex: 1; }
 .search button { margin-top: 0; }

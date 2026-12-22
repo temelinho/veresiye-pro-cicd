@@ -41,8 +41,8 @@ Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test �
 
 #### 1.1 Müşteri düzenleme (FR-13)
 
-- [ ] Müşteri kartına "Düzenle" formu: ad, telefon, limit
-- [ ] `PUT /api/customers/{id}`
+- [x] Müşteri kartından açılan "Düzenle" formu: ad, telefon, limit
+- [x] `PUT /api/customers/{id}`
 
 Kurallar:
 - FR-01 ve FR-02 kuralları geçerlidir; müşteri kendi telefon numarasını koruyabilir.

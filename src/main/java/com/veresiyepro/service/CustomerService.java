@@ -16,7 +16,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-/** Müşteri kaydı, listeleme/arama ve silme kuralları (FR-01, FR-02, FR-03, FR-08). */
+/** Müşteri kaydı, düzenleme, listeleme/arama ve silme kuralları (FR-01, FR-02, FR-03, FR-08, FR-13). */
 public class CustomerService {
 
     static final BigDecimal ZERO = BigDecimal.ZERO.setScale(2);
@@ -37,14 +37,42 @@ public class CustomerService {
         String normalizedPhone = PhoneNumbers.normalize(phone);
         BigDecimal limit = Money.parseOptional(creditLimit, "creditLimit");
         synchronized (entries) {
-            if (normalizedPhone != null && customers.findByPhone(normalizedPhone).isPresent()) {
-                throw new BusinessRuleException("DUPLICATE_PHONE",
-                        "Bu telefon numarasıyla kayıtlı bir müşteri zaten var: " + normalizedPhone);
-            }
+            requirePhoneAvailable(normalizedPhone, null);
             Customer saved = customers.save(
                     new Customer(null, name, normalizedPhone, limit, LocalDateTime.now(clock)));
             return new CustomerAccount(saved, ZERO);
         }
+    }
+
+    /**
+     * FR-13: ad, telefon ve limiti değiştirir.
+     *
+     * <p>Limit mevcut borcun altına inebilir; bu durumda borç limitin altına düşene kadar
+     * {@link LedgerService#recordDebt} yeni veresiyeyi reddeder.
+     */
+    public CustomerAccount update(long id, String fullName, String phone, String creditLimit) {
+        synchronized (entries) {
+            Customer current = customers.findById(id).orElseThrow(() -> NotFoundException.customer(id));
+            String name = Names.normalize(fullName);
+            String normalizedPhone = PhoneNumbers.normalize(phone);
+            BigDecimal limit = Money.parseOptional(creditLimit, "creditLimit");
+            requirePhoneAvailable(normalizedPhone, id);
+
+            Customer updated = new Customer(id, name, normalizedPhone, limit, current.createdAt());
+            customers.update(updated);
+            return new CustomerAccount(updated, entries.balanceOf(id));
+        }
+    }
+
+    /** FR-02: numara başka bir müşteride kayıtlıysa reddeder; müşterinin kendi numarası serbesttir. */
+    private void requirePhoneAvailable(String phone, Long ownId) {
+        if (phone == null) {
+            return;
+        }
+        customers.findByPhone(phone).filter(other -> !other.id().equals(ownId)).ifPresent(other -> {
+            throw new BusinessRuleException("DUPLICATE_PHONE",
+                    "Bu telefon numarasıyla kayıtlı bir müşteri zaten var: " + phone);
+        });
     }
 
     /**

@@ -100,7 +100,11 @@ public final class Money {
 
     /** 1250.5 -> "1.250,50 ₺" */
     public static String format(BigDecimal amount) {
-        DecimalFormat df = new DecimalFormat("#,##0.00", DecimalFormatSymbols.getInstance(TR));
-        return df.format(amount) + " ₺";
+        return formatPlain(amount) + " ₺";
+    }
+
+    /** 1250.5 -> "1.250,50"; form alanlarında kullanılır, {@link #parseOptional} ile geri okunabilir. */
+    public static String formatPlain(BigDecimal amount) {
+        return new DecimalFormat("#,##0.00", DecimalFormatSymbols.getInstance(TR)).format(amount);
     }
 }

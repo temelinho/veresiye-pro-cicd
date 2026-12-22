@@ -34,6 +34,7 @@ import java.util.logging.Logger;
  * GET    /api/customers?q=          müşteriler + bakiyeler
  * POST   /api/customers             yeni müşteri
  * GET    /api/customers/{id}        müşteri hesabı
+ * PUT    /api/customers/{id}        müşteri bilgilerini değiştir
  * DELETE /api/customers/{id}        müşteri sil (bakiye 0 ise)
  * GET    /api/customers/{id}/entries  hareket geçmişi
  * POST   /api/customers/{id}/entries  veresiye / tahsilat
@@ -86,7 +87,7 @@ public class ApiServlet extends HttpServlet {
             }
             long id = parseId(p[2]);
             if (p.length == 3) {
-                customer(method, id, resp);
+                customer(method, id, req, resp);
                 return;
             }
             if (p.length == 4 && p[3].equals("entries")) {
@@ -113,14 +114,18 @@ public class ApiServlet extends HttpServlet {
         }
     }
 
-    private void customer(String method, long id, HttpServletResponse resp) throws IOException {
+    private void customer(String method, long id, HttpServletRequest req, HttpServletResponse resp) throws IOException {
         if (method.equals("GET")) {
             write(resp, 200, accountJson(app().customers().getAccount(id)));
+        } else if (method.equals("PUT")) {
+            JsonNode body = readBody(req);
+            write(resp, 200, accountJson(app().customers().update(id,
+                    text(body, "fullName"), text(body, "phone"), text(body, "creditLimit"))));
         } else if (method.equals("DELETE")) {
             app().customers().delete(id);
             resp.setStatus(204);
         } else {
-            throw new MethodNotAllowed("GET, DELETE");
+            throw new MethodNotAllowed("GET, PUT, DELETE");
         }
     }
 

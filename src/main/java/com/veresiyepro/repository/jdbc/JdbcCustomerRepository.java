@@ -45,6 +45,21 @@ public class JdbcCustomerRepository implements CustomerRepository {
     }
 
     @Override
+    public boolean update(Customer c) {
+        String sql = "UPDATE customer SET full_name = ?, phone = ?, credit_limit = ? WHERE id = ?";
+        try (Connection con = dataSource.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, c.fullName());
+            ps.setString(2, c.phone());
+            ps.setBigDecimal(3, c.creditLimit());
+            ps.setLong(4, c.id());
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new DataAccessException("Müşteri güncellenemedi", e);
+        }
+    }
+
+    @Override
     public Optional<Customer> findById(long id) {
         return queryOne("SELECT " + COLUMNS + " FROM customer WHERE id = ?", ps -> ps.setLong(1, id));
     }

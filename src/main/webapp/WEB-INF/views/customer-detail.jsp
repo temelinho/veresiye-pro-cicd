@@ -10,7 +10,8 @@
 
 <section class="panel account">
     <h1 id="customer-name"><c:out value="${cust.fullName}"/></h1>
-    <p class="muted">Telefon: <span id="customer-phone"><c:out value="${cust.phone}" default="-"/></span></p>
+    <p class="muted">Telefon: <span id="customer-phone"><c:out value="${cust.phone}" default="-"/></span>
+        · <a id="edit-customer" href="${ctx}/customers/edit?id=${cust.id}">Düzenle</a></p>
     <div class="cards">
         <div class="card">
             <span class="label">Güncel Bakiye</span>

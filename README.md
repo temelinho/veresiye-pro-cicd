@@ -35,6 +35,7 @@ Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test �
 | FR-10 | Özet: toplam alacak, borçlu müşteri sayısı, toplam müşteri sayısı |
 | FR-11 | `/health` uç noktası uygulama ve veritabanı durumunu döner |
 | FR-12 | Tutarlar Türkçe yazımla girilebilir (`1.250,50`) |
+| FR-13 | Müşterinin adı, telefonu ve limiti düzenlenebilir; başka müşterinin numarası verilemez, limit mevcut borcun altına indirilebilir |
 
 ## REST API
 
@@ -43,6 +44,7 @@ Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test �
 | GET | `/api/customers?q=` | Müşteriler ve bakiyeleri |
 | POST | `/api/customers` | Yeni müşteri `{fullName, phone, creditLimit}` |
 | GET | `/api/customers/{id}` | Müşteri hesabı |
+| PUT | `/api/customers/{id}` | Müşteriyi güncelle `{fullName, phone, creditLimit}`; gönderilmeyen telefon ve limit silinir |
 | DELETE | `/api/customers/{id}` | Müşteriyi sil (bakiye 0 ise) |
 | GET | `/api/customers/{id}/entries` | Hareket geçmişi |
 | POST | `/api/customers/{id}/entries` | Veresiye / tahsilat `{type: DEBT\|PAYMENT, amount, description}` |
