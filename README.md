@@ -68,3 +68,10 @@ Gereksinim: JDK 17. Maven kurulu olmasına gerek yok (Maven Wrapper).
 - [ ] Selenium E2E testler
 - [ ] AI test ajanı
 - [ ] GitHub Actions pipeline + deploy
+
+## Çalışma düzeni
+
+- Her commit tek bir işi içerir. Kod değişiklikleri, ilgili testler geçtikten sonra commit'lenip gönderilir.
+- Commit başlıkları türüyle başlar: `feat` (özellik), `fix` (hata düzeltme), `test`, `docs`, `ci`, `refactor`, `chore`.
+- Test adları doğruladıkları gereksinimin kodunu taşır (ör. `[FR-05]`).
+- Yapay zekâya verilen promptlar ve sonuçları [docs/PROMPTLAR.md](docs/PROMPTLAR.md) dosyasında tutulur.
