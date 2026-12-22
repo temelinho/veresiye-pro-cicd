@@ -113,7 +113,10 @@ public class LedgerService {
         if (description == null || description.isBlank()) {
             return null;
         }
-        String d = description.trim();
+        String d = description.trim().replaceAll("\\s+", " ");
+        if (d.codePoints().anyMatch(Character::isISOControl)) {
+            throw new ValidationException("description", "Açıklama geçersiz karakter içeriyor");
+        }
         if (d.length() > MAX_DESCRIPTION) {
             throw new ValidationException("description", "Açıklama en fazla " + MAX_DESCRIPTION + " karakter olabilir");
         }

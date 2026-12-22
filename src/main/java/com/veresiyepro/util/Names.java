@@ -24,6 +24,9 @@ public final class Names {
             throw new ValidationException("fullName",
                     "Müşteri adı " + MIN_LENGTH + "-" + MAX_LENGTH + " karakter arasında olmalı");
         }
+        if (name.codePoints().anyMatch(Character::isISOControl)) {
+            throw new ValidationException("fullName", "Müşteri adı geçersiz karakter içeriyor");
+        }
         long letters = name.codePoints().filter(Character::isLetter).count();
         if (letters < MIN_LENGTH) {
             throw new ValidationException("fullName", "Müşteri adı en az 2 harf içermeli");

@@ -1,6 +1,7 @@
 package com.veresiyepro.web.api;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -19,6 +20,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,8 +44,10 @@ import java.util.logging.Logger;
 public class ApiServlet extends HttpServlet {
 
     private static final Logger LOG = Logger.getLogger(ApiServlet.class.getName());
+    private static final int MAX_NUMBER_DIGITS = 20;
     private static final ObjectMapper MAPPER = new ObjectMapper()
             .registerModule(new JavaTimeModule())
+            .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
     @Override
@@ -182,12 +186,13 @@ public class ApiServlet extends HttpServlet {
                 throw new BadRequest("INVALID_JSON", "İstek gövdesi bir JSON nesnesi olmalı");
             }
             return node;
-        } catch (JsonProcessingException e) {
+        } catch (JsonProcessingException | NumberFormatException e) {
+            // NumberFormatException: Jackson, üssü aşırı büyük sayılarda (1e99999999999) bunu fırlatıyor
             throw new BadRequest("INVALID_JSON", "İstek gövdesi geçerli bir JSON değil");
         }
     }
 
-    /** Alanı metin olarak okur; sayı gelirse metne çevirir, yoksa null döner. */
+    /** Alanı metin olarak okur; sayı gelirse Türkçe yazıma çevirir, yoksa null döner. */
     private static String text(JsonNode body, String field) {
         JsonNode v = body.get(field);
         if (v == null || v.isNull()) {
@@ -197,9 +202,21 @@ public class ApiServlet extends HttpServlet {
             return v.textValue();
         }
         if (v.isNumber()) {
-            return v.decimalValue().toPlainString();
+            return numberText(v.decimalValue(), field);
         }
         throw new ValidationException(field, field + " alanı metin veya sayı olmalı");
+    }
+
+    /**
+     * JSON sayısında nokta her zaman ondalık ayraçtır. Virgüle çevrilmezse 1.125 sayısı,
+     * metin olarak yazılan "1.125" gibi binlik ayraçlı (1125) sanılırdı.
+     */
+    private static String numberText(BigDecimal number, String field) {
+        boolean tooLarge = (long) number.precision() - number.scale() > MAX_NUMBER_DIGITS;
+        if (tooLarge || number.scale() > MAX_NUMBER_DIGITS) {
+            throw new ValidationException(field, field + " alanındaki sayı desteklenen aralığın dışında");
+        }
+        return number.toPlainString().replace('.', ',');
     }
 
     private static long parseId(String raw) {
