@@ -50,9 +50,9 @@ Kurallar:
 
 #### 1.2 Hatalı hareketi iptal etme (FR-14)
 
-- [ ] Hareket satırına "İptal et" düğmesi
-- [ ] `POST /api/customers/{id}/entries/{entryId}/cancel`
-- [ ] `ledger_entry` tablosuna `cancelled_at` sütunu
+- [x] Hareket satırına "İptal et" düğmesi
+- [x] `POST /api/customers/{id}/entries/{entryId}/cancel`
+- [x] `ledger_entry` tablosuna `cancelled_at` sütunu
 
 Kurallar:
 - Kayıt silinmez; "iptal edildi" olarak görünür ve bakiyeye katılmaz.

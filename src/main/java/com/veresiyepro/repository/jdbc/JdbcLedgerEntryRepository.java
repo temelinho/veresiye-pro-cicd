@@ -13,15 +13,20 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class JdbcLedgerEntryRepository implements LedgerEntryRepository {
 
     private static final String SIGNED_SUM =
-            "COALESCE(SUM(CASE WHEN entry_type = 'DEBT' THEN amount ELSE -amount END), 0)";
+            "COALESCE(SUM(CASE WHEN cancelled_at IS NOT NULL THEN 0 "
+                    + "WHEN entry_type = 'DEBT' THEN amount ELSE -amount END), 0)";
+    private static final String COLUMNS =
+            "id, customer_id, entry_type, amount, description, created_at, cancelled_at";
 
     private final DataSource dataSource;
 
@@ -51,8 +56,46 @@ public class JdbcLedgerEntryRepository implements LedgerEntryRepository {
     }
 
     @Override
+    public Optional<LedgerEntry> findById(long id) {
+        try (Connection con = dataSource.getConnection();
+             PreparedStatement ps = con.prepareStatement("SELECT " + COLUMNS + " FROM ledger_entry WHERE id = ?")) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
+            }
+        } catch (SQLException ex) {
+            throw new DataAccessException("Hareket okunamadı", ex);
+        }
+    }
+
+    @Override
+    public boolean cancel(long id, LocalDateTime cancelledAt) {
+        String sql = "UPDATE ledger_entry SET cancelled_at = ? WHERE id = ? AND cancelled_at IS NULL";
+        try (Connection con = dataSource.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setTimestamp(1, Timestamp.valueOf(cancelledAt));
+            ps.setLong(2, id);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException ex) {
+            throw new DataAccessException("Hareket iptal edilemedi", ex);
+        }
+    }
+
+    private static LedgerEntry map(ResultSet rs) throws SQLException {
+        Timestamp cancelledAt = rs.getTimestamp("cancelled_at");
+        return new LedgerEntry(
+                rs.getLong("id"),
+                rs.getLong("customer_id"),
+                EntryType.valueOf(rs.getString("entry_type")),
+                rs.getBigDecimal("amount"),
+                rs.getString("description"),
+                rs.getTimestamp("created_at").toLocalDateTime(),
+                cancelledAt == null ? null : cancelledAt.toLocalDateTime());
+    }
+
+    @Override
     public List<LedgerEntry> findByCustomerId(long customerId) {
-        String sql = "SELECT id, customer_id, entry_type, amount, description, created_at FROM ledger_entry "
+        String sql = "SELECT " + COLUMNS + " FROM ledger_entry "
                 + "WHERE customer_id = ? ORDER BY created_at DESC, id DESC";
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -60,13 +103,7 @@ public class JdbcLedgerEntryRepository implements LedgerEntryRepository {
             try (ResultSet rs = ps.executeQuery()) {
                 List<LedgerEntry> result = new ArrayList<>();
                 while (rs.next()) {
-                    result.add(new LedgerEntry(
-                            rs.getLong("id"),
-                            rs.getLong("customer_id"),
-                            EntryType.valueOf(rs.getString("entry_type")),
-                            rs.getBigDecimal("amount"),
-                            rs.getString("description"),
-                            rs.getTimestamp("created_at").toLocalDateTime()));
+                    result.add(map(rs));
                 }
                 return result;
             }

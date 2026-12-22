@@ -14,7 +14,11 @@ CREATE TABLE IF NOT EXISTS ledger_entry (
     amount      DECIMAL(12,2) NOT NULL CHECK (amount > 0),
     description VARCHAR(200),
     created_at  TIMESTAMP     NOT NULL,
+    cancelled_at TIMESTAMP,
     CONSTRAINT fk_entry_customer FOREIGN KEY (customer_id) REFERENCES customer (id)
 );
+
+-- İptal özelliğinden önce oluşturulmuş veritabanları için
+ALTER TABLE ledger_entry ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS idx_entry_customer ON ledger_entry (customer_id);

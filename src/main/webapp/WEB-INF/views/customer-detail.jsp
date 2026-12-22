@@ -77,15 +77,28 @@
             <c:otherwise>
                 <table id="entry-table">
                     <thead>
-                    <tr><th>Tarih</th><th>Tür</th><th>Açıklama</th><th class="num">Tutar</th></tr>
+                    <tr><th>Tarih</th><th>Tür</th><th>Açıklama</th><th class="num">Tutar</th><th><span class="sr-only">İşlem</span></th></tr>
                     </thead>
                     <tbody>
                     <c:forEach var="e" items="${entries}">
-                        <tr class="entry-row ${e.type == 'DEBT' ? 'debt' : 'payment'}" data-entry-type="${e.type}">
+                        <tr class="entry-row ${e.type == 'DEBT' ? 'debt' : 'payment'} ${e.cancelled ? 'cancelled' : ''}"
+                            data-entry-id="${e.id}" data-entry-type="${e.type}">
                             <td class="date">${e.createdAtText}</td>
                             <td class="type">${e.type.label}</td>
                             <td class="description"><c:out value="${e.description}" default="-"/></td>
                             <td class="num amount">${e.type == 'DEBT' ? '+' : '-'}<fmt:formatNumber value="${e.amount}" minFractionDigits="2" maxFractionDigits="2"/> ₺</td>
+                            <td class="actions">
+                                <c:choose>
+                                    <c:when test="${e.cancelled}"><span class="badge">İptal edildi</span></c:when>
+                                    <c:otherwise>
+                                        <form class="cancel-form" method="post" action="${ctx}/customers/entries/cancel">
+                                            <input type="hidden" name="customerId" value="${cust.id}">
+                                            <input type="hidden" name="entryId" value="${e.id}">
+                                            <button class="link-button cancel-entry" type="submit">İptal et</button>
+                                        </form>
+                                    </c:otherwise>
+                                </c:choose>
+                            </td>
                         </tr>
                     </c:forEach>
                     </tbody>

@@ -38,6 +38,7 @@ import java.util.logging.Logger;
  * DELETE /api/customers/{id}        müşteri sil (bakiye 0 ise)
  * GET    /api/customers/{id}/entries  hareket geçmişi
  * POST   /api/customers/{id}/entries  veresiye / tahsilat
+ * POST   /api/customers/{id}/entries/{entryId}/cancel  hareketi iptal et
  * GET    /api/summary               toplam alacak özeti
  * </pre>
  */
@@ -94,6 +95,11 @@ public class ApiServlet extends HttpServlet {
                 entries(method, id, req, resp);
                 return;
             }
+            if (p.length == 6 && p[3].equals("entries") && p[5].equals("cancel")) {
+                requireMethod(method, "POST");
+                write(resp, 200, entryResult(app().ledger().cancel(id, parseId(p[4]))));
+                return;
+            }
         }
         error(resp, 404, "NOT_FOUND", "Böyle bir API uç noktası yok: " + req.getPathInfo(), null);
     }
@@ -136,16 +142,21 @@ public class ApiServlet extends HttpServlet {
             JsonNode body = readBody(req);
             LedgerEntry entry = app().ledger().record(id, text(body, "type"), text(body, "amount"),
                     text(body, "description"));
-            Map<String, Object> result = new LinkedHashMap<>();
-            result.put("entry", entryJson(entry));
-            result.put("balance", app().ledger().balanceOf(id));
-            write(resp, 201, result);
+            write(resp, 201, entryResult(entry));
         } else {
             throw new MethodNotAllowed("GET, POST");
         }
     }
 
     // ---- JSON dönüşümleri ----
+
+    /** Hareket ve işlem sonrası güncel bakiye. */
+    private Map<String, Object> entryResult(LedgerEntry entry) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("entry", entryJson(entry));
+        result.put("balance", app().ledger().balanceOf(entry.customerId()));
+        return result;
+    }
 
     static Map<String, Object> accountJson(CustomerAccount a) {
         Map<String, Object> m = new LinkedHashMap<>();
@@ -167,6 +178,7 @@ public class ApiServlet extends HttpServlet {
         m.put("amount", e.amount());
         m.put("description", e.description());
         m.put("createdAt", e.createdAt());
+        m.put("cancelledAt", e.cancelledAt());
         return m;
     }
 
@@ -233,7 +245,7 @@ public class ApiServlet extends HttpServlet {
         } catch (NumberFormatException ignored) {
             // aşağıda
         }
-        throw new BadRequest("INVALID_ID", "Geçersiz müşteri numarası: " + raw);
+        throw new BadRequest("INVALID_ID", "Geçersiz kayıt numarası: " + raw);
     }
 
     private static void requireMethod(String method, String allowed) {

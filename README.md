@@ -28,7 +28,7 @@ Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test �
 | FR-03 | Müşteri listesi güncel bakiyeyle gösterilir; ad (Türkçe harf duyarsız) veya telefonla aranabilir |
 | FR-04 | Veresiye (borç) yazma: tutar > 0, en fazla 2 ondalık, en fazla 1.000.000 ₺; açıklama en fazla 200 karakter |
 | FR-05 | Tahsilat: borcu olmayan müşteriden tahsilat alınamaz, tahsilat mevcut borcu aşamaz |
-| FR-06 | Bakiye = toplam borç − toplam tahsilat |
+| FR-06 | Bakiye = toplam borç − toplam tahsilat (iptal edilen hareketler sayılmaz) |
 | FR-07 | Veresiye limiti tanımlıysa (0 = limitsiz) bakiye limiti aşamaz |
 | FR-08 | Bakiyesi sıfır olmayan müşteri silinemez |
 | FR-09 | Hareket geçmişi yeniden eskiye listelenir |
@@ -36,6 +36,7 @@ Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test �
 | FR-11 | `/health` uç noktası uygulama ve veritabanı durumunu döner |
 | FR-12 | Tutarlar Türkçe yazımla girilebilir (`1.250,50`) |
 | FR-13 | Müşterinin adı, telefonu ve limiti düzenlenebilir; başka müşterinin numarası verilemez, limit mevcut borcun altına indirilebilir |
+| FR-14 | Hatalı hareket iptal edilebilir: kayıt silinmez, bakiyeye katılmaz; tahsilatı alınmış veresiye, tahsilat iptal edilmeden iptal edilemez |
 
 ## REST API
 
@@ -48,6 +49,7 @@ Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test �
 | DELETE | `/api/customers/{id}` | Müşteriyi sil (bakiye 0 ise) |
 | GET | `/api/customers/{id}/entries` | Hareket geçmişi |
 | POST | `/api/customers/{id}/entries` | Veresiye / tahsilat `{type: DEBT\|PAYMENT, amount, description}` |
+| POST | `/api/customers/{id}/entries/{entryId}/cancel` | Hareketi iptal et |
 | GET | `/api/summary` | Toplam alacak özeti |
 | GET | `/health` | Sağlık kontrolü |
 

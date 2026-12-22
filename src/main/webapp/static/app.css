@@ -73,6 +73,13 @@ th { font-size: 13px; color: var(--muted); font-weight: 600; }
 .customer-link:hover { text-decoration: underline; }
 tr.debtor .balance, strong.debt, tr.debt .amount { color: var(--debt); }
 strong.clear, tr.payment .amount { color: var(--ok); }
+tr.cancelled td { color: var(--muted) !important; }
+tr.cancelled .description, tr.cancelled .amount { text-decoration: line-through; }
+.actions { text-align: right; white-space: nowrap; }
+.badge { font-size: 12px; color: var(--muted); }
+button.link-button { margin: 0; padding: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 400; text-decoration: underline; }
+button.link-button:hover { color: var(--debt); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .empty { color: var(--muted); padding: 20px 0; text-align: center; }
 
 .alert { padding: 11px 14px; border-radius: 8px; margin-bottom: 16px; }

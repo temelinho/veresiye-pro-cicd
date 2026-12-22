@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Veresiye (borç) ve tahsilat hareketleri ile bakiye kuralları (FR-04 ... FR-07, FR-09, FR-10). */
+/** Veresiye (borç) ve tahsilat hareketleri ile bakiye kuralları (FR-04 ... FR-07, FR-09, FR-10, FR-14). */
 public class LedgerService {
 
     public static final int MAX_DESCRIPTION = 200;
@@ -70,6 +70,32 @@ public class LedgerService {
                         "Tahsilat tutarı mevcut borçtan fazla olamaz. Mevcut borç: " + Money.format(balance));
             }
             return entries.save(new LedgerEntry(null, customerId, EntryType.PAYMENT, amount, desc, LocalDateTime.now(clock)));
+        }
+    }
+
+    /**
+     * FR-14: hatalı hareketi iptal eder. Kayıt silinmez, yalnızca bakiyeye katılmaz.
+     *
+     * <p>Veresiye iptali bakiyeyi eksiye düşürecekse reddedilir. Tahsilat iptali, borç limiti aşsa bile
+     * yapılabilir; çünkü limit yeni veresiyeyi sınırlar, var olan borcu değil.
+     */
+    public LedgerEntry cancel(long customerId, long entryId) {
+        requireCustomer(customerId);
+        synchronized (entries) {
+            LedgerEntry entry = entries.findById(entryId)
+                    .filter(e -> e.customerId() == customerId)
+                    .orElseThrow(() -> new NotFoundException("Hareket bulunamadı: " + entryId));
+            if (entry.isCancelled()) {
+                throw new BusinessRuleException("ALREADY_CANCELLED", "Bu hareket zaten iptal edilmiş");
+            }
+            if (entry.type() == EntryType.DEBT
+                    && entry.amount().compareTo(entries.balanceOf(customerId)) > 0) {
+                throw new BusinessRuleException("CANCEL_EXCEEDS_BALANCE",
+                        "Bu veresiyenin tahsilatı alınmış. Önce ilgili tahsilatı iptal edin.");
+            }
+            LocalDateTime now = LocalDateTime.now(clock);
+            entries.cancel(entryId, now);
+            return entry.cancelledAt(now);
         }
     }
 

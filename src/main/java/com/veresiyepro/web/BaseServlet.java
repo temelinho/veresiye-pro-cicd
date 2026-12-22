@@ -62,6 +62,6 @@ abstract class BaseServlet extends HttpServlet {
         } catch (NumberFormatException ignored) {
             // aşağıda NotFound fırlatılır
         }
-        throw new NotFoundException("Geçersiz müşteri numarası: " + raw);
+        throw new NotFoundException("Geçersiz kayıt numarası: " + raw);
     }
 }

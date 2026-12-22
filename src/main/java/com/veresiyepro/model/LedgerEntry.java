@@ -4,12 +4,30 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-/** Müşterinin cari hesabındaki tek bir hareket (borç ya da tahsilat). */
+/**
+ * Müşterinin cari hesabındaki tek bir hareket (borç ya da tahsilat).
+ *
+ * @param cancelledAt iptal zamanı; hareket geçerliyse null
+ */
 public record LedgerEntry(Long id, long customerId, EntryType type, BigDecimal amount,
-                          String description, LocalDateTime createdAt) {
+                          String description, LocalDateTime createdAt, LocalDateTime cancelledAt) {
+
+    /** Henüz iptal edilmemiş hareket. */
+    public LedgerEntry(Long id, long customerId, EntryType type, BigDecimal amount, String description,
+                       LocalDateTime createdAt) {
+        this(id, customerId, type, amount, description, createdAt, null);
+    }
 
     public LedgerEntry withId(long newId) {
-        return new LedgerEntry(newId, customerId, type, amount, description, createdAt);
+        return new LedgerEntry(newId, customerId, type, amount, description, createdAt, cancelledAt);
+    }
+
+    public LedgerEntry cancelledAt(LocalDateTime when) {
+        return new LedgerEntry(id, customerId, type, amount, description, createdAt, when);
+    }
+
+    public boolean isCancelled() {
+        return cancelledAt != null;
     }
 
     /** Bakiyeye etkisi: borç artırır, tahsilat azaltır. */
