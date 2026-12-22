@@ -7,7 +7,7 @@
     <h1 id="error-status">${status == 404 ? 'Sayfa bulunamadı' : 'Bir hata oluştu'}</h1>
     <p id="error-message">
         <c:choose>
-            <c:when test="${status == 404 && not empty requestScope['jakarta.servlet.error.message']}"><c:out value="${requestScope['jakarta.servlet.error.message']}"/></c:when>
+            <c:when test="${status == 404 && not empty notFoundMessage}"><c:out value="${notFoundMessage}"/></c:when>
             <c:when test="${status == 404}">Aradığınız sayfa mevcut değil.</c:when>
             <c:otherwise>Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.</c:otherwise>
         </c:choose>

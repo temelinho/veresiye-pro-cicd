@@ -29,11 +29,14 @@ public class RequestLogFilter extends HttpFilter {
             return;
         }
         long start = System.nanoTime();
+        boolean completed = false;
         try {
             chain.doFilter(req, resp);
+            completed = true;
         } finally {
             long ms = (System.nanoTime() - start) / 1_000_000;
-            int status = resp.getStatus();
+            // Yakalanmayan istisnada durum kodunu konteyner daha sonra 500 yapar
+            int status = completed ? resp.getStatus() : HttpServletResponse.SC_INTERNAL_SERVER_ERROR;
             String query = req.getQueryString() == null ? "" : "?" + req.getQueryString();
             LOG.log(status >= 500 ? Level.SEVERE : Level.INFO,
                     "HTTP {0} {1}{2} -> {3} ({4} ms)",

@@ -38,6 +38,12 @@ abstract class BaseServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + path);
     }
 
+    /** 404 sayfasını, Tomcat'in İngilizce metni yerine kendi mesajımızla gösterir. */
+    protected void notFound(HttpServletRequest req, HttpServletResponse resp, NotFoundException e) throws IOException {
+        req.setAttribute("notFoundMessage", e.getMessage());
+        resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+    }
+
     /** Formda girilen değerleri hata sonrası sayfada yeniden göstermek için. */
     protected Map<String, String> formValues(HttpServletRequest req, String... names) {
         Map<String, String> form = new HashMap<>();

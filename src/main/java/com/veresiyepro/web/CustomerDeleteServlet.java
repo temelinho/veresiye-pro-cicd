@@ -12,6 +12,12 @@ import java.io.IOException;
 @WebServlet("/customers/delete")
 public class CustomerDeleteServlet extends BaseServlet {
 
+    /** Silme yalnızca POST ile yapılır; adres doğrudan açılırsa ana sayfaya dön. */
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        redirect(req, resp, "/");
+    }
+
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         long id;
@@ -22,7 +28,7 @@ public class CustomerDeleteServlet extends BaseServlet {
             flash(req, "success", name + " silindi.");
             redirect(req, resp, "/");
         } catch (NotFoundException e) {
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());
+            notFound(req, resp, e);
         } catch (BusinessRuleException e) {
             flash(req, "error", e.getMessage());
             redirect(req, resp, "/customers/detail?id=" + req.getParameter("id").trim());

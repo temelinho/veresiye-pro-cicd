@@ -17,7 +17,7 @@ public class CustomerDetailServlet extends BaseServlet {
         try {
             show(req, resp, parseId(req.getParameter("id")));
         } catch (NotFoundException e) {
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());
+            notFound(req, resp, e);
         }
     }
 

@@ -17,13 +17,19 @@ import java.io.IOException;
 @WebServlet("/customers/entries")
 public class LedgerEntryServlet extends BaseServlet {
 
+    /** Hatalı formdan sonra adres çubuğu bu yolda kalır; yeniden açılırsa ana sayfaya dön. */
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        redirect(req, resp, "/");
+    }
+
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         long customerId;
         try {
             customerId = parseId(req.getParameter("customerId"));
         } catch (NotFoundException e) {
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());
+            notFound(req, resp, e);
             return;
         }
         try {
@@ -33,7 +39,7 @@ public class LedgerEntryServlet extends BaseServlet {
             flash(req, "success", what + ": " + Money.format(entry.amount()));
             redirect(req, resp, "/customers/detail?id=" + customerId);
         } catch (NotFoundException e) {
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());
+            notFound(req, resp, e);
         } catch (ValidationException e) {
             showWithError(req, resp, customerId, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
         } catch (BusinessRuleException e) {
