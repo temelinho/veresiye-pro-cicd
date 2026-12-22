@@ -13,7 +13,7 @@ Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test �
 
 | # | Aşama | Durum | Bağlı olduğu aşama |
 |---|---|---|---|
-| 1 | Uygulama | 🟡 Devam ediyor | - |
+| 1 | Uygulama | 🟢 Kodlandı, son dört özellik (FR-13 … FR-16) henüz denenmedi | - |
 | 2 | Unit testler | ⏸️ Bekliyor (ilk 96 test yazıldı) | 1 |
 | 3 | Integration testler | ⏸️ Bekliyor | 1 |
 | 4 | CI pipeline (GitHub Actions) | ⚪ Başlamadı | 2, 3 |
@@ -37,7 +37,7 @@ Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test �
 - [x] Türkçe tutar yazımı (FR-12)
 - [x] Yerel geliştirme sunucusu
 
-### Yapılacaklar
+### Son eklenen özellikler
 
 #### 1.1 Müşteri düzenleme (FR-13)
 
@@ -66,8 +66,8 @@ Kurallar:
 
 #### 1.4 Giriş ekranı (FR-16)
 
-- [ ] Giriş ve çıkış sayfaları, oturum kontrolü yapan filtre
-- [ ] API için aynı bilgilerle HTTP Basic kimlik doğrulama (AI ajanı da bunu kullanır)
+- [x] Giriş ve çıkış sayfaları, oturum kontrolü yapan filtre
+- [x] API için aynı bilgilerle HTTP Basic kimlik doğrulama (AI ajanı da bunu kullanır)
 
 Kurallar:
 - Tek esnaf hesabı vardır. Bilgiler `VERESIYE_USER` ve `VERESIYE_PASSWORD` ortam değişkenlerinden okunur, koda yazılmaz.
@@ -151,6 +151,7 @@ Pipeline'ı durdurma kuralı:
 - [ ] `Dockerfile` (Tomcat 10.1 ve WAR)
 - [ ] İmajın GitHub Container Registry'ye gönderilmesi
 - [ ] Render'a (veya benzeri ücretsiz bir servise) deploy
+- [ ] HTTPS arkasında oturum çerezinin `Secure` olarak işaretlenmesi
 - [ ] Deploy sonrası `/health` ile yeni sürümün doğrulanması
 
 Ücretsiz ortamlarda disk kalıcı olmayabilir; canlı sürüm örnek kayıtlarla açılan bir demo olarak düşünülmüştür.

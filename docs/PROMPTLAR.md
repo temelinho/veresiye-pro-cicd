@@ -97,3 +97,30 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
 - **Sonuç:** `docs/IMPLEMENTASYON_PLANI.md` oluşturuldu. Testlerin yalnızca proje sahibi isteyince yazılıp
   çalıştırılacağı çalışma kurallarına eklendi. Bu adımda test çalıştırılmadı.
 - **Commit:** `docs: implementasyon planı eklendi`
+
+## 10 · Uygulamanın durumu
+
+- **Tarih:** 2026-12-22 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > web uygulamamız bitti mi şu anda
+- **Sonuç:** Temel özelliklerin çalıştığı, dört özelliğin eksik olduğu bildirildi. Değişiklik yapılmadı.
+- **Commit:** yok
+
+## 11 · Sıradaki adım
+
+- **Tarih:** 2026-12-22 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > planda sıradaki adım nedir
+- **Sonuç:** 1.1 Müşteri düzenleme olduğu bildirildi. Değişiklik yapılmadı.
+- **Commit:** yok
+
+## 12 · 1. aşamanın kodlanması
+
+- **Tarih:** 2026-12-22 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > Kodlamaya başla
+- **Sonuç:** Müşteri düzenleme, hareket iptali, silme/iptal onayı ve giriş ekranı yapay zekâ tarafından kodlandı.
+  Java kodu ve JSP sayfaları derlendi. Proje sahibinin kuralı gereği test yazılmadı, test çalıştırılmadı ve uygulama
+  denenmedi.
+- **Commit:** `feat: müşteri düzenleme eklendi (FR-13)`, `feat: hatalı hareketi iptal etme eklendi (FR-14)`,
+  `feat: silme ve iptal için onay adımı eklendi (FR-15)`, `feat: giriş ekranı ve API kimlik doğrulaması eklendi (FR-16)`

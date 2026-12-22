@@ -2,7 +2,6 @@ package com.veresiyepro.web;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -14,8 +13,8 @@ import java.util.logging.Logger;
 /**
  * Her isteği tek satır loglar. AI test ajanı hata analizinde bu logları okur.
  * Örnek: "HTTP POST /api/customers/3/entries -> 409 (4 ms)"
+ * Sırası önemli olduğundan web.xml içinde tanımlıdır.
  */
-@WebFilter("/*")
 public class RequestLogFilter extends HttpFilter {
 
     private static final Logger LOG = Logger.getLogger("veresiye.http");

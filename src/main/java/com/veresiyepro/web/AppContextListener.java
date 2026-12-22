@@ -19,6 +19,8 @@ import java.util.stream.Stream;
  * <p>Ayarlar (öncelik sırasıyla context init-param, ortam değişkeni):
  * <ul>
  *   <li>veresiye.db.url / VERESIYE_DB_URL - JDBC adresi (varsayılan: bellek içi H2)</li>
+ *   <li>veresiye.user / VERESIYE_USER - giriş kullanıcı adı (varsayılan: esnaf)</li>
+ *   <li>veresiye.password / VERESIYE_PASSWORD - giriş parolası; zorunlu, yoksa uygulama açılmaz</li>
  *   <li>veresiye.seed / VERESIYE_SEED_DEMO - "true" ise boş veritabanına örnek kayıtlar ekler</li>
  *   <li>APP_VERSION / RENDER_GIT_COMMIT - /health'te görünen sürüm</li>
  * </ul>
@@ -38,6 +40,10 @@ public class AppContextListener implements ServletContextListener {
                 Database.DEFAULT_URL);
         String version = firstNonBlank(System.getenv("APP_VERSION"), System.getenv("RENDER_GIT_COMMIT"), "dev");
 
+        ctx.setAttribute(Credentials.CONTEXT_ATTRIBUTE, credentials(ctx));
+        // Çerez başka sitelerden gelen form gönderimlerine eklenmez (CSRF)
+        ctx.getSessionCookieConfig().setAttribute("SameSite", "Lax");
+
         pool = Database.createPool(url);
         Database.initSchema(pool);
         App app = App.create(pool, Clock.system(ZoneId.of("Europe/Istanbul")), version);
@@ -55,6 +61,17 @@ public class AppContextListener implements ServletContextListener {
         if (pool != null) {
             pool.dispose();
         }
+    }
+
+    private static Credentials credentials(ServletContext ctx) {
+        String user = firstNonBlank(ctx.getInitParameter("veresiye.user"), System.getenv("VERESIYE_USER"),
+                Credentials.DEFAULT_USER);
+        String password = firstNonBlank(ctx.getInitParameter("veresiye.password"),
+                System.getenv("VERESIYE_PASSWORD"));
+        if (password == null) {
+            throw new IllegalStateException("VERESIYE_PASSWORD ortam değişkeni tanımlı değil; uygulama parolasız açılmaz");
+        }
+        return new Credentials(user, password);
     }
 
     static String firstNonBlank(String... values) {

@@ -38,6 +38,7 @@ Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test �
 | FR-13 | Müşterinin adı, telefonu ve limiti düzenlenebilir; başka müşterinin numarası verilemez, limit mevcut borcun altına indirilebilir |
 | FR-14 | Hatalı hareket iptal edilebilir: kayıt silinmez, bakiyeye katılmaz; tahsilatı alınmış veresiye, tahsilat iptal edilmeden iptal edilemez |
 | FR-15 | Müşteri silme ve hareket iptali, kullanıcı onayladıktan sonra yapılır |
+| FR-16 | Sayfalar giriş yapılmadan, API kimlik doğrulaması olmadan kullanılamaz; `/health` herkese açıktır |
 
 ## REST API
 
@@ -54,7 +55,9 @@ Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test �
 | GET | `/api/summary` | Toplam alacak özeti |
 | GET | `/health` | Sağlık kontrolü |
 
-Hata kodları: `400` geçersiz girdi, `404` kayıt yok, `409` iş kuralı ihlali (ör. `PAYMENT_EXCEEDS_DEBT`).
+API, HTTP Basic ile aynı kullanıcı adı ve parolayı ister (`/health` hariç).
+
+Hata kodları: `401` kimlik doğrulama gerekli, `400` geçersiz girdi, `404` kayıt yok, `409` iş kuralı ihlali (ör. `PAYMENT_EXCEEDS_DEBT`).
 
 ## Çalıştırma
 
@@ -65,6 +68,15 @@ Gereksinim: JDK 17. Maven kurulu olmasına gerek yok (Maven Wrapper).
 .\mvnw.cmd test        # unit testler
 .\mvnw.cmd package     # WAR üretir: target/veresiye-pro.war
 ```
+
+Yerel sunucunun giriş bilgileri: `esnaf` / `gelistirme` (yalnızca geliştirme için).
+
+| Ortam değişkeni | Anlamı |
+|---|---|
+| `VERESIYE_PASSWORD` | Giriş parolası. Zorunlu, tanımlı değilse uygulama açılmaz (yerel sunucu hariç) |
+| `VERESIYE_USER` | Kullanıcı adı, varsayılan `esnaf` |
+| `VERESIYE_DB_URL` | Veritabanı adresi, varsayılan bellek içi |
+| `VERESIYE_SEED_DEMO` | `true` ise boş veritabanına örnek kayıt ekler |
 
 Port değiştirmek için `"-Dport=8090"` eklenir. Veriler varsayılan olarak bellekte tutulur ve uygulama kapanınca
 silinir. Kalıcı olması için `VERESIYE_DB_URL` ortam değişkenine bir dosya adresi verilir

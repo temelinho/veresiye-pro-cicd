@@ -12,6 +12,12 @@
 <header class="topbar">
     <a id="brand" class="brand" href="${ctx}/">📒 Veresiye Pro</a>
     <span class="tagline">Esnaf Cari Takip</span>
+    <c:if test="${not empty sessionScope.user}">
+        <form id="logout-form" class="logout" method="post" action="${ctx}/logout">
+            <span id="current-user"><c:out value="${sessionScope.user}"/></span>
+            <button id="logout-button" type="submit">Çıkış</button>
+        </form>
+    </c:if>
 </header>
 <main>
 <c:if test="${not empty flash}">

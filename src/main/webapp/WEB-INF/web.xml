@@ -9,6 +9,24 @@
     <request-character-encoding>UTF-8</request-character-encoding>
     <response-character-encoding>UTF-8</response-character-encoding>
 
+    <!-- Sıra önemli: reddedilen istekler de loglansın diye önce log, sonra kimlik doğrulama -->
+    <filter>
+        <filter-name>requestLog</filter-name>
+        <filter-class>com.veresiyepro.web.RequestLogFilter</filter-class>
+    </filter>
+    <filter>
+        <filter-name>auth</filter-name>
+        <filter-class>com.veresiyepro.web.AuthFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>requestLog</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>auth</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
     <!-- Ortak parçalar (.jspf) da UTF-8 okunsun; yoksa ISO-8859-1 varsayılır -->
     <jsp-config>
         <jsp-property-group>
@@ -26,6 +44,10 @@
         <tracking-mode>COOKIE</tracking-mode>
     </session-config>
 
+    <error-page>
+        <error-code>403</error-code>
+        <location>/WEB-INF/views/error.jsp</location>
+    </error-page>
     <error-page>
         <error-code>404</error-code>
         <location>/WEB-INF/views/error.jsp</location>
