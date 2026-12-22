@@ -80,3 +80,20 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   Unit testler (96) bu hataların hiçbirini yakalamamıştı. Test aşamasında 1-6 için kalıcı testler yazılacak.
 - **Commit:** `chore: yerel geliştirme sunucusu eklendi`, `fix: API sayı ayrıştırma ve girdi doğrulama hataları düzeltildi`,
   `fix: arayüzdeki karakter, yönlendirme ve hata sayfası sorunları düzeltildi`
+
+## 8 · Plan durumu
+
+- **Tarih:** 2026-12-22 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > implementasyon planımız ne durumda
+- **Sonuç:** Aşamaların durumu ve izlenecek sıra özetlendi. Değişiklik yapılmadı.
+- **Commit:** yok
+
+## 9 · Plan dosyası ve test kuralı
+
+- **Tarih:** 2026-12-22 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > ben demediğim sürece test yapma. İmplementasyon plan dosyası oluştur
+- **Sonuç:** `docs/IMPLEMENTASYON_PLANI.md` oluşturuldu. Testlerin yalnızca proje sahibi isteyince yazılıp
+  çalıştırılacağı çalışma kurallarına eklendi. Bu adımda test çalıştırılmadı.
+- **Commit:** `docs: implementasyon planı eklendi`

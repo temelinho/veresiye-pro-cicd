@@ -76,7 +76,9 @@ silinir. Kalıcı olması için `VERESIYE_DB_URL` ortam değişkenine bir dosya 
 
 ## Çalışma düzeni
 
-- Her commit tek bir işi içerir. Kod değişiklikleri, ilgili testler geçtikten sonra commit'lenip gönderilir.
+- Yapılacaklar ve ilerleme [docs/IMPLEMENTASYON_PLANI.md](docs/IMPLEMENTASYON_PLANI.md) dosyasında izlenir.
+- Her commit tek bir işi içerir ve proje derlenir durumdayken gönderilir.
+- Testler ayrı aşamalarda, proje sahibinin kararıyla yazılır ve çalıştırılır.
 - Commit başlıkları türüyle başlar: `feat` (özellik), `fix` (hata düzeltme), `test`, `docs`, `ci`, `refactor`, `chore`.
 - Test adları doğruladıkları gereksinimin kodunu taşır (ör. `[FR-05]`).
 - Yapay zekâya verilen promptlar ve sonuçları [docs/PROMPTLAR.md](docs/PROMPTLAR.md) dosyasında tutulur.

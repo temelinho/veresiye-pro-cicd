@@ -1,0 +1,183 @@
+# İmplementasyon Planı
+
+Son güncelleme: 2026-12-22
+
+Hedef: her push'ta aşağıdaki akışın kendiliğinden çalışması, bir aşama başarısız olursa sonrakilerin
+çalışmaması ve deploy yapılmaması.
+
+```
+Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test → Deploy
+```
+
+## Genel durum
+
+| # | Aşama | Durum | Bağlı olduğu aşama |
+|---|---|---|---|
+| 1 | Uygulama | 🟡 Devam ediyor | - |
+| 2 | Unit testler | ⏸️ Bekliyor (ilk 96 test yazıldı) | 1 |
+| 3 | Integration testler | ⏸️ Bekliyor | 1 |
+| 4 | CI pipeline (GitHub Actions) | ⚪ Başlamadı | 2, 3 |
+| 5 | E2E testler (Selenium) | ⏸️ Bekliyor | 1 |
+| 6 | AI test ajanı | ⚪ Başlamadı | 1 |
+| 7 | Deploy | ⚪ Başlamadı | 4, 5, 6 |
+| 8 | Teslim hazırlığı | ⚪ Başlamadı | 7 |
+
+⏸️ işaretli test aşamaları yalnızca proje sahibi "başla" dediğinde başlar.
+
+---
+
+## Aşama 1 · Uygulama
+
+### Tamamlananlar
+
+- [x] Müşteri ekleme, listeleme, arama, silme (FR-01, FR-02, FR-03, FR-08)
+- [x] Veresiye, tahsilat, bakiye, veresiye limiti (FR-04 … FR-07)
+- [x] Hareket geçmişi ve özet (FR-09, FR-10)
+- [x] REST API ve `/health` (FR-11)
+- [x] Türkçe tutar yazımı (FR-12)
+- [x] Yerel geliştirme sunucusu
+
+### Yapılacaklar
+
+#### 1.1 Müşteri düzenleme (FR-13)
+
+- [ ] Müşteri kartına "Düzenle" formu: ad, telefon, limit
+- [ ] `PUT /api/customers/{id}`
+
+Kurallar:
+- FR-01 ve FR-02 kuralları geçerlidir; müşteri kendi telefon numarasını koruyabilir.
+- Limit mevcut borcun altına indirilebilir. Bu durumda borç limitin altına inene kadar yeni veresiye yazılamaz.
+
+#### 1.2 Hatalı hareketi iptal etme (FR-14)
+
+- [ ] Hareket satırına "İptal et" düğmesi
+- [ ] `POST /api/customers/{id}/entries/{entryId}/cancel`
+- [ ] `ledger_entry` tablosuna `cancelled_at` sütunu
+
+Kurallar:
+- Kayıt silinmez; "iptal edildi" olarak görünür ve bakiyeye katılmaz.
+- Bir veresiyenin iptali bakiyeyi eksiye düşürecekse reddedilir (önce ilgili tahsilat iptal edilmelidir).
+- Tahsilat iptali her zaman yapılabilir; borç limiti aşsa bile gerçek borç geri gelir.
+- İptal edilmiş hareket ikinci kez iptal edilemez.
+
+#### 1.3 Silme onayı (FR-15)
+
+- [ ] "Müşteriyi Sil" ve "İptal et" için onay adımı
+
+#### 1.4 Giriş ekranı (FR-16)
+
+- [ ] Giriş ve çıkış sayfaları, oturum kontrolü yapan filtre
+- [ ] API için aynı bilgilerle HTTP Basic kimlik doğrulama (AI ajanı da bunu kullanır)
+
+Kurallar:
+- Tek esnaf hesabı vardır. Bilgiler `VERESIYE_USER` ve `VERESIYE_PASSWORD` ortam değişkenlerinden okunur, koda yazılmaz.
+- Parola tanımlı değilse uygulama açılmaz. Yerel geliştirme sunucusu yalnızca geliştirmeye özel bir parola kullanır.
+- Giriş gerektirmeyenler: `/health`, giriş sayfası ve `/static/*`.
+- Oturum çerezi `HttpOnly` ve `SameSite` olur; formlar başka sitelerden gönderilemez.
+
+**Bitiş ölçütü:** Dört özellik eklendi, proje derleniyor, README'deki gereksinim ve API tabloları güncel.
+Bundan sonra yeni özellik eklenmez; aksi hâlde yazılan testlerin değişmesi gerekir.
+
+---
+
+## Aşama 2 · Unit testler ⏸️
+
+Araçlar: JUnit 5, Mockito, AssertJ, JaCoCo. Dosya adı: `*Test.java`
+
+- [x] `Money`, `PhoneNumbers`, `Names`, `CustomerService`, `LedgerService` için ilk testler
+- [ ] FR-13, FR-14 ve FR-16 kurallarının testleri
+- [ ] Elle denemede bulunan ad ve açıklama doğrulama hatası için test
+
+**Bitiş ölçütü:** Testler geçiyor, servis ve yardımcı sınıfların satır kapsamı en az %80.
+
+## Aşama 3 · Integration testler ⏸️
+
+Araçlar: JUnit 5, gerçek H2 veritabanı, gömülü Tomcat. Dosya adı: `*IT.java`
+
+- [ ] Repository testleri: kayıt, sıralama, bakiye hesabı, veritabanı kısıtları
+- [ ] Servis ve veritabanı birlikte: borç, tahsilat, limit ve iptal akışı
+- [ ] API testleri: başarılı istekler ile 400, 401, 404, 405 ve 409 durumları
+- [ ] Elle denemede bulunan hataların testleri (JSON sayısı `1.125`, aşırı büyük sayı, UTF-8, yönlendirme, 404 sayfası)
+
+**Bitiş ölçütü:** Her API uç noktası için en az bir başarılı ve bir hatalı durum test ediliyor.
+
+## Aşama 4 · CI pipeline
+
+Araç: GitHub Actions (`.github/workflows/ci-cd.yml`)
+
+- [ ] `main` dalına push ve pull request ile tetikleme
+- [ ] Her test aşaması ayrı bir iş, `needs` ile birbirine bağlı
+- [ ] Test ve kapsam raporlarının saklanması
+
+Önce unit ve integration aşamalarıyla kurulur; E2E, AI ajanı ve deploy hazır oldukça eklenir.
+
+**Bitiş ölçütü:** Bozuk bir test sonraki aşamaları durduruyor.
+
+## Aşama 5 · E2E testler ⏸️
+
+Araçlar: Selenium, headless Chrome, Page Object Model. Dosya adı: `*E2E.java`
+
+- [ ] Ortak altyapı: tarayıcı ayarları, sayfa sınıfları, hata anında ekran görüntüsü
+- [ ] Giriş ve çıkış
+- [ ] Müşteri ekleme, arama, düzenleme
+- [ ] Veresiye yazma, tahsilat alma, bakiyenin değişmesi
+- [ ] Limit aşımı ve fazla tahsilat uyarıları
+- [ ] Hareket iptali ve müşteri silme
+
+**Bitiş ölçütü:** Senaryolar hem yerelde hem GitHub Actions'ta geçiyor.
+
+## Aşama 6 · AI test ajanı
+
+`ai-agent/` altında ayrı bir Java programı. OpenAI uyumlu API kullanır; böylece Groq, Gemini veya yerel Ollama
+yalnızca ayar değiştirilerek kullanılabilir.
+
+- [ ] `docs/requirements.md` ve `docs/api.md` (ajanın okuyacağı belgeler)
+- [ ] Gereksinimler ile test adlarındaki FR kodlarını eşleştirip eksik testleri bulma
+- [ ] LLM ile yeni test senaryoları üretme (JSON)
+- [ ] Senaryoları çalışan uygulamaya karşı yürütme
+- [ ] Başarısız senaryoları loglarla birlikte LLM'e yorumlatma
+- [ ] Markdown rapor
+
+Pipeline'ı durdurma kuralı:
+- Elle yazılmış sabit senaryolardan biri başarısız olursa veya uygulama 5xx dönerse pipeline durur.
+- LLM'in ürettiği senaryolardaki diğer hatalar rapora yazılır ama pipeline'ı durdurmaz, çünkü LLM beklenen sonucu
+  yanlış üretebilir.
+- LLM'e ulaşılamazsa sabit senaryolar yine çalışır ve bu durum raporda belirtilir.
+
+**Bitiş ölçütü:** Ajan en az bir eksik test durumu buluyor, senaryo üretip çalıştırıyor ve rapor yazıyor.
+
+## Aşama 7 · Deploy
+
+- [ ] `Dockerfile` (Tomcat 10.1 ve WAR)
+- [ ] İmajın GitHub Container Registry'ye gönderilmesi
+- [ ] Render'a (veya benzeri ücretsiz bir servise) deploy
+- [ ] Deploy sonrası `/health` ile yeni sürümün doğrulanması
+
+Ücretsiz ortamlarda disk kalıcı olmayabilir; canlı sürüm örnek kayıtlarla açılan bir demo olarak düşünülmüştür.
+
+**Bitiş ölçütü:** `main` dalına yapılan push, tüm aşamalar geçerse canlı adrese kendiliğinden yansıyor.
+
+## Aşama 8 · Teslim hazırlığı
+
+- [ ] Bir testi bilerek bozup pipeline'ın durduğunu ve deploy yapılmadığını gösterme
+- [ ] README: canlı adres, pipeline durumu, ekran görüntüleri
+- [ ] Prompt günlüğünün son kontrolü
+- [ ] Sunum akışı
+
+---
+
+## Proje sahibinden gerekenler
+
+| Gereken | Hangi aşama için |
+|---|---|
+| Test aşamalarının başlatılması | 2, 3, 5 |
+| Ücretsiz Groq veya Gemini API anahtarı (GitHub Secret olarak, sohbete yazılmadan) | 6 |
+| Render veya benzeri ücretsiz hesap | 7 |
+| Final ve teslim tarihi | Takvim |
+
+## Çalışma kuralları
+
+- Testler, proje sahibi istemeden yazılmaz ve çalıştırılmaz.
+- Test aşaması dışındaki kod değişiklikleri derleme kontrolünden sonra commit'lenir.
+- Her promptun kaydı [PROMPTLAR.md](PROMPTLAR.md) dosyasında tutulur.
+- Bir iş bitince bu dosyadaki kutusu aynı commit içinde işaretlenir.
