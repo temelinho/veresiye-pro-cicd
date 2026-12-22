@@ -13,7 +13,7 @@ Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test �
 
 | # | Aşama | Durum | Bağlı olduğu aşama |
 |---|---|---|---|
-| 1 | Uygulama | 🟢 Kodlandı, son dört özellik (FR-13 … FR-16) henüz denenmedi | - |
+| 1 | Uygulama | 🟢 Tamamlandı, elle denendi | - |
 | 2 | Unit testler | ⏸️ Bekliyor (ilk 96 test yazıldı) | 1 |
 | 3 | Integration testler | ⏸️ Bekliyor | 1 |
 | 4 | CI pipeline (GitHub Actions) | ⚪ Başlamadı | 2, 3 |

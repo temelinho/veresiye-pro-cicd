@@ -124,3 +124,14 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   denenmedi.
 - **Commit:** `feat: müşteri düzenleme eklendi (FR-13)`, `feat: hatalı hareketi iptal etme eklendi (FR-14)`,
   `feat: silme ve iptal için onay adımı eklendi (FR-15)`, `feat: giriş ekranı ve API kimlik doğrulaması eklendi (FR-16)`
+
+## 13 · Yeni özelliklerin denenmesi
+
+- **Tarih:** 2026-12-22 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > Evet, dene
+- **Sonuç:** FR-13 … FR-16 HTTP istekleriyle (73 kontrol) ve tarayıcıda denendi; kurallarda hata bulunmadı.
+  Eski bir veritabanının yeni sürümle açılabildiği ve parola tanımlı değilken uygulamanın açılmadığı da doğrulandı.
+  Bulunan tek hata: hareket tablosuna eklenen "İptal et" sütunu telefon ekranında sayfayı taşırıyordu, düzeltildi.
+  Onay penceresinin "Tamam" yolu, kullanılan tarayıcı pencereyi gösteremediği için taklit edilerek denendi.
+- **Commit:** `fix: mobil görünümde sayfanın taşması düzeltildi`
