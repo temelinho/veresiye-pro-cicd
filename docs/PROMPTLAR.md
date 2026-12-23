@@ -135,3 +135,21 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   Bulunan tek hata: hareket tablosuna eklenen "İptal et" sütunu telefon ekranında sayfayı taşırıyordu, düzeltildi.
   Onay penceresinin "Tamam" yolu, kullanılan tarayıcı pencereyi gösteremediği için taklit edilerek denendi.
 - **Commit:** `fix: mobil görünümde sayfanın taşması düzeltildi`
+
+## 14 · Deneme hesabı
+
+- **Tarih:** 2026-12-22 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > sentetik kullanıcı adı ve şifreleri ver
+- **Sonuç:** Yerel geliştirme hesabı, hatalı giriş örnekleri ve hazır gelen sahte müşteriler listelendi. Değişiklik yapılmadı.
+- **Commit:** yok
+
+## 15 · Unit test aşamasının başlaması
+
+- **Tarih:** 2026-12-23 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > plandaki sıradaki adımım uygulayalım
+- **Sonuç:** Mevcut 96 test yeni kodla çalıştırıldı, hepsi geçti. Kapsam raporunun hiç oluşmadığı fark edildi: klasör
+  adındaki Türkçe `ı` harfi yüzünden JaCoCo verisi yanlış yola yazılıyordu, düzeltildi. Yapay zekâ FR-13 için bir örnek
+  test yazdı ve birlikte yazılacak 13 test durumunu plana ekledi.
+- **Commit:** `fix: Türkçe karakterli klasörde kapsam raporu oluşturulması`, `test: müşteri düzenleme için örnek unit test`

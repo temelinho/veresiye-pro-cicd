@@ -165,6 +165,29 @@ class CustomerServiceTest {
     }
 
     @Test
+    @DisplayName("[FR-13] müşteri kendi telefonunu koruyarak adını ve limitini değiştirebilir")
+    void updatesCustomerKeepingOwnPhone() {
+        // Hazırlık: telefon araması müşterinin kendisini bulur, bu bir çakışma sayılmamalı
+        Customer current = customer(5, "Ayşe Yılmaz", "05321112233", "1000");
+        when(customers.findById(5L)).thenReturn(Optional.of(current));
+        when(customers.findByPhone("05321112233")).thenReturn(Optional.of(current));
+        when(entries.balanceOf(5L)).thenReturn(new BigDecimal("250.00"));
+
+        // Eylem
+        CustomerAccount account = service.update(5L, "  Ayşe   Demir ", "0532 111 22 33", "1.500");
+
+        // Doğrulama: veritabanına giden kayıt ve dönen hesap
+        ArgumentCaptor<Customer> updated = ArgumentCaptor.forClass(Customer.class);
+        verify(customers).update(updated.capture());
+        assertThat(updated.getValue().id()).isEqualTo(5L);
+        assertThat(updated.getValue().fullName()).isEqualTo("Ayşe Demir");
+        assertThat(updated.getValue().phone()).isEqualTo("05321112233");
+        assertThat(updated.getValue().creditLimit()).isEqualByComparingTo("1500");
+        assertThat(updated.getValue().createdAt()).isEqualTo(current.createdAt());
+        assertThat(account.balance()).isEqualByComparingTo("250");
+    }
+
+    @Test
     @DisplayName("[FR-08] olmayan müşteri için NotFoundException")
     void unknownCustomer() {
         when(customers.findById(99L)).thenReturn(Optional.empty());

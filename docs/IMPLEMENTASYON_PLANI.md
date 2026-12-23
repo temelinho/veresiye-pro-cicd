@@ -1,6 +1,6 @@
 # İmplementasyon Planı
 
-Son güncelleme: 2026-12-22
+Son güncelleme: 2026-12-23
 
 Hedef: her push'ta aşağıdaki akışın kendiliğinden çalışması, bir aşama başarısız olursa sonrakilerin
 çalışmaması ve deploy yapılmaması.
@@ -14,7 +14,7 @@ Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test �
 | # | Aşama | Durum | Bağlı olduğu aşama |
 |---|---|---|---|
 | 1 | Uygulama | 🟢 Tamamlandı, elle denendi | - |
-| 2 | Unit testler | ⏸️ Bekliyor (ilk 96 test yazıldı) | 1 |
+| 2 | Unit testler | 🟡 Devam ediyor (97 test geçiyor) | 1 |
 | 3 | Integration testler | ⏸️ Bekliyor | 1 |
 | 4 | CI pipeline (GitHub Actions) | ⚪ Başlamadı | 2, 3 |
 | 5 | E2E testler (Selenium) | ⏸️ Bekliyor | 1 |
@@ -80,13 +80,36 @@ Bundan sonra yeni özellik eklenmez; aksi hâlde yazılan testlerin değişmesi 
 
 ---
 
-## Aşama 2 · Unit testler ⏸️
+## Aşama 2 · Unit testler
 
 Araçlar: JUnit 5, Mockito, AssertJ, JaCoCo. Dosya adı: `*Test.java`
 
 - [x] `Money`, `PhoneNumbers`, `Names`, `CustomerService`, `LedgerService` için ilk testler
-- [ ] FR-13, FR-14 ve FR-16 kurallarının testleri
-- [ ] Elle denemede bulunan ad ve açıklama doğrulama hatası için test
+- [x] Kapsam raporu: `target/site/jacoco/index.html` (servis ve yardımcı sınıflarda satır kapsamı %86,4 ile başladı)
+- [x] Örnek test: `CustomerServiceTest.updatesCustomerKeepingOwnPhone`
+
+Birlikte yazılacak testler:
+
+**Müşteri düzenleme** (`CustomerServiceTest`, FR-13)
+- [ ] D1 · Başka müşterinin telefonu verilirse `DUPLICATE_PHONE`, kayıt güncellenmez
+- [ ] D2 · Geçersiz ad verilirse `ValidationException`, kayıt güncellenmez
+- [ ] D3 · Olmayan müşteri için `NotFoundException`
+- [ ] D4 · Limit mevcut borcun altına indirilebilir
+
+**Hareket iptali** (`LedgerServiceTest`, FR-14)
+- [ ] I1 · Tahsilat iptal edilir, iptal zamanı kaydedilir
+- [ ] I2 · Veresiye tutarı bakiyeye eşitse iptal edilebilir (sınır değer)
+- [ ] I3 · Veresiye tutarı bakiyeden büyükse `CANCEL_EXCEEDS_BALANCE`
+- [ ] I4 · İptal edilmiş hareket yeniden iptal edilirse `ALREADY_CANCELLED`
+- [ ] I5 · Başka müşterinin hareketi için `NotFoundException`
+
+**Giriş bilgileri** (`web/CredentialsTest`, FR-16)
+- [ ] G1 · Doğru kullanıcı adı ve parola kabul edilir
+- [ ] G2 · Yanlış, boş veya harf farkı olan bilgiler reddedilir (parametreli test)
+
+**Elle denemede bulunan hata** (FR-01, FR-04)
+- [ ] H1 · Ad içinde kontrol karakteri reddedilir (`NamesTest`)
+- [ ] H2 · Açıklama içinde kontrol karakteri reddedilir (`LedgerServiceTest`)
 
 **Bitiş ölçütü:** Testler geçiyor, servis ve yardımcı sınıfların satır kapsamı en az %80.
 
