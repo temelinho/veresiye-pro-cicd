@@ -33,8 +33,7 @@
         <failsafe.include>**/*IT.java</failsafe.include>
         <headless>true</headless>
         <e2e.baseUrl></e2e.baseUrl>
-        <!-- JaCoCo çalışmadığında @{argLine} boş kalsın -->
-        <argLine></argLine>
+        <jacoco.version>0.8.12</jacoco.version>
     </properties>
 
     <dependencies>
@@ -105,6 +104,13 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>org.jacoco</groupId>
+            <artifactId>org.jacoco.agent</artifactId>
+            <version>${jacoco.version}</version>
+            <classifier>runtime</classifier>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>org.seleniumhq.selenium</groupId>
             <artifactId>selenium-java</artifactId>
             <version>${selenium.version}</version>
@@ -136,7 +142,9 @@
                     <includes>
                         <include>**/*Test.java</include>
                     </includes>
-                    <argLine>@{argLine} -Dfile.encoding=UTF-8</argLine>
+                    <!-- Kapsam dosyası bilerek göreli yolda: jacoco:prepare-agent mutlak yol verir ve klasör
+                         adında Türkçe karakter varsa Windows'ta yol bozulup rapor oluşmaz -->
+                    <argLine>-javaagent:@{org.jacoco:org.jacoco.agent:jar:runtime}=destfile=target/jacoco.exec,includes=com.veresiyepro.* -Dfile.encoding=UTF-8</argLine>
                 </configuration>
             </plugin>
 
@@ -165,21 +173,29 @@
                 </executions>
             </plugin>
 
-            <!-- Unit test kapsam raporu -->
+            <!-- JaCoCo ajanının yolunu surefire'a özellik olarak verir -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Unit test kapsam raporu: target/site/jacoco/index.html -->
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.12</version>
+                <version>${jacoco.version}</version>
                 <configuration>
                     <skip>${skipUnitTests}</skip>
                 </configuration>
                 <executions>
-                    <execution>
-                        <id>prepare-agent</id>
-                        <goals>
-                            <goal>prepare-agent</goal>
-                        </goals>
-                    </execution>
                     <execution>
                         <id>report</id>
                         <phase>test</phase>
