@@ -188,6 +188,24 @@ class CustomerServiceTest {
     }
 
     @Test
+    @DisplayName("[FR-13] başka müşterinin telefonu verilirse güncelleme reddedilir")
+    void rejectsUpdateWithPhoneOfAnotherCustomer() {
+        // Hazırlık: düzenlenen müşteri 5, istenen telefonun sahibi müşteri 3
+        when(customers.findById(5L))
+                .thenReturn(Optional.of(customer(5, "Ayşe Yılmaz", "05321112233", "1000")));
+        when(customers.findByPhone("05442223344"))
+                .thenReturn(Optional.of(customer(3, "Mehmet Öztürk", "05442223344", "0")));
+
+        // Eylem ve doğrulama: numara boşluklu verilse de çakışma yakalanmalı
+        assertThatThrownBy(() -> service.update(5L, "Ayşe Yılmaz", "0544 222 33 44", "1000"))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasFieldOrPropertyWithValue("code", "DUPLICATE_PHONE");
+
+        // Hata vermek yetmez, kayıt da değişmemiş olmalı
+        verify(customers, never()).update(any());
+    }
+
+    @Test
     @DisplayName("[FR-08] olmayan müşteri için NotFoundException")
     void unknownCustomer() {
         when(customers.findById(99L)).thenReturn(Optional.empty());

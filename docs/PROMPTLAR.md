@@ -165,3 +165,15 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   ve hata kuralları. Uygulama kodu değişmedi, test çalıştırılmadı. Yapay zekânın GitHub yetkisi olmadığı için push proje
   sahibine bırakıldı. Dosyanın içeriği proje sahibi tarafından henüz incelenmedi.
 - **Commit:** `docs: yapay zekâ çalışma kuralları eklendi`
+
+## 17 · D1 unit testi
+
+- **Tarih:** 2026-12-26 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > D1 testini yaz
+
+  > Testi çalıştır
+- **Sonuç:** Önce senaryo anlatıldı ve onaylandı, sonra test yazıldı: düzenlenen müşteriye başka müşterinin telefonu
+  verilirse `DUPLICATE_PHONE` hatası oluşur ve kayıt güncellenmez (FR-13). Yalnızca bu test çalıştırıldı ve ilk
+  denemede geçti; uygulama kodu değişmedi. Tüm unit testler birlikte yeniden çalıştırılmadı.
+- **Commit:** `test: başka müşterinin telefonuyla güncelleme için unit test (FR-13)`

@@ -1,6 +1,6 @@
 # İmplementasyon Planı
 
-Son güncelleme: 2026-12-23
+Son güncelleme: 2026-12-26
 
 Hedef: her push'ta aşağıdaki akışın kendiliğinden çalışması, bir aşama başarısız olursa sonrakilerin
 çalışmaması ve deploy yapılmaması.
@@ -14,7 +14,7 @@ Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test �
 | # | Aşama | Durum | Bağlı olduğu aşama |
 |---|---|---|---|
 | 1 | Uygulama | 🟢 Tamamlandı, elle denendi | - |
-| 2 | Unit testler | 🟡 Devam ediyor (97 test geçiyor) | 1 |
+| 2 | Unit testler | 🟡 Devam ediyor (98 test yazıldı, planlanan 12 test kaldı) | 1 |
 | 3 | Integration testler | ⏸️ Bekliyor | 1 |
 | 4 | CI pipeline (GitHub Actions) | ⚪ Başlamadı | 2, 3 |
 | 5 | E2E testler (Selenium) | ⏸️ Bekliyor | 1 |
@@ -91,7 +91,7 @@ Araçlar: JUnit 5, Mockito, AssertJ, JaCoCo. Dosya adı: `*Test.java`
 Birlikte yazılacak testler:
 
 **Müşteri düzenleme** (`CustomerServiceTest`, FR-13)
-- [ ] D1 · Başka müşterinin telefonu verilirse `DUPLICATE_PHONE`, kayıt güncellenmez
+- [x] D1 · Başka müşterinin telefonu verilirse `DUPLICATE_PHONE`, kayıt güncellenmez
 - [ ] D2 · Geçersiz ad verilirse `ValidationException`, kayıt güncellenmez
 - [ ] D3 · Olmayan müşteri için `NotFoundException`
 - [ ] D4 · Limit mevcut borcun altına indirilebilir
