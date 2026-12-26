@@ -153,3 +153,15 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   adındaki Türkçe `ı` harfi yüzünden JaCoCo verisi yanlış yola yazılıyordu, düzeltildi. Yapay zekâ FR-13 için bir örnek
   test yazdı ve birlikte yazılacak 13 test durumunu plana ekledi.
 - **Commit:** `fix: Türkçe karakterli klasörde kapsam raporu oluşturulması`, `test: müşteri düzenleme için örnek unit test`
+
+## 16 · Yapay zekâ çalışma kuralları
+
+- **Tarih:** 2026-12-26 · **Model:** Claude Opus 5.6 (sesli görüşme, istekler yazıya döküldüğü gibi)
+- **Prompt:**
+  > Tamam, o zaman şöyle yapalım. Her iki dosyanın Cloud Markdown dosyalarına bu kuralların hepsini, bu gördüğümüz bütün kuralları ilgili klasöre uyacak şekilde yaz.
+
+  > Yazıldıktan sonra ikisini de klasöre koy. İlgili klasörlere. Ve bunları GitHub'a pushla. Main'de olmayan dalları da main'i onlara eşitle.
+- **Sonuç:** `CLAUDE.md` eklendi: adım adım çalışma, "istenmeden test yazılmaz" kuralı, ders duyurusunun şartları, test, commit
+  ve hata kuralları. Uygulama kodu değişmedi, test çalıştırılmadı. Yapay zekânın GitHub yetkisi olmadığı için push proje
+  sahibine bırakıldı. Dosyanın içeriği proje sahibi tarafından henüz incelenmedi.
+- **Commit:** `docs: yapay zekâ çalışma kuralları eklendi`
