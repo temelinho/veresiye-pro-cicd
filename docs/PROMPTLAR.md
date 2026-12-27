@@ -190,3 +190,46 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   denendi: kırık satır çizgisi, orta genişlikte taşma ve limit aşımında anlamsız yüzde bulunup düzeltildi. Unit testler
   çalıştırılmadı.
 - **Commit:** `feat: müşteri listesinin görünümü iyileştirildi`
+
+## 19 · Çalışma kararları
+
+- **Tarih:** 2026-12-26 (kayıt 2026-12-27'de eklendi; 17. kayıttan önce verildi) · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > Başka bir sohbette bu proje için kararlar aldık. Önce CLAUDE.md, docs/IMPLEMENTASYON_PLANI.md ve docs/PROMPTLAR.md dosyasının 16. kaydını oku.
+  >
+  > Kararlar:
+  > - Hoca adım adım ilerleyen bir süreç istiyor. Her seferinde tek adım, sonra benim onayım.
+  > - Ben istemeden test yazma ve çalıştırma. Testleri birlikte yazıyoruz: önce senaryoyu anlat, onaylarsam yaz.
+  > - Paket yapısı değişmiyor, uygulamaya yeni özellik eklenmiyor.
+  > - Pipeline sırası: Commit, Build, Unit, Integration, E2E, AI Agent, Deploy. Bir aşama kalırsa sonrakiler çalışmaz, deploy yapılmaz ve hata raporlanır.
+  > - AI ajanının ürettiği bazı senaryoların neden pipeline'ı durdurmadığı README'de gerekçesiyle açıklanacak.
+  > - Her adım onaylanınca hemen commit ve push. Biriktirip toplu göndermek yok, commit tarihleri değiştirilmez.
+  > - Projede dosya veya karar değiştiren her isteğim PROMPTLAR.md dosyasına girer.
+  >
+  > Şu anki durum:
+  > - CLAUDE.md ve 16. kayıt commit'lendi, henüz GitHub'a gönderilmedi.
+  > - 97 unit test var, planlanan 13 unit test bekliyor (D1-D4, I1-I5, G1-G2, H1-H2).
+  >
+  > Şimdi yapman gerekenler:
+  > 1. git status ve git log ile durumu doğrula.
+  > 2. main dalını push et (force kullanma).
+  > 3. CLAUDE.md dosyasını bana kısaca özetle.
+  > 4. Şu öneriyi değerlendir: GitHub Actions'ı entegrasyon testlerinden önce, eldeki unit testlerle kurup sonraki aşamaları tek tek eklemek. Artısını ve eksisini yaz, kararı ben vereceğim.
+  > 5. Sonra D1 testinin senaryosunu anlat ve dur. Ben onaylamadan test yazma.
+- **Sonuç:** Bekleyen iki commit gönderildi, `CLAUDE.md` özetlendi, D1 senaryosu anlatıldı. GitHub Actions'ı şimdi yalnızca
+  Build ve Unit ile kurmak önerildi; karar henüz verilmedi. README ve plandaki akışa eksik olan `Build` aşaması eklendi.
+- **Commit:** `docs: yeni özellikler ve çalışma kararları kaydedildi`
+
+## 20 · Kapsamın genişletilmesi ve dükkân bilgileri
+
+- **Tarih:** 2026-12-27 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > projeyi bitirip ondan sonra mı guzelleştiemye gecsek yoksa şimdi mi
+
+  > uygulama cok sade şu anda bunu biraz geliştirip gerkli unit testleri de ekleyelim dukkan sahibinin maili telelfonu gibi bilgileri de olsun ve oradan mail gonderebilrisn gerekirse mail apisi baglarız borc hatırlatması için
+
+  > yap ama dukkan sahibinin isteği dogrultusunda mail atılsın mail içeriğini de dukkan sahibi belirlesin
+- **Sonuç:** "Yeni özellik eklenmez" kararı proje sahibinin isteğiyle değişti; kapsam FR-17, FR-18 ve FR-19 ile sınırlandı.
+  Kalan görünüm işleri Selenium testlerinden önceye bırakıldı. FR-17 kodlandı ve elle denendi: 34 HTTP kontrolü ve
+  tarayıcı. Unit testleri henüz yazılmadı, mevcut unit testler çalıştırılmadı.
+- **Commit:** `docs: yeni özellikler ve çalışma kararları kaydedildi`, `feat: dükkân bilgileri eklendi (FR-17)`

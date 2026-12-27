@@ -6,14 +6,14 @@ Hedef: her push'ta aşağıdaki akışın kendiliğinden çalışması, bir aşa
 çalışmaması ve deploy yapılmaması.
 
 ```
-Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test → Deploy
+Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Agent Test → Deploy
 ```
 
 ## Genel durum
 
 | # | Aşama | Durum | Bağlı olduğu aşama |
 |---|---|---|---|
-| 1 | Uygulama | 🟢 Tamamlandı, elle denendi | - |
+| 1 | Uygulama | 🟡 FR-17 … FR-19 ekleniyor | - |
 | 2 | Unit testler | 🟡 Devam ediyor (98 test yazıldı, planlanan 12 test kaldı) | 1 |
 | 3 | Integration testler | ⏸️ Bekliyor | 1 |
 | 4 | CI pipeline (GitHub Actions) | ⚪ Başlamadı | 2, 3 |
@@ -80,10 +80,26 @@ Kurallar:
 Yeni özellik değildir: iş kuralları, Java kodu ve testlerin kullanacağı `id` ve sınıf adları değişmez.
 
 - [x] Müşteri listesi: "Hesabı aç" düğmesi, borç durumu etiketi, limit doluluk çubuğu, öne çıkan toplam alacak
-- [ ] Müşteri kartı
-- [ ] Giriş ve düzenleme ekranları
+- [ ] Müşteri kartı (Selenium testlerinden hemen önce)
+- [ ] Giriş ve düzenleme ekranları (Selenium testlerinden hemen önce)
 
-**Bitiş ölçütü:** Dört özellik eklendi, proje derleniyor, README'deki gereksinim ve API tabloları güncel.
+#### 1.6 Dükkân bilgileri ve borç hatırlatması (FR-17 … FR-19)
+
+Proje sahibinin kararıyla kapsam bu üç özellik kadar genişletildi. SMS, toplu gönderim ve otomatik zamanlama yoktur.
+
+- [x] FR-17 · Dükkân bilgileri: dükkân adı, sahibi, telefon, e-posta (`/shop`, `/api/shop`)
+- [ ] FR-18 · Müşteriye isteğe bağlı e-posta alanı
+- [ ] FR-19 · Borç hatırlatma maili
+- [ ] Gerçek mail servisinin bağlanması
+
+FR-19 kuralları:
+- Mail yalnızca dükkân sahibi isterse gider, kendiliğinden gönderilmez.
+- Mail metnini dükkân sahibi belirler: kendi şablonunu kaydeder, göndermeden önce metni görür ve değiştirebilir.
+- Borcu veya e-postası olmayan müşteriye gönderilmez; aynı müşteriye aynı gün ikinci kez gönderilmez.
+- Gönderim başarısız olursa "gönderildi" olarak kaydedilmez.
+- Gerçek servis bağlanana kadar gönderim taklit edilir; testler hiçbir zaman gerçek mail göndermez.
+
+**Bitiş ölçütü:** Özellikler eklendi, proje derleniyor, README'deki gereksinim ve API tabloları güncel.
 Bundan sonra yeni özellik eklenmez; aksi hâlde yazılan testlerin değişmesi gerekir.
 
 ---
@@ -211,5 +227,5 @@ Pipeline'ı durdurma kuralı:
 
 - Testler, proje sahibi istemeden yazılmaz ve çalıştırılmaz.
 - Test aşaması dışındaki kod değişiklikleri derleme kontrolünden sonra commit'lenir.
-- Her promptun kaydı [PROMPTLAR.md](PROMPTLAR.md) dosyasında tutulur.
+- Dosya veya karar değiştiren her promptun kaydı [PROMPTLAR.md](PROMPTLAR.md) dosyasında tutulur.
 - Bir iş bitince bu dosyadaki kutusu aynı commit içinde işaretlenir.

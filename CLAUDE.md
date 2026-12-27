@@ -30,7 +30,7 @@ Hoca adım adım ilerleyen bir süreç istiyor. Her seferinde **tek adım** yap,
 - Kullanıcı "hepsini yap" derse bile işi adımlara böl ve ilk adımı yap.
 - Günlükte kullanıcının promptunu düzeltmeden, olduğu gibi yaz. Eski kaydı silme veya değiştirme.
 - Sonuçları dürüst yaz: kalan, çalıştırılmayan veya elle düzeltilen kısım açıkça belirtilir.
-- Uygulamaya yeni özellik eklenmez. Testin bulduğu hata düzeltilir ve ayrı commit olur.
+- FR-17, FR-18 ve FR-19 dışında uygulamaya yeni özellik eklenmez. Testin bulduğu hata düzeltilir ve ayrı commit olur.
 
 ## Hocanın şartları
 

@@ -4,7 +4,7 @@ Esnafların müşteri, borç (veresiye) ve tahsilat kayıtlarını takip ettiği
 Proje, Yazılım Doğrulama ve Geçerleme dersi kapsamında uçtan uca bir CI/CD ve test otomasyonu altyapısı kurmayı hedefler:
 
 ```
-Code Commit → Unit Test → Integration Test → E2E Test → AI Agent Test → Deploy
+Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Agent Test → Deploy
 ```
 
 ## Teknolojiler
