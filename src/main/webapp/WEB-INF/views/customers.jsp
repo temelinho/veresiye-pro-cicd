@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <fmt:setLocale value="tr_TR"/>
 <c:set var="pageTitle" value="Müşteriler"/>
 <%@ include file="_header.jspf" %>
@@ -42,6 +43,7 @@
     </section>
 
     <section class="panel wide">
+        <h2>Müşteri Listesi</h2>
         <form id="search-form" class="search" method="get" action="${ctx}/customers">
             <input id="search" name="q" placeholder="Ad veya telefon ile ara" value="<c:out value='${q}'/>">
             <button id="search-button" type="submit">Ara</button>
@@ -55,20 +57,41 @@
             <c:otherwise>
                 <table id="customer-table">
                     <thead>
-                    <tr><th>Müşteri</th><th>Telefon</th><th class="num">Limit</th><th class="num">Bakiye</th></tr>
+                    <tr><th>Müşteri</th><th>Telefon</th><th class="num">Limit</th><th class="num">Bakiye</th><th><span class="sr-only">İşlem</span></th></tr>
                     </thead>
                     <tbody>
                     <c:forEach var="a" items="${accounts}">
                         <tr class="customer-row ${a.debtor ? 'debtor' : ''}" data-customer-id="${a.customer.id}">
-                            <td><a class="customer-link" href="${ctx}/customers/detail?id=${a.customer.id}"><c:out value="${a.customer.fullName}"/></a></td>
+                            <c:set var="limited" value="${a.customer.hasCreditLimit()}"/>
+                            <c:set var="limitFull" value="${limited && a.balance >= a.customer.creditLimit}"/>
+                            <td class="customer">
+                                <div class="customer-cell">
+                                    <span class="avatar" aria-hidden="true"><c:out value="${fn:substring(a.customer.fullName, 0, 1)}"/></span>
+                                    <div>
+                                        <a class="customer-link" href="${ctx}/customers/detail?id=${a.customer.id}"><c:out value="${a.customer.fullName}"/></a>
+                                        <c:choose>
+                                            <c:when test="${limitFull}"><span class="status full">Limit doldu</span></c:when>
+                                            <c:when test="${a.debtor}"><span class="status owes">Borçlu</span></c:when>
+                                            <c:otherwise><span class="status none">Borcu yok</span></c:otherwise>
+                                        </c:choose>
+                                    </div>
+                                </div>
+                            </td>
                             <td class="phone"><c:out value="${a.customer.phone}" default="-"/></td>
                             <td class="num limit">
                                 <c:choose>
-                                    <c:when test="${a.customer.hasCreditLimit()}"><fmt:formatNumber value="${a.customer.creditLimit}" minFractionDigits="2" maxFractionDigits="2"/> ₺</c:when>
+                                    <c:when test="${limited}">
+                                        <c:set var="used" value="${a.balance * 100 / a.customer.creditLimit}"/>
+                                        <fmt:formatNumber var="usedText" value="${used}" maxFractionDigits="0" groupingUsed="false"/>
+                                        <span class="limit-amount"><fmt:formatNumber value="${a.customer.creditLimit}" minFractionDigits="2" maxFractionDigits="2"/> ₺</span>
+                                        <span class="usage ${limitFull ? 'full' : ''}" aria-hidden="true"><span style="width: ${used > 100 ? 100 : usedText}%"></span></span>
+                                        <small>${used > 100 ? 'Limit aşıldı' : '%'.concat(usedText).concat(' dolu')}</small>
+                                    </c:when>
                                     <c:otherwise>Limitsiz</c:otherwise>
                                 </c:choose>
                             </td>
                             <td class="num balance"><fmt:formatNumber value="${a.balance}" minFractionDigits="2" maxFractionDigits="2"/> ₺</td>
+                            <td class="open"><a class="open-account" href="${ctx}/customers/detail?id=${a.customer.id}">Hesabı aç<span class="sr-only">: <c:out value="${a.customer.fullName}"/></span></a></td>
                         </tr>
                     </c:forEach>
                     </tbody>

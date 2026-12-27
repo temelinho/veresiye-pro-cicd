@@ -5,6 +5,10 @@
     --muted: #6b7280;
     --line: #e5e1d8;
     --brand: #1d6b52;
+    --brand-deep: #14493a;
+    --brand-soft: #e3f0ea;
+    --debt-soft: #fbeae7;
+    --track: #ece8df;
     --brand-ink: #ffffff;
     --debt: #b4372b;
     --ok: #1d6b52;
@@ -18,8 +22,8 @@ body {
     color: var(--ink);
 }
 .topbar {
-    display: flex; align-items: baseline; gap: 12px;
-    padding: 14px 28px; background: var(--brand); color: var(--brand-ink);
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px max(20px, calc((100% - 1080px) / 2)); background: var(--brand-deep); color: var(--brand-ink);
 }
 .brand { color: inherit; text-decoration: none; font-weight: 700; font-size: 20px; }
 .tagline { opacity: .8; font-size: 14px; }
@@ -40,6 +44,14 @@ h2 { margin: 0 0 14px; font-size: 18px; }
 .card .label { color: var(--muted); font-size: 13px; }
 .card strong { font-size: 22px; font-variant-numeric: tabular-nums; }
 .account .cards { margin-bottom: 0; }
+
+/* Ana sayfa özeti: en önemli sayı olan toplam alacak öne çıkar */
+#summary { grid-template-columns: 2fr 1fr 1fr; }
+#summary .card { padding: 18px 20px; justify-content: space-between; }
+#summary .card strong { font-size: 26px; }
+#summary .card:first-child { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+#summary .card:first-child .label { color: inherit; opacity: .9; }
+#summary .card:first-child strong { font-size: 34px; line-height: 1.3; }
 
 .grid { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 20px; }
@@ -74,6 +86,36 @@ th { font-size: 13px; color: var(--muted); font-weight: 600; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .customer-link { color: var(--ink); font-weight: 600; text-decoration: none; }
 .customer-link:hover { text-decoration: underline; }
+
+/* Müşteri listesi */
+#customer-table td { padding: 12px 8px; }
+#customer-table tbody tr:hover { background: #faf8f3; }
+#customer-table .phone { font-variant-numeric: tabular-nums; }
+#customer-table .balance { font-size: 16px; font-weight: 700; }
+.customer-cell { display: flex; align-items: center; gap: 12px; }
+.customer-link { display: block; overflow-wrap: anywhere; }
+.avatar {
+    flex: none; display: grid; place-items: center; width: 38px; height: 38px;
+    border-radius: 50%; background: var(--brand-soft); color: var(--brand-deep); font-weight: 700;
+}
+.status { display: inline-block; white-space: nowrap; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+.status.none { background: var(--brand-soft); color: var(--brand-deep); }
+.status.owes { background: var(--debt-soft); color: #8a2a20; }
+.status.full { background: var(--debt); color: #fff; }
+.limit-amount { display: block; }
+.limit small { color: var(--muted); }
+.usage { display: block; width: 96px; height: 6px; margin: 4px 0 2px auto; border-radius: 99px; background: var(--track); overflow: hidden; }
+.usage span { display: block; height: 100%; background: var(--brand); }
+.usage.full span { background: var(--debt); }
+.open { text-align: right; white-space: nowrap; }
+.open-account {
+    display: inline-block; padding: 7px 12px; border: 1px solid var(--brand); border-radius: 8px;
+    font-size: 14px; font-weight: 600; text-decoration: none;
+}
+.open-account:hover { background: var(--brand); color: var(--brand-ink); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.topbar a:focus-visible, .topbar button:focus-visible { outline-color: #fff; }
+
 tr.debtor .balance, strong.debt, tr.debt .amount { color: var(--debt); }
 strong.clear, tr.payment .amount { color: var(--ok); }
 tr.cancelled td { color: var(--muted) !important; }
@@ -90,17 +132,31 @@ button.link-button:hover { color: var(--debt); }
 .alert.error { background: #fbeaea; color: #8a2a20; }
 .footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
 
-@media (max-width: 800px) {
-    .grid, .cards { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1000px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 640px) {
+    .cards, #summary { grid-template-columns: minmax(0, 1fr); }
     .topbar { padding: 12px 16px; }
     .tagline { display: none; }
     main { padding: 0 12px; }
 
-    /* Müşteri listesi: dar ekranda limit sütunu gizlenir, müşteri kartında görünür */
-    #customer-table th:nth-child(3), #customer-table .limit { display: none; }
+    /* Müşteri listesi: her müşteri bir kart olur */
+    #customer-table thead { display: none; }
+    #customer-table, #customer-table tbody { display: block; }
+    #customer-table tr {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center;
+        grid-template-areas: "customer balance" "phone limit" "open open";
+        padding: 14px 0; border-bottom: 1px solid var(--line);
+    }
+    #customer-table td { padding: 0; border: 0; }
+    #customer-table .customer { grid-area: customer; }
+    #customer-table .balance { grid-area: balance; }
+    #customer-table .phone { grid-area: phone; color: var(--muted); }
+    #customer-table .limit { grid-area: limit; font-size: 13px; }
+    #customer-table .open { grid-area: open; }
+    .open-account { display: block; text-align: center; }
 
     /* Hesap hareketleri: her hareket iki sütunlu bir kart olur */
     #entry-table thead { display: none; }

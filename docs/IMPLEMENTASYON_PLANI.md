@@ -1,6 +1,6 @@
 # İmplementasyon Planı
 
-Son güncelleme: 2026-12-26
+Son güncelleme: 2026-12-27
 
 Hedef: her push'ta aşağıdaki akışın kendiliğinden çalışması, bir aşama başarısız olursa sonrakilerin
 çalışmaması ve deploy yapılmaması.
@@ -74,6 +74,14 @@ Kurallar:
 - Parola tanımlı değilse uygulama açılmaz. Yerel geliştirme sunucusu yalnızca geliştirmeye özel bir parola kullanır.
 - Giriş gerektirmeyenler: `/health`, giriş sayfası ve `/static/*`.
 - Oturum çerezi `HttpOnly` ve `SameSite` olur; formlar başka sitelerden gönderilemez.
+
+#### 1.5 Görünüm iyileştirmesi
+
+Yeni özellik değildir: iş kuralları, Java kodu ve testlerin kullanacağı `id` ve sınıf adları değişmez.
+
+- [x] Müşteri listesi: "Hesabı aç" düğmesi, borç durumu etiketi, limit doluluk çubuğu, öne çıkan toplam alacak
+- [ ] Müşteri kartı
+- [ ] Giriş ve düzenleme ekranları
 
 **Bitiş ölçütü:** Dört özellik eklendi, proje derleniyor, README'deki gereksinim ve API tabloları güncel.
 Bundan sonra yeni özellik eklenmez; aksi hâlde yazılan testlerin değişmesi gerekir.

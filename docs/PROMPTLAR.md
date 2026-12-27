@@ -177,3 +177,16 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   verilirse `DUPLICATE_PHONE` hatası oluşur ve kayıt güncellenmez (FR-13). Yalnızca bu test çalıştırıldı ve ilk
   denemede geçti; uygulama kodu değişmedi. Tüm unit testler birlikte yeniden çalıştırılmadı.
 - **Commit:** `test: başka müşterinin telefonuyla güncelleme için unit test (FR-13)`
+
+## 18 · Müşteri listesinin görünümü
+
+- **Tarih:** 2026-12-27 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > bu cok duz baska ekran vs yok mu
+
+  > 2
+- **Sonuç:** Üç yol önerildi: böyle bırakmak, yalnızca görünümü iyileştirmek, yeni ekran eklemek. Proje sahibi ikincisini
+  seçti. İlk adımda müşteri listesi yenilendi; iş kuralları ve Java kodu değişmedi. Tarayıcıda 10 farklı genişlikte elle
+  denendi: kırık satır çizgisi, orta genişlikte taşma ve limit aşımında anlamsız yüzde bulunup düzeltildi. Unit testler
+  çalıştırılmadı.
+- **Commit:** `feat: müşteri listesinin görünümü iyileştirildi`
