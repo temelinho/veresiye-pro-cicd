@@ -256,3 +256,12 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   test dosyasındaki çağrılara boş e-posta parametresi eklendi, beklenen sonuçlar değişmedi. FR-18 testleri henüz
   yazılmadı, unit testler bu değişiklikten sonra çalıştırılmadı.
 - **Commit:** `feat: müşteriye e-posta alanı eklendi (FR-18)`
+
+## 23 · Müşteri e-postasının unit testleri
+
+- **Tarih:** 2026-12-27 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > Yaz, çalıştır, gönder
+- **Sonuç:** Onaylanan dört senaryo (M1–M4) yazıldı ve unit testlerin tamamı çalıştırıldı: 117 testin hepsi ilk denemede
+  geçti, uygulama kodu değişmedi. Servis ve yardımcı sınıflarda satır kapsamı %91,5.
+- **Commit:** `test: müşteri e-postası için unit testler (FR-18)`

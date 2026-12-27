@@ -55,6 +55,10 @@ class CustomerServiceTest {
         return new Customer(id, name, phone, null, new BigDecimal(limit), LocalDateTime.of(2026, 1, 1, 10, 0));
     }
 
+    private static Customer customerWithEmail(long id, String email) {
+        return new Customer(id, "Ayşe Yılmaz", null, email, BigDecimal.ZERO, LocalDateTime.of(2026, 1, 1, 10, 0));
+    }
+
     @Test
     @DisplayName("[FR-01] müşteriyi normalleştirilmiş ad, telefon ve limitle kaydeder")
     void registersNormalizedCustomer() {
@@ -202,6 +206,57 @@ class CustomerServiceTest {
                 .hasFieldOrPropertyWithValue("code", "DUPLICATE_PHONE");
 
         // Hata vermek yetmez, kayıt da değişmemiş olmalı
+        verify(customers, never()).update(any());
+    }
+
+    @Test
+    @DisplayName("[FR-18] yeni müşterinin e-postası düzene sokularak kaydedilir")
+    void registersNormalizedEmail() {
+        when(customers.save(any())).thenAnswer(inv -> inv.<Customer>getArgument(0).withId(7));
+
+        CustomerAccount account = service.register("Ayşe Yılmaz", "", " Ayse@Ornek.COM ", "");
+
+        ArgumentCaptor<Customer> saved = ArgumentCaptor.forClass(Customer.class);
+        verify(customers).save(saved.capture());
+        assertThat(saved.getValue().email()).isEqualTo("ayse@ornek.com");
+        assertThat(account.customer().email()).isEqualTo("ayse@ornek.com");
+    }
+
+    @Test
+    @DisplayName("[FR-18] geçersiz e-postayla yeni müşteri kaydedilmez")
+    void rejectsRegistrationWithInvalidEmail() {
+        assertThatThrownBy(() -> service.register("Ayşe Yılmaz", "", "ayse@", ""))
+                .isInstanceOf(ValidationException.class)
+                .hasFieldOrPropertyWithValue("field", "email");
+        verify(customers, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("[FR-18] mevcut müşterinin e-postası değiştirilebilir")
+    void updatesEmail() {
+        // Hazırlık: müşterinin kayıtlı bir adresi var
+        when(customers.findById(5L)).thenReturn(Optional.of(customerWithEmail(5, "eski@ornek.com")));
+        when(entries.balanceOf(5L)).thenReturn(new BigDecimal("0.00"));
+
+        // Eylem
+        CustomerAccount account = service.update(5L, "Ayşe Yılmaz", "", "yeni@ornek.com", "");
+
+        // Doğrulama: veritabanına giden kayıt ve dönen hesap
+        ArgumentCaptor<Customer> updated = ArgumentCaptor.forClass(Customer.class);
+        verify(customers).update(updated.capture());
+        assertThat(updated.getValue().id()).isEqualTo(5L);
+        assertThat(updated.getValue().email()).isEqualTo("yeni@ornek.com");
+        assertThat(account.customer().email()).isEqualTo("yeni@ornek.com");
+    }
+
+    @Test
+    @DisplayName("[FR-18] düzenlemede geçersiz e-posta reddedilir, kayıt değişmez")
+    void rejectsUpdateWithInvalidEmail() {
+        when(customers.findById(5L)).thenReturn(Optional.of(customerWithEmail(5, "eski@ornek.com")));
+
+        assertThatThrownBy(() -> service.update(5L, "Ayşe Yılmaz", "", "yeni@", ""))
+                .isInstanceOf(ValidationException.class)
+                .hasFieldOrPropertyWithValue("field", "email");
         verify(customers, never()).update(any());
     }
 

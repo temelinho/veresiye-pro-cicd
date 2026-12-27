@@ -14,7 +14,7 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | # | Aşama | Durum | Bağlı olduğu aşama |
 |---|---|---|---|
 | 1 | Uygulama | 🟡 FR-17 … FR-19 ekleniyor | - |
-| 2 | Unit testler | 🟡 Devam ediyor (113 test geçiyor, planlanan 12 test kaldı) | 1 |
+| 2 | Unit testler | 🟡 Devam ediyor (117 test geçiyor, planlanan 12 test kaldı) | 1 |
 | 3 | Integration testler | ⏸️ Bekliyor | 1 |
 | 4 | CI pipeline (GitHub Actions) | ⚪ Başlamadı | 2, 3 |
 | 5 | E2E testler (Selenium) | ⏸️ Bekliyor | 1 |
@@ -142,7 +142,13 @@ Birlikte yazılacak testler:
 - [x] S4 · Geçersiz e-posta reddedilir, kayıt değişmez
 - [x] E1 · Bozuk adresler ve gizli alıcı ekleme denemeleri reddedilir (parametreli test)
 
-FR-18 ve FR-19 testleri, özellikler kodlandıkça eklenir.
+**Müşteri e-postası** (`CustomerServiceTest`, FR-18)
+- [x] M1 · Yeni müşterinin e-postası düzene sokularak kaydedilir
+- [x] M2 · Geçersiz e-postayla yeni müşteri kaydedilmez
+- [x] M3 · Mevcut müşterinin e-postası değiştirilebilir
+- [x] M4 · Düzenlemede geçersiz e-posta reddedilir, kayıt değişmez
+
+FR-19 testleri, özellik kodlandıkça eklenir.
 
 **Bitiş ölçütü:** Testler geçiyor, servis ve yardımcı sınıfların satır kapsamı en az %80.
 
