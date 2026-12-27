@@ -17,6 +17,10 @@ final class DemoData {
         if (!app.customers().listAccounts(null).isEmpty()) {
             return;
         }
+        if (app.shop().profile().isEmpty()) {
+            app.shop().update("Örnek Market", "Ali Demir", "0555 000 00 00", "ornek.market@example.com");
+        }
+
         CustomerAccount ayse = app.customers().register("Ayşe Yılmaz", "0532 111 22 33", "2000");
         app.ledger().recordDebt(ayse.customer().id(), "450,75", "Haftalık market alışverişi");
         app.ledger().recordPayment(ayse.customer().id(), "200", "Nakit ödeme");

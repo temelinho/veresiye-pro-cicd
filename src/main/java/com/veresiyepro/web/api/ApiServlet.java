@@ -10,6 +10,7 @@ import com.veresiyepro.App;
 import com.veresiyepro.model.CustomerAccount;
 import com.veresiyepro.model.LedgerEntry;
 import com.veresiyepro.model.LedgerSummary;
+import com.veresiyepro.model.ShopProfile;
 import com.veresiyepro.service.BusinessRuleException;
 import com.veresiyepro.service.NotFoundException;
 import com.veresiyepro.service.ValidationException;
@@ -40,6 +41,8 @@ import java.util.logging.Logger;
  * POST   /api/customers/{id}/entries  veresiye / tahsilat
  * POST   /api/customers/{id}/entries/{entryId}/cancel  hareketi iptal et
  * GET    /api/summary               toplam alacak özeti
+ * GET    /api/shop                  dükkân bilgileri
+ * PUT    /api/shop                  dükkân bilgilerini değiştir
  * </pre>
  */
 @WebServlet("/api/*")
@@ -81,6 +84,10 @@ public class ApiServlet extends HttpServlet {
             write(resp, 200, summaryJson(app().ledger().summary()));
             return;
         }
+        if (p.length == 2 && p[1].equals("shop")) {
+            shop(method, req, resp);
+            return;
+        }
         if (p.length >= 2 && p[1].equals("customers")) {
             if (p.length == 2) {
                 customers(method, req, resp);
@@ -102,6 +109,19 @@ public class ApiServlet extends HttpServlet {
             }
         }
         error(resp, 404, "NOT_FOUND", "Böyle bir API uç noktası yok: " + req.getPathInfo(), null);
+    }
+
+    private void shop(String method, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (method.equals("GET")) {
+            // Bilgiler henüz girilmemişse bütün alanlar null döner
+            write(resp, 200, shopJson(app().shop().profile().orElse(new ShopProfile(null, null, null, null))));
+        } else if (method.equals("PUT")) {
+            JsonNode body = readBody(req);
+            write(resp, 200, shopJson(app().shop().update(text(body, "shopName"), text(body, "ownerName"),
+                    text(body, "phone"), text(body, "email"))));
+        } else {
+            throw new MethodNotAllowed("GET, PUT");
+        }
     }
 
     private void customers(String method, HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -187,6 +207,15 @@ public class ApiServlet extends HttpServlet {
         m.put("totalReceivable", s.totalReceivable());
         m.put("debtorCount", s.debtorCount());
         m.put("customerCount", s.customerCount());
+        return m;
+    }
+
+    static Map<String, Object> shopJson(ShopProfile p) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("shopName", p.shopName());
+        m.put("ownerName", p.ownerName());
+        m.put("phone", p.phone());
+        m.put("email", p.email());
         return m;
     }
 

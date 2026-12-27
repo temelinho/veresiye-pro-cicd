@@ -11,8 +11,9 @@
 <body>
 <header class="topbar">
     <a id="brand" class="brand" href="${ctx}/">📒 Veresiye Pro</a>
-    <span class="tagline">Esnaf Cari Takip</span>
+    <span class="tagline"><c:out value="${empty sessionScope.user || empty shopName ? 'Esnaf Cari Takip' : shopName}"/></span>
     <c:if test="${not empty sessionScope.user}">
+        <a id="shop-link" class="nav-link" href="${ctx}/shop">Dükkân bilgileri</a>
         <form id="logout-form" class="logout" method="post" action="${ctx}/logout">
             <span id="current-user"><c:out value="${sessionScope.user}"/></span>
             <button id="logout-button" type="submit">Çıkış</button>

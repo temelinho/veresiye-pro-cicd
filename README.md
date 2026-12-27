@@ -39,6 +39,7 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | FR-14 | Hatalı hareket iptal edilebilir: kayıt silinmez, bakiyeye katılmaz; tahsilatı alınmış veresiye, tahsilat iptal edilmeden iptal edilemez |
 | FR-15 | Müşteri silme ve hareket iptali, kullanıcı onayladıktan sonra yapılır |
 | FR-16 | Sayfalar giriş yapılmadan, API kimlik doğrulaması olmadan kullanılamaz; `/health` herkese açıktır |
+| FR-17 | Dükkân bilgileri kaydedilir: dükkân ve sahip adı zorunlu (en fazla 100 karakter), cep telefonu ve e-posta isteğe bağlı ama girilirse geçerli olmalı |
 
 ## REST API
 
@@ -53,6 +54,8 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | POST | `/api/customers/{id}/entries` | Veresiye / tahsilat `{type: DEBT\|PAYMENT, amount, description}` |
 | POST | `/api/customers/{id}/entries/{entryId}/cancel` | Hareketi iptal et |
 | GET | `/api/summary` | Toplam alacak özeti |
+| GET | `/api/shop` | Dükkân bilgileri; henüz girilmemişse alanlar `null` |
+| PUT | `/api/shop` | Dükkân bilgilerini değiştir `{shopName, ownerName, phone, email}` |
 | GET | `/health` | Sağlık kontrolü |
 
 API, HTTP Basic ile aynı kullanıcı adı ve parolayı ister (`/health` hariç).

@@ -18,6 +18,15 @@ CREATE TABLE IF NOT EXISTS ledger_entry (
     CONSTRAINT fk_entry_customer FOREIGN KEY (customer_id) REFERENCES customer (id)
 );
 
+-- Tek dükkân olduğu için tabloda en fazla bir satır (id = 1) bulunur
+CREATE TABLE IF NOT EXISTS shop_profile (
+    id         INT          PRIMARY KEY CHECK (id = 1),
+    shop_name  VARCHAR(100) NOT NULL,
+    owner_name VARCHAR(100) NOT NULL,
+    phone      VARCHAR(11),
+    email      VARCHAR(254)
+);
+
 -- İptal özelliğinden önce oluşturulmuş veritabanları için
 ALTER TABLE ledger_entry ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMP;
 

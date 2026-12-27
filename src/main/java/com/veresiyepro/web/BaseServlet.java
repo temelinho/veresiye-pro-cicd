@@ -27,6 +27,7 @@ abstract class BaseServlet extends HttpServlet {
             session.removeAttribute("flash");
         }
         req.setAttribute("appVersion", app().version());
+        app().shop().profile().ifPresent(shop -> req.setAttribute("shopName", shop.shopName()));
         req.getRequestDispatcher("/WEB-INF/views/" + view + ".jsp").forward(req, resp);
     }
 
