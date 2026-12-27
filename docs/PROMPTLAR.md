@@ -233,3 +233,15 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   Kalan görünüm işleri Selenium testlerinden önceye bırakıldı. FR-17 kodlandı ve elle denendi: 34 HTTP kontrolü ve
   tarayıcı. Unit testleri henüz yazılmadı, mevcut unit testler çalıştırılmadı.
 - **Commit:** `docs: yeni özellikler ve çalışma kararları kaydedildi`, `feat: dükkân bilgileri eklendi (FR-17)`
+
+## 21 · Dükkân bilgilerinin unit testleri
+
+- **Tarih:** 2026-12-27 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > Gönder ve testleri yaz
+
+  > Testleri çalıştır
+- **Sonuç:** Senaryolar önce anlatıldı ve onaylandı, sonra beş test metodu (15 örnek) yazıldı. Unit testlerin tamamı
+  çalıştırıldı: 113 testin hepsi ilk denemede geçti, uygulama kodu değişmedi. Servis ve yardımcı sınıflarda satır
+  kapsamı %91,4; hareket iptali ve giriş bilgilerinin testleri henüz yazılmadı.
+- **Commit:** `test: dükkân bilgileri için unit testler (FR-17)`
