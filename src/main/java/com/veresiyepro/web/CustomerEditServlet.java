@@ -14,7 +14,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-/** FR-13: müşterinin adını, telefonunu ve veresiye limitini düzenleme. */
+/** FR-13: müşterinin adını, telefonunu, e-postasını ve veresiye limitini düzenleme. */
 @WebServlet("/customers/edit")
 public class CustomerEditServlet extends BaseServlet {
 
@@ -26,6 +26,7 @@ public class CustomerEditServlet extends BaseServlet {
             Map<String, String> form = new HashMap<>();
             form.put("fullName", customer.fullName());
             form.put("phone", customer.phone());
+            form.put("email", customer.email());
             form.put("creditLimit", customer.hasCreditLimit() ? Money.formatPlain(customer.creditLimit()) : "");
             show(req, resp, id, form);
         } catch (NotFoundException e) {
@@ -39,7 +40,7 @@ public class CustomerEditServlet extends BaseServlet {
             long id = parseId(req.getParameter("id"));
             try {
                 app().customers().update(id, req.getParameter("fullName"), req.getParameter("phone"),
-                        req.getParameter("creditLimit"));
+                        req.getParameter("email"), req.getParameter("creditLimit"));
                 flash(req, "success", "Müşteri bilgileri güncellendi.");
                 redirect(req, resp, "/customers/detail?id=" + id);
             } catch (ValidationException e) {
@@ -57,7 +58,7 @@ public class CustomerEditServlet extends BaseServlet {
         resp.setStatus(status);
         req.setAttribute("error", message);
         req.setAttribute("errorField", field);
-        show(req, resp, id, formValues(req, "fullName", "phone", "creditLimit"));
+        show(req, resp, id, formValues(req, "fullName", "phone", "email", "creditLimit"));
     }
 
     private void show(HttpServletRequest req, HttpServletResponse resp, long id, Map<String, String> form)

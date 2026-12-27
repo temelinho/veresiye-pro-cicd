@@ -46,6 +46,7 @@ h2 { margin: 0 0 14px; font-size: 18px; }
 .card .label { color: var(--muted); font-size: 13px; }
 .card strong { font-size: 22px; font-variant-numeric: tabular-nums; }
 .account .cards { margin-bottom: 0; }
+.account .muted { overflow-wrap: anywhere; }
 
 /* Ana sayfa özeti: en önemli sayı olan toplam alacak öne çıkar */
 #summary { grid-template-columns: 2fr 1fr 1fr; }

@@ -9,7 +9,7 @@ public interface CustomerRepository {
 
     Customer save(Customer customer);
 
-    /** Ad, telefon ve limiti günceller; kayıt yoksa false döner. */
+    /** Ad, telefon, e-posta ve limiti günceller; kayıt yoksa false döner. */
     boolean update(Customer customer);
 
     Optional<Customer> findById(long id);

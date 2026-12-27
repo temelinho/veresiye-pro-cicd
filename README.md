@@ -40,15 +40,16 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | FR-15 | Müşteri silme ve hareket iptali, kullanıcı onayladıktan sonra yapılır |
 | FR-16 | Sayfalar giriş yapılmadan, API kimlik doğrulaması olmadan kullanılamaz; `/health` herkese açıktır |
 | FR-17 | Dükkân bilgileri kaydedilir: dükkân ve sahip adı zorunlu (en fazla 100 karakter), cep telefonu ve e-posta isteğe bağlı ama girilirse geçerli olmalı |
+| FR-18 | Müşteriye isteğe bağlı e-posta adresi kaydedilir; girilirse geçerli olmalı |
 
 ## REST API
 
 | Metot | Yol | Açıklama |
 |---|---|---|
 | GET | `/api/customers?q=` | Müşteriler ve bakiyeleri |
-| POST | `/api/customers` | Yeni müşteri `{fullName, phone, creditLimit}` |
+| POST | `/api/customers` | Yeni müşteri `{fullName, phone, email, creditLimit}` |
 | GET | `/api/customers/{id}` | Müşteri hesabı |
-| PUT | `/api/customers/{id}` | Müşteriyi güncelle `{fullName, phone, creditLimit}`; gönderilmeyen telefon ve limit silinir |
+| PUT | `/api/customers/{id}` | Müşteriyi güncelle `{fullName, phone, email, creditLimit}`; gönderilmeyen telefon, e-posta ve limit silinir |
 | DELETE | `/api/customers/{id}` | Müşteriyi sil (bakiye 0 ise) |
 | GET | `/api/customers/{id}/entries` | Hareket geçmişi |
 | POST | `/api/customers/{id}/entries` | Veresiye / tahsilat `{type: DEBT\|PAYMENT, amount, description}` |

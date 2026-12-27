@@ -11,6 +11,7 @@
 <section class="panel account">
     <h1 id="customer-name"><c:out value="${cust.fullName}"/></h1>
     <p class="muted">Telefon: <span id="customer-phone"><c:out value="${cust.phone}" default="-"/></span>
+        · E-posta: <span id="customer-email"><c:out value="${cust.email}" default="-"/></span>
         · <a id="edit-customer" href="${ctx}/customers/edit?id=${cust.id}">Düzenle</a></p>
     <div class="cards">
         <div class="card">

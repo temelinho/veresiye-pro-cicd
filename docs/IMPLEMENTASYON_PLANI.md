@@ -88,7 +88,7 @@ Yeni özellik değildir: iş kuralları, Java kodu ve testlerin kullanacağı `i
 Proje sahibinin kararıyla kapsam bu üç özellik kadar genişletildi. SMS, toplu gönderim ve otomatik zamanlama yoktur.
 
 - [x] FR-17 · Dükkân bilgileri: dükkân adı, sahibi, telefon, e-posta (`/shop`, `/api/shop`)
-- [ ] FR-18 · Müşteriye isteğe bağlı e-posta alanı
+- [x] FR-18 · Müşteriye isteğe bağlı e-posta alanı
 - [ ] FR-19 · Borç hatırlatma maili
 - [ ] Gerçek mail servisinin bağlanması
 

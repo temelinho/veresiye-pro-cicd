@@ -4,6 +4,7 @@ import com.veresiyepro.model.Customer;
 import com.veresiyepro.model.CustomerAccount;
 import com.veresiyepro.repository.CustomerRepository;
 import com.veresiyepro.repository.LedgerEntryRepository;
+import com.veresiyepro.util.Emails;
 import com.veresiyepro.util.Money;
 import com.veresiyepro.util.Names;
 import com.veresiyepro.util.PhoneNumbers;
@@ -16,7 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-/** Müşteri kaydı, düzenleme, listeleme/arama ve silme kuralları (FR-01, FR-02, FR-03, FR-08, FR-13). */
+/** Müşteri kaydı, düzenleme, listeleme/arama ve silme kuralları (FR-01, FR-02, FR-03, FR-08, FR-13, FR-18). */
 public class CustomerService {
 
     static final BigDecimal ZERO = BigDecimal.ZERO.setScale(2);
@@ -31,34 +32,36 @@ public class CustomerService {
         this.clock = clock;
     }
 
-    /** FR-01, FR-02: yeni müşteri kaydı. */
-    public CustomerAccount register(String fullName, String phone, String creditLimit) {
+    /** FR-01, FR-02, FR-18: yeni müşteri kaydı. */
+    public CustomerAccount register(String fullName, String phone, String email, String creditLimit) {
         String name = Names.normalize(fullName);
         String normalizedPhone = PhoneNumbers.normalize(phone);
+        String normalizedEmail = Emails.normalize(email);
         BigDecimal limit = Money.parseOptional(creditLimit, "creditLimit");
         synchronized (entries) {
             requirePhoneAvailable(normalizedPhone, null);
             Customer saved = customers.save(
-                    new Customer(null, name, normalizedPhone, limit, LocalDateTime.now(clock)));
+                    new Customer(null, name, normalizedPhone, normalizedEmail, limit, LocalDateTime.now(clock)));
             return new CustomerAccount(saved, ZERO);
         }
     }
 
     /**
-     * FR-13: ad, telefon ve limiti değiştirir.
+     * FR-13, FR-18: ad, telefon, e-posta ve limiti değiştirir.
      *
      * <p>Limit mevcut borcun altına inebilir; bu durumda borç limitin altına düşene kadar
      * {@link LedgerService#recordDebt} yeni veresiyeyi reddeder.
      */
-    public CustomerAccount update(long id, String fullName, String phone, String creditLimit) {
+    public CustomerAccount update(long id, String fullName, String phone, String email, String creditLimit) {
         synchronized (entries) {
             Customer current = customers.findById(id).orElseThrow(() -> NotFoundException.customer(id));
             String name = Names.normalize(fullName);
             String normalizedPhone = PhoneNumbers.normalize(phone);
+            String normalizedEmail = Emails.normalize(email);
             BigDecimal limit = Money.parseOptional(creditLimit, "creditLimit");
             requirePhoneAvailable(normalizedPhone, id);
 
-            Customer updated = new Customer(id, name, normalizedPhone, limit, current.createdAt());
+            Customer updated = new Customer(id, name, normalizedPhone, normalizedEmail, limit, current.createdAt());
             customers.update(updated);
             return new CustomerAccount(updated, entries.balanceOf(id));
         }

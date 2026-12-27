@@ -34,6 +34,10 @@
                    class="${errorField == 'phone' || errorField == 'DUPLICATE_PHONE' ? 'invalid' : ''}"
                    value="<c:out value='${form.phone}'/>">
 
+            <label for="email">E-posta</label>
+            <input id="email" name="email" type="email" maxlength="254" placeholder="ad@ornek.com" autocomplete="off"
+                   class="${errorField == 'email' ? 'invalid' : ''}" value="<c:out value='${form.email}'/>">
+
             <label for="creditLimit">Veresiye Limiti (₺)</label>
             <input id="creditLimit" name="creditLimit" placeholder="Boş / 0 = limitsiz" inputmode="decimal"
                    class="${errorField == 'creditLimit' ? 'invalid' : ''}" value="<c:out value='${form.creditLimit}'/>">

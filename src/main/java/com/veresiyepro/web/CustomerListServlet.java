@@ -23,7 +23,8 @@ public class CustomerListServlet extends BaseServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {
             CustomerAccount account = app().customers().register(
-                    req.getParameter("fullName"), req.getParameter("phone"), req.getParameter("creditLimit"));
+                    req.getParameter("fullName"), req.getParameter("phone"), req.getParameter("email"),
+                    req.getParameter("creditLimit"));
             flash(req, "success", account.customer().fullName() + " müşteri olarak eklendi.");
             redirect(req, resp, "/");
         } catch (ValidationException e) {
@@ -38,7 +39,7 @@ public class CustomerListServlet extends BaseServlet {
         resp.setStatus(status);
         req.setAttribute("error", message);
         req.setAttribute("errorField", field);
-        req.setAttribute("form", formValues(req, "fullName", "phone", "creditLimit"));
+        req.setAttribute("form", formValues(req, "fullName", "phone", "email", "creditLimit"));
         show(req, resp);
     }
 

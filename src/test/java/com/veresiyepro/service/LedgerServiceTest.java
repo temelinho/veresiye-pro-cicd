@@ -58,7 +58,7 @@ class LedgerServiceTest {
 
     private void givenCustomer(String creditLimit, String balance) {
         when(customers.findById(ID)).thenReturn(Optional.of(
-                new Customer(ID, "Test Müşteri", null, new BigDecimal(creditLimit), LocalDateTime.now(CLOCK))));
+                new Customer(ID, "Test Müşteri", null, null, new BigDecimal(creditLimit), LocalDateTime.now(CLOCK))));
         if (balance != null) {
             when(entries.balanceOf(ID)).thenReturn(new BigDecimal(balance));
         }

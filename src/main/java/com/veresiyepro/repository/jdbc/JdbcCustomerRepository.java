@@ -17,7 +17,7 @@ import java.util.Optional;
 
 public class JdbcCustomerRepository implements CustomerRepository {
 
-    private static final String COLUMNS = "id, full_name, phone, credit_limit, created_at";
+    private static final String COLUMNS = "id, full_name, phone, email, credit_limit, created_at";
 
     private final DataSource dataSource;
 
@@ -27,13 +27,14 @@ public class JdbcCustomerRepository implements CustomerRepository {
 
     @Override
     public Customer save(Customer c) {
-        String sql = "INSERT INTO customer (full_name, phone, credit_limit, created_at) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO customer (full_name, phone, email, credit_limit, created_at) VALUES (?, ?, ?, ?, ?)";
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, c.fullName());
             ps.setString(2, c.phone());
-            ps.setBigDecimal(3, c.creditLimit());
-            ps.setTimestamp(4, Timestamp.valueOf(c.createdAt()));
+            ps.setString(3, c.email());
+            ps.setBigDecimal(4, c.creditLimit());
+            ps.setTimestamp(5, Timestamp.valueOf(c.createdAt()));
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 keys.next();
@@ -46,13 +47,14 @@ public class JdbcCustomerRepository implements CustomerRepository {
 
     @Override
     public boolean update(Customer c) {
-        String sql = "UPDATE customer SET full_name = ?, phone = ?, credit_limit = ? WHERE id = ?";
+        String sql = "UPDATE customer SET full_name = ?, phone = ?, email = ?, credit_limit = ? WHERE id = ?";
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, c.fullName());
             ps.setString(2, c.phone());
-            ps.setBigDecimal(3, c.creditLimit());
-            ps.setLong(4, c.id());
+            ps.setString(3, c.email());
+            ps.setBigDecimal(4, c.creditLimit());
+            ps.setLong(5, c.id());
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             throw new DataAccessException("Müşteri güncellenemedi", e);
@@ -113,6 +115,7 @@ public class JdbcCustomerRepository implements CustomerRepository {
                 rs.getLong("id"),
                 rs.getString("full_name"),
                 rs.getString("phone"),
+                rs.getString("email"),
                 rs.getBigDecimal("credit_limit"),
                 rs.getTimestamp("created_at").toLocalDateTime());
     }

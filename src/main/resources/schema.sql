@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS customer (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
     full_name    VARCHAR(100)  NOT NULL,
     phone        VARCHAR(11)   UNIQUE,
+    email        VARCHAR(254),
     credit_limit DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (credit_limit >= 0),
     created_at   TIMESTAMP     NOT NULL
 );
@@ -27,7 +28,8 @@ CREATE TABLE IF NOT EXISTS shop_profile (
     email      VARCHAR(254)
 );
 
--- İptal özelliğinden önce oluşturulmuş veritabanları için
+-- Bu sütunlardan önce oluşturulmuş veritabanları için
+ALTER TABLE customer ADD COLUMN IF NOT EXISTS email VARCHAR(254);
 ALTER TABLE ledger_entry ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMP;
 
 CREATE INDEX IF NOT EXISTS idx_entry_customer ON ledger_entry (customer_id);

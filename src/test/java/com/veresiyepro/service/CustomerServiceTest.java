@@ -52,7 +52,7 @@ class CustomerServiceTest {
     }
 
     private static Customer customer(long id, String name, String phone, String limit) {
-        return new Customer(id, name, phone, new BigDecimal(limit), LocalDateTime.of(2026, 1, 1, 10, 0));
+        return new Customer(id, name, phone, null, new BigDecimal(limit), LocalDateTime.of(2026, 1, 1, 10, 0));
     }
 
     @Test
@@ -61,7 +61,7 @@ class CustomerServiceTest {
         when(customers.findByPhone("05321112233")).thenReturn(Optional.empty());
         when(customers.save(any())).thenAnswer(inv -> inv.<Customer>getArgument(0).withId(7));
 
-        CustomerAccount account = service.register("  Ayşe   Yılmaz ", "+90 532 111 22 33", "1.500");
+        CustomerAccount account = service.register("  Ayşe   Yılmaz ", "+90 532 111 22 33", "", "1.500");
 
         ArgumentCaptor<Customer> saved = ArgumentCaptor.forClass(Customer.class);
         verify(customers).save(saved.capture());
@@ -78,7 +78,7 @@ class CustomerServiceTest {
     void registersWithoutPhone() {
         when(customers.save(any())).thenAnswer(inv -> inv.<Customer>getArgument(0).withId(1));
 
-        CustomerAccount account = service.register("Ali Veli", "", null);
+        CustomerAccount account = service.register("Ali Veli", "", "", null);
 
         assertThat(account.customer().phone()).isNull();
         assertThat(account.customer().hasCreditLimit()).isFalse();
@@ -91,7 +91,7 @@ class CustomerServiceTest {
         when(customers.findByPhone("05321112233"))
                 .thenReturn(Optional.of(customer(3, "Eski Müşteri", "05321112233", "0")));
 
-        assertThatThrownBy(() -> service.register("Yeni Müşteri", "0532 111 22 33", ""))
+        assertThatThrownBy(() -> service.register("Yeni Müşteri", "0532 111 22 33", "", ""))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasFieldOrPropertyWithValue("code", "DUPLICATE_PHONE");
         verify(customers, never()).save(any());
@@ -100,10 +100,10 @@ class CustomerServiceTest {
     @Test
     @DisplayName("[FR-01] geçersiz girdide repository'e hiç dokunulmaz")
     void invalidInputDoesNotTouchRepository() {
-        assertThatThrownBy(() -> service.register("X", "05321112233", ""))
+        assertThatThrownBy(() -> service.register("X", "05321112233", "", ""))
                 .isInstanceOf(ValidationException.class)
                 .hasFieldOrPropertyWithValue("field", "fullName");
-        assertThatThrownBy(() -> service.register("Ali Veli", "05321112233", "-10"))
+        assertThatThrownBy(() -> service.register("Ali Veli", "05321112233", "", "-10"))
                 .isInstanceOf(ValidationException.class)
                 .hasFieldOrPropertyWithValue("field", "creditLimit");
         verifyNoInteractions(customers);
@@ -174,7 +174,7 @@ class CustomerServiceTest {
         when(entries.balanceOf(5L)).thenReturn(new BigDecimal("250.00"));
 
         // Eylem
-        CustomerAccount account = service.update(5L, "  Ayşe   Demir ", "0532 111 22 33", "1.500");
+        CustomerAccount account = service.update(5L, "  Ayşe   Demir ", "0532 111 22 33", "", "1.500");
 
         // Doğrulama: veritabanına giden kayıt ve dönen hesap
         ArgumentCaptor<Customer> updated = ArgumentCaptor.forClass(Customer.class);
@@ -197,7 +197,7 @@ class CustomerServiceTest {
                 .thenReturn(Optional.of(customer(3, "Mehmet Öztürk", "05442223344", "0")));
 
         // Eylem ve doğrulama: numara boşluklu verilse de çakışma yakalanmalı
-        assertThatThrownBy(() -> service.update(5L, "Ayşe Yılmaz", "0544 222 33 44", "1000"))
+        assertThatThrownBy(() -> service.update(5L, "Ayşe Yılmaz", "0544 222 33 44", "", "1000"))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasFieldOrPropertyWithValue("code", "DUPLICATE_PHONE");
 

@@ -245,3 +245,14 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   çalıştırıldı: 113 testin hepsi ilk denemede geçti, uygulama kodu değişmedi. Servis ve yardımcı sınıflarda satır
   kapsamı %91,4; hareket iptali ve giriş bilgilerinin testleri henüz yazılmadı.
 - **Commit:** `test: dükkân bilgileri için unit testler (FR-17)`
+
+## 22 · Müşteri e-postası
+
+- **Tarih:** 2026-12-27 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > Gönder ve FR-18'e başla
+- **Sonuç:** Müşteriye isteğe bağlı e-posta alanı eklendi: ekleme ve düzenleme formları, müşteri kartı, API ve veritabanı.
+  Elle denendi: 16 HTTP kontrolü ve tarayıcı; eski veritabanının yeni sürümle açıldığı da görüldü. Yeni alan yüzünden iki
+  test dosyasındaki çağrılara boş e-posta parametresi eklendi, beklenen sonuçlar değişmedi. FR-18 testleri henüz
+  yazılmadı, unit testler bu değişiklikten sonra çalıştırılmadı.
+- **Commit:** `feat: müşteriye e-posta alanı eklendi (FR-18)`

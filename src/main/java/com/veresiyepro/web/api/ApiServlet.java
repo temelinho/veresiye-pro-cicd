@@ -132,7 +132,8 @@ public class ApiServlet extends HttpServlet {
         } else if (method.equals("POST")) {
             JsonNode body = readBody(req);
             CustomerAccount created = app().customers().register(
-                    text(body, "fullName"), text(body, "phone"), text(body, "creditLimit"));
+                    text(body, "fullName"), text(body, "phone"), text(body, "email"),
+                    text(body, "creditLimit"));
             resp.setHeader("Location", req.getContextPath() + "/api/customers/" + created.customer().id());
             write(resp, 201, accountJson(created));
         } else {
@@ -146,7 +147,8 @@ public class ApiServlet extends HttpServlet {
         } else if (method.equals("PUT")) {
             JsonNode body = readBody(req);
             write(resp, 200, accountJson(app().customers().update(id,
-                    text(body, "fullName"), text(body, "phone"), text(body, "creditLimit"))));
+                    text(body, "fullName"), text(body, "phone"), text(body, "email"),
+                    text(body, "creditLimit"))));
         } else if (method.equals("DELETE")) {
             app().customers().delete(id);
             resp.setStatus(204);
@@ -183,6 +185,7 @@ public class ApiServlet extends HttpServlet {
         m.put("id", a.customer().id());
         m.put("fullName", a.customer().fullName());
         m.put("phone", a.customer().phone());
+        m.put("email", a.customer().email());
         m.put("creditLimit", a.customer().creditLimit());
         m.put("balance", a.balance());
         m.put("remainingLimit", a.getRemainingLimit());
