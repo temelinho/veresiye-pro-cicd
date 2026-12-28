@@ -14,7 +14,7 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | # | Aşama | Durum | Bağlı olduğu aşama |
 |---|---|---|---|
 | 1 | Uygulama | 🟡 FR-17 … FR-19 ekleniyor | - |
-| 2 | Unit testler | 🟡 Devam ediyor (117 test geçiyor, planlanan 12 test kaldı) | 1 |
+| 2 | Unit testler | 🟡 Devam ediyor (125 test geçiyor, planlanan 12 test kaldı) | 1 |
 | 3 | Integration testler | ⏸️ Bekliyor | 1 |
 | 4 | CI pipeline (GitHub Actions) | ⚪ Başlamadı | 2, 3 |
 | 5 | E2E testler (Selenium) | ⏸️ Bekliyor | 1 |
@@ -149,7 +149,15 @@ Birlikte yazılacak testler:
 - [x] M3 · Mevcut müşterinin e-postası değiştirilebilir
 - [x] M4 · Düzenlemede geçersiz e-posta reddedilir, kayıt değişmez
 
-FR-19 testleri, özellik kodlandıkça eklenir.
+**Borç hatırlatma** (`ReminderServiceTest`, FR-19)
+- [x] R1 · Taslakta şablonun alanları dolar, mail gönderilmez
+- [x] R2 · Dükkân sahibinin değiştirdiği metin gönderilir ve kaydedilir
+- [x] R3 · Borcu olmayan müşteriye gönderilmez
+- [x] R4 · E-postası olmayan müşteriye gönderilmez
+- [x] R5 · Aynı gün ikinci kez gönderilmez
+- [x] R6 · Son hatırlatma dün gönderildiyse yeniden gönderilir (sınır değer)
+- [x] R7 · Mail servisi hata verirse gönderildi kaydı oluşmaz
+- [x] R8 · Bilinmeyen alan içeren şablon kaydedilmez
 
 **Bitiş ölçütü:** Testler geçiyor, servis ve yardımcı sınıfların satır kapsamı en az %80.
 

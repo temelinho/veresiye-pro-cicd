@@ -276,3 +276,13 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   Elle denendi: 37 HTTP kontrolü, tarayıcı, mail servisi hatası, aynı anda sekiz istek ve ertesi gün yeniden gönderim.
   FR-19 testleri henüz yazılmadı, unit testler bu değişiklikten sonra çalıştırılmadı.
 - **Commit:** `feat: borç hatırlatma maili eklendi (FR-19)`
+
+## 25 · Borç hatırlatmasının unit testleri
+
+- **Tarih:** 2026-12-28 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > Yaz, çalıştır, gönder
+- **Sonuç:** Onaylanan sekiz senaryo (R1–R8) yazıldı, mail servisi taklit edildi. Unit testlerin tamamı çalıştırıldı: 125
+  testin hepsi ilk denemede geçti, uygulama kodu değişmedi. Servis ve yardımcı sınıflarda satır kapsamı %91,5'ten
+  %88,1'e indi, çünkü yeni eklenen kodun bir kısmının (şablon kaydetme, uzunluk sınırları, deneme gönderimi) testi yok.
+- **Commit:** `test: borç hatırlatma maili için unit testler (FR-19)`
