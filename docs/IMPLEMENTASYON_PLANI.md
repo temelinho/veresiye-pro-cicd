@@ -89,13 +89,14 @@ Proje sahibinin kararıyla kapsam bu üç özellik kadar genişletildi. SMS, top
 
 - [x] FR-17 · Dükkân bilgileri: dükkân adı, sahibi, telefon, e-posta (`/shop`, `/api/shop`)
 - [x] FR-18 · Müşteriye isteğe bağlı e-posta alanı
-- [ ] FR-19 · Borç hatırlatma maili
+- [x] FR-19 · Borç hatırlatma maili (deneme modunda; `/customers/reminder`, `/reminder-template`)
 - [ ] Gerçek mail servisinin bağlanması
 
 FR-19 kuralları:
 - Mail yalnızca dükkân sahibi isterse gider, kendiliğinden gönderilmez.
 - Mail metnini dükkân sahibi belirler: kendi şablonunu kaydeder, göndermeden önce metni görür ve değiştirebilir.
 - Borcu veya e-postası olmayan müşteriye gönderilmez; aynı müşteriye aynı gün ikinci kez gönderilmez.
+- Dükkân bilgileri kaydedilmemişse gönderilmez; müşteri mailin kimden geldiğini bilmelidir.
 - Gönderim başarısız olursa "gönderildi" olarak kaydedilmez.
 - Gerçek servis bağlanana kadar gönderim taklit edilir; testler hiçbir zaman gerçek mail göndermez.
 

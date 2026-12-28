@@ -10,8 +10,12 @@ import com.veresiyepro.App;
 import com.veresiyepro.model.CustomerAccount;
 import com.veresiyepro.model.LedgerEntry;
 import com.veresiyepro.model.LedgerSummary;
+import com.veresiyepro.model.MailMessage;
+import com.veresiyepro.model.Reminder;
+import com.veresiyepro.model.ReminderTemplate;
 import com.veresiyepro.model.ShopProfile;
 import com.veresiyepro.service.BusinessRuleException;
+import com.veresiyepro.service.MailException;
 import com.veresiyepro.service.NotFoundException;
 import com.veresiyepro.service.ValidationException;
 import com.veresiyepro.web.AppContextListener;
@@ -40,9 +44,14 @@ import java.util.logging.Logger;
  * GET    /api/customers/{id}/entries  hareket geçmişi
  * POST   /api/customers/{id}/entries  veresiye / tahsilat
  * POST   /api/customers/{id}/entries/{entryId}/cancel  hareketi iptal et
+ * GET    /api/customers/{id}/reminder-draft  gönderilecek hatırlatma maili
+ * GET    /api/customers/{id}/reminders  gönderilmiş hatırlatmalar
+ * POST   /api/customers/{id}/reminders  hatırlatma gönder
  * GET    /api/summary               toplam alacak özeti
  * GET    /api/shop                  dükkân bilgileri
  * PUT    /api/shop                  dükkân bilgilerini değiştir
+ * GET    /api/reminder-template     hatırlatma metni
+ * PUT    /api/reminder-template     hatırlatma metnini değiştir
  * </pre>
  */
 @WebServlet("/api/*")
@@ -71,6 +80,9 @@ public class ApiServlet extends HttpServlet {
             error(resp, 405, e.code, e.getMessage(), null);
         } catch (BadRequest e) {
             error(resp, 400, e.code, e.getMessage(), null);
+        } catch (MailException e) {
+            LOG.log(Level.WARNING, "Hatırlatma maili gönderilemedi", e);
+            error(resp, 502, "MAIL_FAILED", "Mail gönderilemedi, biraz sonra yeniden deneyin", null);
         } catch (RuntimeException e) {
             LOG.log(Level.SEVERE, "Beklenmeyen hata: " + req.getMethod() + " " + req.getRequestURI(), e);
             error(resp, 500, "INTERNAL_ERROR", "Beklenmeyen bir hata oluştu", null);
@@ -88,6 +100,10 @@ public class ApiServlet extends HttpServlet {
             shop(method, req, resp);
             return;
         }
+        if (p.length == 2 && p[1].equals("reminder-template")) {
+            reminderTemplate(method, req, resp);
+            return;
+        }
         if (p.length >= 2 && p[1].equals("customers")) {
             if (p.length == 2) {
                 customers(method, req, resp);
@@ -100,6 +116,15 @@ public class ApiServlet extends HttpServlet {
             }
             if (p.length == 4 && p[3].equals("entries")) {
                 entries(method, id, req, resp);
+                return;
+            }
+            if (p.length == 4 && p[3].equals("reminder-draft")) {
+                requireMethod(method, "GET");
+                write(resp, 200, draftJson(app().reminders().draft(id)));
+                return;
+            }
+            if (p.length == 4 && p[3].equals("reminders")) {
+                reminders(method, id, req, resp);
                 return;
             }
             if (p.length == 6 && p[3].equals("entries") && p[5].equals("cancel")) {
@@ -170,6 +195,28 @@ public class ApiServlet extends HttpServlet {
         }
     }
 
+    private void reminderTemplate(String method, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (method.equals("GET")) {
+            write(resp, 200, templateJson(app().reminders().template()));
+        } else if (method.equals("PUT")) {
+            JsonNode body = readBody(req);
+            write(resp, 200, templateJson(app().reminders().updateTemplate(text(body, "subject"), text(body, "body"))));
+        } else {
+            throw new MethodNotAllowed("GET, PUT");
+        }
+    }
+
+    private void reminders(String method, long id, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (method.equals("GET")) {
+            write(resp, 200, app().reminders().history(id).stream().map(ApiServlet::reminderJson).toList());
+        } else if (method.equals("POST")) {
+            JsonNode body = readBody(req);
+            write(resp, 201, reminderJson(app().reminders().send(id, text(body, "subject"), text(body, "body"))));
+        } else {
+            throw new MethodNotAllowed("GET, POST");
+        }
+    }
+
     // ---- JSON dönüşümleri ----
 
     /** Hareket ve işlem sonrası güncel bakiye. */
@@ -219,6 +266,33 @@ public class ApiServlet extends HttpServlet {
         m.put("ownerName", p.ownerName());
         m.put("phone", p.phone());
         m.put("email", p.email());
+        return m;
+    }
+
+    static Map<String, Object> templateJson(ReminderTemplate t) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("subject", t.subject());
+        m.put("body", t.body());
+        return m;
+    }
+
+    static Map<String, Object> draftJson(MailMessage d) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("to", d.to());
+        m.put("subject", d.subject());
+        m.put("body", d.body());
+        return m;
+    }
+
+    static Map<String, Object> reminderJson(Reminder r) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", r.id());
+        m.put("customerId", r.customerId());
+        m.put("email", r.email());
+        m.put("subject", r.subject());
+        m.put("body", r.body());
+        m.put("sentAt", r.sentAt());
+        m.put("simulated", r.simulated());
         return m;
     }
 

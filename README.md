@@ -41,6 +41,10 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | FR-16 | Sayfalar giriş yapılmadan, API kimlik doğrulaması olmadan kullanılamaz; `/health` herkese açıktır |
 | FR-17 | Dükkân bilgileri kaydedilir: dükkân ve sahip adı zorunlu (en fazla 100 karakter), cep telefonu ve e-posta isteğe bağlı ama girilirse geçerli olmalı |
 | FR-18 | Müşteriye isteğe bağlı e-posta adresi kaydedilir; girilirse geçerli olmalı |
+| FR-19 | Borç hatırlatma maili yalnızca dükkân sahibi isterse gönderilir; metni dükkân sahibi belirler ve göndermeden önce görüp değiştirebilir. Borcu veya e-postası olmayan müşteriye ve aynı müşteriye aynı gün ikinci kez gönderilmez; başarısız gönderim kaydedilmez |
+
+Mail servisi henüz bağlı değildir. Uygulama deneme modunda çalışır: hatırlatma kaydedilir ama gerçek mail gönderilmez,
+ekranlar da bunu açıkça belirtir.
 
 ## REST API
 
@@ -54,14 +58,19 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | GET | `/api/customers/{id}/entries` | Hareket geçmişi |
 | POST | `/api/customers/{id}/entries` | Veresiye / tahsilat `{type: DEBT\|PAYMENT, amount, description}` |
 | POST | `/api/customers/{id}/entries/{entryId}/cancel` | Hareketi iptal et |
+| GET | `/api/customers/{id}/reminder-draft` | Gönderilecek hatırlatma maili; hiçbir şey göndermez |
+| GET | `/api/customers/{id}/reminders` | Gönderilmiş hatırlatmalar |
+| POST | `/api/customers/{id}/reminders` | Hatırlatma gönder `{subject, body}` |
 | GET | `/api/summary` | Toplam alacak özeti |
 | GET | `/api/shop` | Dükkân bilgileri; henüz girilmemişse alanlar `null` |
 | PUT | `/api/shop` | Dükkân bilgilerini değiştir `{shopName, ownerName, phone, email}` |
+| GET | `/api/reminder-template` | Hatırlatma metni |
+| PUT | `/api/reminder-template` | Hatırlatma metnini değiştir `{subject, body}`; `{müşteri}`, `{borç}`, `{dükkan}`, `{sahip}` alanları kendiliğinden doldurulur |
 | GET | `/health` | Sağlık kontrolü |
 
 API, HTTP Basic ile aynı kullanıcı adı ve parolayı ister (`/health` hariç).
 
-Hata kodları: `401` kimlik doğrulama gerekli, `400` geçersiz girdi, `404` kayıt yok, `409` iş kuralı ihlali (ör. `PAYMENT_EXCEEDS_DEBT`).
+Hata kodları: `401` kimlik doğrulama gerekli, `400` geçersiz girdi, `404` kayıt yok, `409` iş kuralı ihlali (ör. `PAYMENT_EXCEEDS_DEBT`), `502` mail servisi gönderemedi.
 
 ## Çalıştırma
 

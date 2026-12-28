@@ -60,12 +60,13 @@ h2 { margin: 0 0 14px; font-size: 18px; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 20px; }
 
 label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
-input, select {
+input, select, textarea {
     width: 100%; padding: 9px 10px; font: inherit;
     border: 1px solid var(--line); border-radius: 8px; background: #fff;
 }
-input:focus, select:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
-input.invalid { border-color: var(--debt); background: #fdf3f2; }
+textarea { display: block; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+input.invalid, textarea.invalid { border-color: var(--debt); background: #fdf3f2; }
 button {
     margin-top: 14px; padding: 9px 16px; font: inherit; font-weight: 600;
     border: 0; border-radius: 8px; background: var(--brand); color: var(--brand-ink); cursor: pointer;
@@ -76,6 +77,10 @@ button.danger { background: transparent; color: var(--debt); border: 1px solid v
 .danger-zone small { display: block; color: var(--muted); margin-top: 6px; }
 
 .narrow { max-width: 480px; }
+.mail { max-width: 640px; }
+.mail .muted { overflow-wrap: anywhere; }
+.reminder-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 14px; }
+.panel-foot { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
 .hint { display: block; color: var(--muted); margin-top: 6px; }
 .button-link { margin-left: 12px; }
 
@@ -132,6 +137,7 @@ button.link-button:hover { color: var(--debt); }
 
 .alert { padding: 11px 14px; border-radius: 8px; margin-bottom: 16px; }
 .alert.success { background: #e6f3ee; color: #155240; }
+.alert.info { background: #fdf3d9; color: #6b4e00; }
 .alert.error { background: #fbeaea; color: #8a2a20; }
 .footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
 

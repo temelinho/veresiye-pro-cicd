@@ -26,6 +26,7 @@
 
         <button id="save-shop" type="submit">Kaydet</button>
     </form>
+    <p class="panel-foot"><a id="template-link" href="${ctx}/reminder-template">Borç hatırlatma mailinin metnini düzenle</a></p>
 </section>
 
 <%@ include file="_footer.jspf" %>

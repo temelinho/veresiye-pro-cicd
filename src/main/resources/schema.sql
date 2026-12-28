@@ -28,6 +28,25 @@ CREATE TABLE IF NOT EXISTS shop_profile (
     email      VARCHAR(254)
 );
 
+-- Dükkân sahibinin hatırlatma metni, en fazla bir satır (id = 1)
+CREATE TABLE IF NOT EXISTS reminder_template (
+    id      INT           PRIMARY KEY CHECK (id = 1),
+    subject VARCHAR(150)  NOT NULL,
+    body    VARCHAR(2000) NOT NULL
+);
+
+-- Gönderilmiş hatırlatmalar, müşteri silinince onunla birlikte silinir
+CREATE TABLE IF NOT EXISTS reminder (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    customer_id BIGINT        NOT NULL,
+    email       VARCHAR(254)  NOT NULL,
+    subject     VARCHAR(150)  NOT NULL,
+    body        VARCHAR(2000) NOT NULL,
+    sent_at     TIMESTAMP     NOT NULL,
+    simulated   BOOLEAN       NOT NULL,
+    CONSTRAINT fk_reminder_customer FOREIGN KEY (customer_id) REFERENCES customer (id) ON DELETE CASCADE
+);
+
 -- Bu sütunlardan önce oluşturulmuş veritabanları için
 ALTER TABLE customer ADD COLUMN IF NOT EXISTS email VARCHAR(254);
 ALTER TABLE ledger_entry ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMP;

@@ -265,3 +265,14 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
 - **Sonuç:** Onaylanan dört senaryo (M1–M4) yazıldı ve unit testlerin tamamı çalıştırıldı: 117 testin hepsi ilk denemede
   geçti, uygulama kodu değişmedi. Servis ve yardımcı sınıflarda satır kapsamı %91,5.
 - **Commit:** `test: müşteri e-postası için unit testler (FR-18)`
+
+## 24 · Borç hatırlatma maili
+
+- **Tarih:** 2026-12-28 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > sıradaki goreve geç
+- **Sonuç:** FR-19 kodlandı: düzenlenebilir hatırlatma metni, gönderim ekranı, API ve gönderim kaydı. Mail servisi bağlı
+  değil, gönderim taklit ediliyor. Plandaki kurallara "dükkân bilgileri kayıtlı değilse gönderilmez" kuralı eklendi.
+  Elle denendi: 37 HTTP kontrolü, tarayıcı, mail servisi hatası, aynı anda sekiz istek ve ertesi gün yeniden gönderim.
+  FR-19 testleri henüz yazılmadı, unit testler bu değişiklikten sonra çalıştırılmadı.
+- **Commit:** `feat: borç hatırlatma maili eklendi (FR-19)`

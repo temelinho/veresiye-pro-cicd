@@ -13,6 +13,12 @@
     <p class="muted">Telefon: <span id="customer-phone"><c:out value="${cust.phone}" default="-"/></span>
         · E-posta: <span id="customer-email"><c:out value="${cust.email}" default="-"/></span>
         · <a id="edit-customer" href="${ctx}/customers/edit?id=${cust.id}">Düzenle</a></p>
+    <c:if test="${account.debtor || not empty lastReminder}">
+        <p class="reminder-bar">
+            <c:if test="${account.debtor}"><a id="remind-customer" class="open-account" href="${ctx}/customers/reminder?id=${cust.id}">Borç hatırlat</a></c:if>
+            <c:if test="${not empty lastReminder}"><span id="last-reminder" class="badge">Son hatırlatma: ${lastReminder.sentAtText}${lastReminder.simulated ? ' (deneme, mail gitmedi)' : ''}</span></c:if>
+        </p>
+    </c:if>
     <div class="cards">
         <div class="card">
             <span class="label">Güncel Bakiye</span>

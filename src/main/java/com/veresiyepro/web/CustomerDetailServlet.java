@@ -24,6 +24,8 @@ public class CustomerDetailServlet extends BaseServlet {
     static void populate(BaseServlet servlet, HttpServletRequest req, long id) {
         req.setAttribute("account", servlet.app().customers().getAccount(id));
         req.setAttribute("entries", servlet.app().ledger().history(id));
+        servlet.app().reminders().history(id).stream().findFirst()
+                .ifPresent(last -> req.setAttribute("lastReminder", last));
     }
 
     private void show(HttpServletRequest req, HttpServletResponse resp, long id) throws ServletException, IOException {

@@ -2,6 +2,7 @@ package com.veresiyepro.web;
 
 import com.veresiyepro.App;
 import com.veresiyepro.db.Database;
+import com.veresiyepro.service.SimulatedMailSender;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
@@ -46,7 +47,7 @@ public class AppContextListener implements ServletContextListener {
 
         pool = Database.createPool(url);
         Database.initSchema(pool);
-        App app = App.create(pool, Clock.system(ZoneId.of("Europe/Istanbul")), version);
+        App app = App.create(pool, Clock.system(ZoneId.of("Europe/Istanbul")), new SimulatedMailSender(), version);
 
         if ("true".equalsIgnoreCase(firstNonBlank(ctx.getInitParameter("veresiye.seed"),
                 System.getenv("VERESIYE_SEED_DEMO"), "false"))) {
