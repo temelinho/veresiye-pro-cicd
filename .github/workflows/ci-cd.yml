@@ -60,3 +60,26 @@ jobs:
           path: |
             target/surefire-reports/
             target/site/jacoco/
+
+  integration-test:
+    name: 3 · Integration Test
+    needs: unit-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Integration testleri çalıştır
+        run: ./mvnw -B -ntp verify -DskipUnitTests=true
+      - name: Sonuçları özetle
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/test_ozeti.py "Integration Test" target/failsafe-reports
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: integration-test-raporu
+          path: target/failsafe-reports/

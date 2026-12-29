@@ -107,6 +107,7 @@ Her aşama bir öncekine bağlıdır: biri başarısız olursa sonrakiler çalı
 |---|---|---|
 | 1 · Build | Derler, WAR üretir | `veresiye-pro-war` |
 | 2 · Unit Test | `*Test` sınıflarını çalıştırır | `unit-test-raporu` (JUnit ve JaCoCo) |
+| 3 · Integration Test | `*IT` sınıflarını gerçek H2 ve gömülü Tomcat ile çalıştırır | `integration-test-raporu` |
 
 Test sayıları ve başarısız testlerin hata mesajları, çalışmanın özet sayfasında görünür. Diğer aşamalar testleri
 yazıldıkça eklenir.

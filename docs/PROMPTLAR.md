@@ -349,3 +349,10 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   aynı kayıt iki farklı değerle görünüyordu. Test değiştirilmeden uygulama düzeltildi. 92 integration testin hepsi geçti.
 - **Commit:** `fix: kayıt zamanı veritabanındaki değerle aynı dönüyor`,
   `test: API ve web sayfaları için integration testler`
+
+## 32 · Pipeline: Integration Test aşaması
+
+- **Tarih:** 2026-12-29 · **Model:** Claude Opus 5.6
+- **Prompt:** 29. kayıttaki "1 2 3 bugun yap…" isteğinin ikinci işi.
+- **Sonuç:** Integration testler, unit testlerden sonra çalışan üçüncü aşama olarak pipeline'a eklendi.
+- **Commit:** `ci: pipeline'a integration test aşaması eklendi`
