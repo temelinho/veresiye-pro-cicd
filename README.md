@@ -81,6 +81,7 @@ Gereksinim: JDK 17. Maven kurulu olmasına gerek yok (Maven Wrapper).
 ```powershell
 .\mvnw.cmd test-compile exec:java   # http://localhost:8080 (örnek kayıtlarla açılır)
 .\mvnw.cmd test        # unit testler
+.\mvnw.cmd verify -DskipUnitTests=true   # integration testler
 .\mvnw.cmd package     # WAR üretir: target/veresiye-pro.war
 ```
 
@@ -114,7 +115,7 @@ yazıldıkça eklenir.
 
 - [x] Uygulama (model, JDBC, servis, servlet, JSP, REST API)
 - [x] Unit testler (JUnit 5 + Mockito, parametreli testler)
-- [ ] Integration testler
+- [x] Integration testler (gerçek H2 ve gömülü Tomcat)
 - [ ] Selenium E2E testler
 - [ ] AI test ajanı
 - [ ] GitHub Actions pipeline + deploy

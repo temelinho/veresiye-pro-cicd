@@ -339,3 +339,13 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   Beklenen sonuç değiştirilmeden kesinti ulaşılamayan bir veritabanıyla denendi, 25 testin hepsi geçti. Uygulama kodu
   değişmedi.
 - **Commit:** `test: veritabanı ve servisler için integration testler`
+
+## 31 · Integration testler: API ve web
+
+- **Tarih:** 2026-12-29 · **Model:** Claude Opus 5.6
+- **Prompt:** 29. kayıttaki "1 2 3 bugun yap…" isteğinin ikinci işi.
+- **Sonuç:** Gömülü Tomcat'e gerçek HTTP istekleri gönderen 67 test yazıldı. İlk çalıştırmada 66'sı geçti, 1'i
+  uygulamada gerçek bir hata buldu: yeni kaydın zamanı API yanıtında veritabanındakinden daha hassas dönüyordu, yani
+  aynı kayıt iki farklı değerle görünüyordu. Test değiştirilmeden uygulama düzeltildi. 92 integration testin hepsi geçti.
+- **Commit:** `fix: kayıt zamanı veritabanındaki değerle aynı dönüyor`,
+  `test: API ve web sayfaları için integration testler`

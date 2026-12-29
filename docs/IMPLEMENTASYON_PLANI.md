@@ -15,7 +15,7 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 |---|---|---|---|
 | 1 | Uygulama | 🟡 Özellikler bitti; mail servisinin bağlanması ve kalan görünüm işleri duruyor | - |
 | 2 | Unit testler | ✅ Tamamlandı (153 test geçiyor, satır kapsamı %92,8) | 1 |
-| 3 | Integration testler | 🟡 Veritabanı ve servis testleri hazır (25 test) | 1 |
+| 3 | Integration testler | ✅ Tamamlandı (92 test geçiyor) | 1 |
 | 4 | CI pipeline (GitHub Actions) | 🟡 Build ve Unit Test çalışıyor | 2, 3 |
 | 5 | E2E testler (Selenium) | ⏸️ Bekliyor | 1 |
 | 6 | AI test ajanı | ⚪ Başlamadı | 1 |
@@ -161,14 +161,14 @@ Birlikte yazılacak testler:
 
 **Bitiş ölçütü:** Testler geçiyor, servis ve yardımcı sınıfların satır kapsamı en az %80.
 
-## Aşama 3 · Integration testler ⏸️
+## Aşama 3 · Integration testler
 
 Araçlar: JUnit 5, gerçek H2 veritabanı, gömülü Tomcat. Dosya adı: `*IT.java`
 
 - [x] Repository testleri: kayıt, sıralama, bakiye hesabı, veritabanı kısıtları
 - [x] Servis ve veritabanı birlikte: borç, tahsilat, limit ve iptal akışı
-- [ ] API testleri: başarılı istekler ile 400, 401, 404, 405 ve 409 durumları
-- [ ] Elle denemede bulunan hataların testleri (JSON sayısı `1.125`, aşırı büyük sayı, UTF-8, yönlendirme, 404 sayfası)
+- [x] API testleri: başarılı istekler ile 400, 401, 404, 405 ve 409 durumları
+- [x] Elle denemede bulunan hataların testleri (JSON sayısı `1.125`, aşırı büyük sayı, UTF-8, yönlendirme, 404 sayfası)
 
 **Bitiş ölçütü:** Her API uç noktası için en az bir başarılı ve bir hatalı durum test ediliyor.
 
