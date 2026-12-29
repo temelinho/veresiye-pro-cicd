@@ -329,3 +329,13 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
 - **Sonuç:** Pipeline'ın ilk iki aşaması kuruldu. Test sonuçları çalışmanın özet sayfasına yazılıyor, raporlar başarısız
   çalışmada da saklanıyor. Özet betiği ve paketleme göndermeden önce yerelde denendi.
 - **Commit:** `ci: pipeline'a build ve unit test aşamaları eklendi`
+
+## 30 · Integration testler: veritabanı ve servisler
+
+- **Tarih:** 2026-12-29 · **Model:** Claude Opus 5.6
+- **Prompt:** 29. kayıttaki "1 2 3 bugun yap…" isteğinin ikinci işi.
+- **Sonuç:** Gerçek H2 veritabanıyla 25 test yazıldı; her test kendi boş veritabanını kullanıyor. İlk çalıştırmada 24'ü
+  geçti, 1'i hata verdi. Hata testteydi: veritabanı kesintisi, bağlantı havuzu kapatılarak yanlış taklit edilmişti.
+  Beklenen sonuç değiştirilmeden kesinti ulaşılamayan bir veritabanıyla denendi, 25 testin hepsi geçti. Uygulama kodu
+  değişmedi.
+- **Commit:** `test: veritabanı ve servisler için integration testler`
