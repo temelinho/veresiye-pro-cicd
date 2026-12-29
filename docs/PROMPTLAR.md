@@ -286,3 +286,12 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   testin hepsi ilk denemede geçti, uygulama kodu değişmedi. Servis ve yardımcı sınıflarda satır kapsamı %91,5'ten
   %88,1'e indi, çünkü yeni eklenen kodun bir kısmının (şablon kaydetme, uzunluk sınırları, deneme gönderimi) testi yok.
 - **Commit:** `test: borç hatırlatma maili için unit testler (FR-19)`
+
+## 26 · Müşteri düzenlemenin kalan unit testleri
+
+- **Tarih:** 2026-12-29 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > Yaz, çalıştır, gönder
+- **Sonuç:** Onaylanan üç senaryo (D2–D4) yazıldı ve unit testlerin tamamı çalıştırıldı: 128 testin hepsi ilk denemede
+  geçti, uygulama kodu değişmedi. Satır kapsamı %88,1'de kaldı, çünkü bu satırlar başka testlerle zaten çalışıyordu.
+- **Commit:** `test: müşteri düzenleme için unit testler (FR-13)`

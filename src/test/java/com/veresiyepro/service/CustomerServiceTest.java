@@ -210,6 +210,46 @@ class CustomerServiceTest {
     }
 
     @Test
+    @DisplayName("[FR-13] adı boş bırakılan müşteri güncellenmez")
+    void rejectsUpdateWithBlankName() {
+        when(customers.findById(5L))
+                .thenReturn(Optional.of(customer(5, "Ayşe Yılmaz", "05321112233", "1000")));
+
+        assertThatThrownBy(() -> service.update(5L, "   ", "05321112233", "", "1000"))
+                .isInstanceOf(ValidationException.class)
+                .hasFieldOrPropertyWithValue("field", "fullName");
+        verify(customers, never()).update(any());
+    }
+
+    @Test
+    @DisplayName("[FR-13] olmayan müşteri güncellenemez")
+    void rejectsUpdateOfUnknownCustomer() {
+        when(customers.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.update(99L, "Ayşe Yılmaz", "05321112233", "", "1000"))
+                .isInstanceOf(NotFoundException.class);
+        verify(customers, never()).update(any());
+    }
+
+    @Test
+    @DisplayName("[FR-13] limit mevcut borcun altına indirilebilir")
+    void lowersLimitBelowCurrentDebt() {
+        // Hazırlık: 250 TL borcu olan müşterinin limiti 1000 TL
+        when(customers.findById(5L)).thenReturn(Optional.of(customer(5, "Ayşe Yılmaz", null, "1000")));
+        when(entries.balanceOf(5L)).thenReturn(new BigDecimal("250.00"));
+
+        // Eylem
+        CustomerAccount account = service.update(5L, "Ayşe Yılmaz", "", "", "100");
+
+        // Doğrulama: yeni limit kaydedilir, borç değişmez, kalan limit eksiye düşer
+        ArgumentCaptor<Customer> updated = ArgumentCaptor.forClass(Customer.class);
+        verify(customers).update(updated.capture());
+        assertThat(updated.getValue().creditLimit()).isEqualByComparingTo("100");
+        assertThat(account.balance()).isEqualByComparingTo("250");
+        assertThat(account.getRemainingLimit()).isEqualByComparingTo("-150");
+    }
+
+    @Test
     @DisplayName("[FR-18] yeni müşterinin e-postası düzene sokularak kaydedilir")
     void registersNormalizedEmail() {
         when(customers.save(any())).thenAnswer(inv -> inv.<Customer>getArgument(0).withId(7));

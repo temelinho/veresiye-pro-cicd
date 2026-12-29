@@ -14,7 +14,7 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | # | Aşama | Durum | Bağlı olduğu aşama |
 |---|---|---|---|
 | 1 | Uygulama | 🟡 FR-17 … FR-19 ekleniyor | - |
-| 2 | Unit testler | 🟡 Devam ediyor (125 test geçiyor, planlanan 12 test kaldı) | 1 |
+| 2 | Unit testler | 🟡 Devam ediyor (128 test geçiyor, planlanan 9 test kaldı) | 1 |
 | 3 | Integration testler | ⏸️ Bekliyor | 1 |
 | 4 | CI pipeline (GitHub Actions) | ⚪ Başlamadı | 2, 3 |
 | 5 | E2E testler (Selenium) | ⏸️ Bekliyor | 1 |
@@ -117,9 +117,9 @@ Birlikte yazılacak testler:
 
 **Müşteri düzenleme** (`CustomerServiceTest`, FR-13)
 - [x] D1 · Başka müşterinin telefonu verilirse `DUPLICATE_PHONE`, kayıt güncellenmez
-- [ ] D2 · Geçersiz ad verilirse `ValidationException`, kayıt güncellenmez
-- [ ] D3 · Olmayan müşteri için `NotFoundException`
-- [ ] D4 · Limit mevcut borcun altına indirilebilir
+- [x] D2 · Geçersiz ad verilirse `ValidationException`, kayıt güncellenmez
+- [x] D3 · Olmayan müşteri için `NotFoundException`
+- [x] D4 · Limit mevcut borcun altına indirilebilir
 
 **Hareket iptali** (`LedgerServiceTest`, FR-14)
 - [ ] I1 · Tahsilat iptal edilir, iptal zamanı kaydedilir
