@@ -295,3 +295,12 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
 - **Sonuç:** Onaylanan üç senaryo (D2–D4) yazıldı ve unit testlerin tamamı çalıştırıldı: 128 testin hepsi ilk denemede
   geçti, uygulama kodu değişmedi. Satır kapsamı %88,1'de kaldı, çünkü bu satırlar başka testlerle zaten çalışıyordu.
 - **Commit:** `test: müşteri düzenleme için unit testler (FR-13)`
+
+## 27 · Hareket iptalinin unit testleri
+
+- **Tarih:** 2026-12-29 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > Yaz, çalıştır, gönder
+- **Sonuç:** Onaylanan beş senaryo (I1–I5) yazıldı ve unit testlerin tamamı çalıştırıldı: 133 testin hepsi ilk denemede
+  geçti, uygulama kodu değişmedi. `LedgerService` satır kapsamı %74'ten %94'e, toplam %88,1'den %92,2'ye çıktı.
+- **Commit:** `test: hareket iptali için unit testler (FR-14)`

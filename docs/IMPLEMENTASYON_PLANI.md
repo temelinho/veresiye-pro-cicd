@@ -14,7 +14,7 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | # | Aşama | Durum | Bağlı olduğu aşama |
 |---|---|---|---|
 | 1 | Uygulama | 🟡 FR-17 … FR-19 ekleniyor | - |
-| 2 | Unit testler | 🟡 Devam ediyor (128 test geçiyor, planlanan 9 test kaldı) | 1 |
+| 2 | Unit testler | 🟡 Devam ediyor (133 test geçiyor, planlanan 4 test kaldı) | 1 |
 | 3 | Integration testler | ⏸️ Bekliyor | 1 |
 | 4 | CI pipeline (GitHub Actions) | ⚪ Başlamadı | 2, 3 |
 | 5 | E2E testler (Selenium) | ⏸️ Bekliyor | 1 |
@@ -122,11 +122,11 @@ Birlikte yazılacak testler:
 - [x] D4 · Limit mevcut borcun altına indirilebilir
 
 **Hareket iptali** (`LedgerServiceTest`, FR-14)
-- [ ] I1 · Tahsilat iptal edilir, iptal zamanı kaydedilir
-- [ ] I2 · Veresiye tutarı bakiyeye eşitse iptal edilebilir (sınır değer)
-- [ ] I3 · Veresiye tutarı bakiyeden büyükse `CANCEL_EXCEEDS_BALANCE`
-- [ ] I4 · İptal edilmiş hareket yeniden iptal edilirse `ALREADY_CANCELLED`
-- [ ] I5 · Başka müşterinin hareketi için `NotFoundException`
+- [x] I1 · Tahsilat iptal edilir, iptal zamanı kaydedilir
+- [x] I2 · Veresiye tutarı bakiyeye eşitse iptal edilebilir (sınır değer)
+- [x] I3 · Veresiye tutarı bakiyeden büyükse `CANCEL_EXCEEDS_BALANCE`
+- [x] I4 · İptal edilmiş hareket yeniden iptal edilirse `ALREADY_CANCELLED`
+- [x] I5 · Başka müşterinin hareketi için `NotFoundException`
 
 **Giriş bilgileri** (`web/CredentialsTest`, FR-16)
 - [ ] G1 · Doğru kullanıcı adı ve parola kabul edilir

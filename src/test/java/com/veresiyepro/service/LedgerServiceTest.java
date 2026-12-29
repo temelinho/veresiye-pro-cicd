@@ -32,6 +32,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -185,6 +186,84 @@ class LedgerServiceTest {
             assertThatThrownBy(() -> service.recordPayment(ID, "1", null))
                     .isInstanceOf(BusinessRuleException.class)
                     .hasFieldOrPropertyWithValue("code", "NO_DEBT");
+        }
+    }
+
+    @Nested
+    @DisplayName("Hareket iptali")
+    class Cancel {
+
+        private static final long ENTRY_ID = 7L;
+        private static final LocalDateTime CREATED = LocalDateTime.of(2026, 12, 10, 10, 0);
+        private static final LocalDateTime NOW = LocalDateTime.of(2026, 12, 17, 12, 30);
+
+        private LedgerEntry givenEntry(long customerId, EntryType type, String amount) {
+            LedgerEntry entry = new LedgerEntry(ENTRY_ID, customerId, type, new BigDecimal(amount), "Not", CREATED);
+            when(entries.findById(ENTRY_ID)).thenReturn(Optional.of(entry));
+            return entry;
+        }
+
+        private void verifyNothingCancelled() {
+            verify(entries, never()).cancel(anyLong(), any());
+        }
+
+        @Test
+        @DisplayName("[FR-14] tahsilat iptal edilir ve iptal zamanı kaydedilir")
+        void cancelsPayment() {
+            givenCustomer("0", null);
+            LedgerEntry payment = givenEntry(ID, EntryType.PAYMENT, "100.00");
+
+            LedgerEntry cancelled = service.cancel(ID, ENTRY_ID);
+
+            verify(entries).cancel(ENTRY_ID, NOW);
+            // İptal zamanı dışında hareketin hiçbir bilgisi değişmez
+            assertThat(cancelled).isEqualTo(payment.cancelledAt(NOW));
+        }
+
+        @Test
+        @DisplayName("[FR-14] tutarı bakiyeye eşit olan veresiye iptal edilebilir")
+        void cancelsDebtEqualToBalance() {
+            givenCustomer("0", "100.00");
+            givenEntry(ID, EntryType.DEBT, "100.00");
+
+            assertThat(service.cancel(ID, ENTRY_ID).isCancelled()).isTrue();
+            verify(entries).cancel(ENTRY_ID, NOW);
+        }
+
+        @Test
+        @DisplayName("[FR-14] tutarı bakiyeyi 1 kuruş aşan veresiye iptal edilemez")
+        void rejectsDebtGreaterThanBalance() {
+            givenCustomer("0", "99.99");
+            givenEntry(ID, EntryType.DEBT, "100.00");
+
+            assertThatThrownBy(() -> service.cancel(ID, ENTRY_ID))
+                    .isInstanceOf(BusinessRuleException.class)
+                    .hasFieldOrPropertyWithValue("code", "CANCEL_EXCEEDS_BALANCE");
+            verifyNothingCancelled();
+        }
+
+        @Test
+        @DisplayName("[FR-14] iptal edilmiş hareket yeniden iptal edilemez")
+        void rejectsAlreadyCancelledEntry() {
+            givenCustomer("0", null);
+            LedgerEntry cancelled = new LedgerEntry(ENTRY_ID, ID, EntryType.PAYMENT, BigDecimal.TEN, null, CREATED)
+                    .cancelledAt(CREATED.plusDays(1));
+            when(entries.findById(ENTRY_ID)).thenReturn(Optional.of(cancelled));
+
+            assertThatThrownBy(() -> service.cancel(ID, ENTRY_ID))
+                    .isInstanceOf(BusinessRuleException.class)
+                    .hasFieldOrPropertyWithValue("code", "ALREADY_CANCELLED");
+            verifyNothingCancelled();
+        }
+
+        @Test
+        @DisplayName("[FR-14] başka müşterinin hareketi iptal edilemez")
+        void rejectsEntryOfAnotherCustomer() {
+            givenCustomer("0", null);
+            givenEntry(2L, EntryType.PAYMENT, "100.00");
+
+            assertThatThrownBy(() -> service.cancel(ID, ENTRY_ID)).isInstanceOf(NotFoundException.class);
+            verifyNothingCancelled();
         }
     }
 
