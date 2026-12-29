@@ -304,3 +304,13 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
 - **Sonuç:** Onaylanan beş senaryo (I1–I5) yazıldı ve unit testlerin tamamı çalıştırıldı: 133 testin hepsi ilk denemede
   geçti, uygulama kodu değişmedi. `LedgerService` satır kapsamı %74'ten %94'e, toplam %88,1'den %92,2'ye çıktı.
 - **Commit:** `test: hareket iptali için unit testler (FR-14)`
+
+## 28 · Planlanan son unit testler
+
+- **Tarih:** 2026-12-29 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > Yaz, çalıştır, gönder
+- **Sonuç:** Onaylanan dört senaryo (G1, G2, H1, H2) 20 örnekle yazıldı ve unit testlerin tamamı çalıştırıldı: 153 testin
+  hepsi ilk denemede geçti, uygulama kodu değişmedi. Servis ve yardımcı sınıflarda satır kapsamı %92,8. Unit test
+  aşaması tamamlandı.
+- **Commit:** `test: giriş bilgileri için unit testler (FR-16)`, `test: kontrol karakteri için unit testler (FR-01, FR-04)`

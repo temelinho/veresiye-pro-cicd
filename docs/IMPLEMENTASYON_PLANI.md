@@ -13,8 +13,8 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 
 | # | Aşama | Durum | Bağlı olduğu aşama |
 |---|---|---|---|
-| 1 | Uygulama | 🟡 FR-17 … FR-19 ekleniyor | - |
-| 2 | Unit testler | 🟡 Devam ediyor (133 test geçiyor, planlanan 4 test kaldı) | 1 |
+| 1 | Uygulama | 🟡 Özellikler bitti; mail servisinin bağlanması ve kalan görünüm işleri duruyor | - |
+| 2 | Unit testler | ✅ Tamamlandı (153 test geçiyor, satır kapsamı %92,8) | 1 |
 | 3 | Integration testler | ⏸️ Bekliyor | 1 |
 | 4 | CI pipeline (GitHub Actions) | ⚪ Başlamadı | 2, 3 |
 | 5 | E2E testler (Selenium) | ⏸️ Bekliyor | 1 |
@@ -129,12 +129,12 @@ Birlikte yazılacak testler:
 - [x] I5 · Başka müşterinin hareketi için `NotFoundException`
 
 **Giriş bilgileri** (`web/CredentialsTest`, FR-16)
-- [ ] G1 · Doğru kullanıcı adı ve parola kabul edilir
-- [ ] G2 · Yanlış, boş veya harf farkı olan bilgiler reddedilir (parametreli test)
+- [x] G1 · Doğru kullanıcı adı ve parola kabul edilir
+- [x] G2 · Yanlış, boş veya harf farkı olan bilgiler reddedilir (parametreli test)
 
 **Elle denemede bulunan hata** (FR-01, FR-04)
-- [ ] H1 · Ad içinde kontrol karakteri reddedilir (`NamesTest`)
-- [ ] H2 · Açıklama içinde kontrol karakteri reddedilir (`LedgerServiceTest`)
+- [x] H1 · Ad içinde kontrol karakteri reddedilir (`NamesTest`)
+- [x] H2 · Açıklama içinde kontrol karakteri reddedilir (`LedgerServiceTest`)
 
 **Dükkân bilgileri** (`ShopServiceTest`, `EmailsTest`, FR-17)
 - [x] S1 · Bilgiler düzene sokularak kaydedilir

@@ -29,6 +29,15 @@ class NamesTest {
                 .hasFieldOrPropertyWithValue("field", "fullName");
     }
 
+    // Karakterin kendisi test adına yazılmaz; yoksa XML raporu bozulabilir
+    @ParameterizedTest(name = "[FR-01] ad içinde kontrol karakteri reddedilir: kod {0}")
+    @ValueSource(ints = {0, 7, 27, 127})
+    void rejectsControlCharacters(int code) {
+        assertThatThrownBy(() -> Names.normalize("Ayşe" + (char) code + "Yılmaz"))
+                .isInstanceOf(ValidationException.class)
+                .hasFieldOrPropertyWithValue("field", "fullName");
+    }
+
     @Test
     @DisplayName("[FR-01] 100 karakter sınırı (sınır değer analizi)")
     void lengthBoundary() {

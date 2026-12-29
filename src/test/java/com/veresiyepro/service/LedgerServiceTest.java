@@ -110,6 +110,17 @@ class LedgerServiceTest {
             verify(entries, never()).save(any());
         }
 
+        @ParameterizedTest(name = "[FR-04] açıklama içinde kontrol karakteri reddedilir: kod {0}")
+        @ValueSource(ints = {0, 7, 27, 127})
+        void rejectsControlCharactersInDescription(int code) {
+            givenCustomer("0", null);
+
+            assertThatThrownBy(() -> service.recordDebt(ID, "10", "2 ekmek" + (char) code + "1 süt"))
+                    .isInstanceOf(ValidationException.class)
+                    .hasFieldOrPropertyWithValue("field", "description");
+            verify(entries, never()).save(any());
+        }
+
         @ParameterizedTest(name = "[FR-07] limit 1000, borç {0}, yeni veresiye {1} -> izin={2}")
         @CsvSource({
                 "900.00, 100,    true",
