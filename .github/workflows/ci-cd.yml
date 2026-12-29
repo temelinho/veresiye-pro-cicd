@@ -83,3 +83,29 @@ jobs:
         with:
           name: integration-test-raporu
           path: target/failsafe-reports/
+
+  e2e-test:
+    name: 4 · E2E Test
+    needs: integration-test
+    runs-on: ubuntu-latest   # Chrome bu makinede kurulu gelir
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Selenium testlerini çalıştır
+        run: ./mvnw -B -ntp verify -Pe2e -DskipUnitTests=true
+      - name: Sonuçları özetle
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/test_ozeti.py "E2E Test" target/failsafe-reports
+      # Başarısız testlerin ekran görüntüleri de rapora girer
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: e2e-test-raporu
+          path: |
+            target/failsafe-reports/
+            target/e2e-screenshots/

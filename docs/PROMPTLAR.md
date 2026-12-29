@@ -375,3 +375,10 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   Ayrıca 30. kayıttaki düzeltmede yanlışlıkla çıkarılan "şema yeniden kurulabilir" kontrolü geri eklendi.
 - **Commit:** `test: şemanın yeniden kurulabildiği kontrolü geri eklendi`,
   `test: Selenium ile uçtan uca kullanıcı senaryoları`
+
+## 35 · Pipeline: E2E Test aşaması
+
+- **Tarih:** 2026-12-29 · **Model:** Claude Opus 5.6
+- **Prompt:** 29. kayıttaki "1 2 3 bugun yap…" isteğinin üçüncü işi.
+- **Sonuç:** Selenium testleri, integration testlerden sonra çalışan dördüncü aşama olarak pipeline'a eklendi.
+- **Commit:** `ci: pipeline'a E2E test aşaması eklendi`
