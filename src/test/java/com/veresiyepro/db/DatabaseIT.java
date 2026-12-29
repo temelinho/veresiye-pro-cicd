@@ -37,6 +37,7 @@ class DatabaseIT {
             }
 
             Database.initSchema(database.dataSource());
+            Database.initSchema(database.dataSource());   // her açılışta yeniden çalışır, kayıtları silmemeli
 
             Customer customer = new JdbcCustomerRepository(database.dataSource()).findById(1).orElseThrow();
             assertThat(customer.fullName()).isEqualTo("Ayşe");
