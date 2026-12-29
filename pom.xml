@@ -157,6 +157,8 @@
                     <includes>
                         <include>${failsafe.include}</include>
                     </includes>
+                    <!-- Hiç test bulunamazsa aşama başarılı görünmesin -->
+                    <failIfNoTests>true</failIfNoTests>
                     <argLine>-Dfile.encoding=UTF-8</argLine>
                     <systemPropertyVariables>
                         <headless>${headless}</headless>

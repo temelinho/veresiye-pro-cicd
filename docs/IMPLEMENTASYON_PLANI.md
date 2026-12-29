@@ -17,7 +17,7 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | 2 | Unit testler | ✅ Tamamlandı (153 test geçiyor, satır kapsamı %92,8) | 1 |
 | 3 | Integration testler | ✅ Tamamlandı (92 test geçiyor) | 1 |
 | 4 | CI pipeline (GitHub Actions) | 🟡 Build, Unit Test ve Integration Test çalışıyor | 2, 3 |
-| 5 | E2E testler (Selenium) | ⏸️ Bekliyor | 1 |
+| 5 | E2E testler (Selenium) | 🟡 9 test yerelde geçiyor | 1 |
 | 6 | AI test ajanı | ⚪ Başlamadı | 1 |
 | 7 | Deploy | ⚪ Başlamadı | 4, 5, 6 |
 | 8 | Teslim hazırlığı | ⚪ Başlamadı | 7 |
@@ -184,16 +184,17 @@ Araç: GitHub Actions (`.github/workflows/ci-cd.yml`)
 
 **Bitiş ölçütü:** Bozuk bir test sonraki aşamaları durduruyor.
 
-## Aşama 5 · E2E testler ⏸️
+## Aşama 5 · E2E testler
 
 Araçlar: Selenium, headless Chrome, Page Object Model. Dosya adı: `*E2E.java`
 
-- [ ] Ortak altyapı: tarayıcı ayarları, sayfa sınıfları, hata anında ekran görüntüsü
-- [ ] Giriş ve çıkış
-- [ ] Müşteri ekleme, arama, düzenleme
-- [ ] Veresiye yazma, tahsilat alma, bakiyenin değişmesi
-- [ ] Limit aşımı ve fazla tahsilat uyarıları
-- [ ] Hareket iptali ve müşteri silme
+- [x] Ortak altyapı: tarayıcı ayarları, sayfa sınıfları, hata anında ekran görüntüsü
+- [x] Giriş ve çıkış
+- [x] Müşteri ekleme, arama, düzenleme
+- [x] Veresiye yazma, tahsilat alma, bakiyenin değişmesi
+- [x] Limit aşımı ve fazla tahsilat uyarıları
+- [x] Hareket iptali ve müşteri silme
+- [x] Dükkân bilgileri ve borç hatırlatma
 
 **Bitiş ölçütü:** Senaryolar hem yerelde hem GitHub Actions'ta geçiyor.
 

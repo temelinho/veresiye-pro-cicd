@@ -82,6 +82,7 @@ Gereksinim: JDK 17. Maven kurulu olmasına gerek yok (Maven Wrapper).
 .\mvnw.cmd test-compile exec:java   # http://localhost:8080 (örnek kayıtlarla açılır)
 .\mvnw.cmd test        # unit testler
 .\mvnw.cmd verify -DskipUnitTests=true   # integration testler
+.\mvnw.cmd verify -Pe2e -DskipUnitTests=true   # Selenium testleri (Chrome gerekir)
 .\mvnw.cmd package     # WAR üretir: target/veresiye-pro.war
 ```
 
@@ -93,6 +94,9 @@ Yerel sunucunun giriş bilgileri: `esnaf` / `gelistirme` (yalnızca geliştirme 
 | `VERESIYE_USER` | Kullanıcı adı, varsayılan `esnaf` |
 | `VERESIYE_DB_URL` | Veritabanı adresi, varsayılan bellek içi |
 | `VERESIYE_SEED_DEMO` | `true` ise boş veritabanına örnek kayıt ekler |
+
+Selenium testlerini tarayıcıyı görerek izlemek için komuta `"-Dheadless=false"` eklenir. Başarısız testin ekran görüntüsü
+`target/e2e-screenshots` klasörüne kaydedilir.
 
 Port değiştirmek için `"-Dport=8090"` eklenir. Veriler varsayılan olarak bellekte tutulur ve uygulama kapanınca
 silinir. Kalıcı olması için `VERESIYE_DB_URL` ortam değişkenine bir dosya adresi verilir
@@ -117,7 +121,7 @@ yazıldıkça eklenir.
 - [x] Uygulama (model, JDBC, servis, servlet, JSP, REST API)
 - [x] Unit testler (JUnit 5 + Mockito, parametreli testler)
 - [x] Integration testler (gerçek H2 ve gömülü Tomcat)
-- [ ] Selenium E2E testler
+- [x] Selenium E2E testler (Page Object Model, headless Chrome)
 - [ ] AI test ajanı
 - [ ] GitHub Actions pipeline + deploy
 

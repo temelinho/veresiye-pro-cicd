@@ -364,3 +364,14 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
 - **Sonuç:** Yalnızca sayfa düzeni ve renkler değişti; iş kuralları ve testlerin kullanacağı `id` değerleri aynı kaldı.
   Yedi sayfada altı genişlik denendi, taşma yok. Integration testler yeniden geçti.
 - **Commit:** `feat: müşteri kartı, giriş ve düzenleme ekranları yenilendi`
+
+## 34 · Selenium testleri
+
+- **Tarih:** 2026-12-29 · **Model:** Claude Opus 5.6
+- **Prompt:** 29. kayıttaki "1 2 3 bugun yap…" isteğinin üçüncü işi.
+- **Sonuç:** Page Object Model ile 9 kullanıcı senaryosu yazıldı. İlk çalıştırma, Chrome sürücüsü indirilirken süre
+  dolduğu için hiç test çalışmadan bitti; ikincisinde 9 testin hepsi geçti. Hiç test bulunamazsa aşamanın başarısız
+  sayılması için ayar eklendi. Ekran görüntüsü alma, bilerek bozulan geçici bir testle denendi ve test silindi.
+  Ayrıca 30. kayıttaki düzeltmede yanlışlıkla çıkarılan "şema yeniden kurulabilir" kontrolü geri eklendi.
+- **Commit:** `test: şemanın yeniden kurulabildiği kontrolü geri eklendi`,
+  `test: Selenium ile uçtan uca kullanıcı senaryoları`
