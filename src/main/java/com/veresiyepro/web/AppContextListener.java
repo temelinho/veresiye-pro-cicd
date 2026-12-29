@@ -10,6 +10,7 @@ import jakarta.servlet.annotation.WebListener;
 import org.h2.jdbcx.JdbcConnectionPool;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.ZoneId;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
@@ -47,7 +48,10 @@ public class AppContextListener implements ServletContextListener {
 
         pool = Database.createPool(url);
         Database.initSchema(pool);
-        App app = App.create(pool, Clock.system(ZoneId.of("Europe/Istanbul")), new SimulatedMailSender(), version);
+        // Veritabanı zamanı mikrosaniyeye kadar saklar; saat daha hassas olursa kayıt anında dönen
+        // değer, sonradan okunan değerden farklı olur
+        Clock clock = Clock.tick(Clock.system(ZoneId.of("Europe/Istanbul")), Duration.ofNanos(1_000));
+        App app = App.create(pool, clock, new SimulatedMailSender(), version);
 
         if ("true".equalsIgnoreCase(firstNonBlank(ctx.getInitParameter("veresiye.seed"),
                 System.getenv("VERESIYE_SEED_DEMO"), "false"))) {
