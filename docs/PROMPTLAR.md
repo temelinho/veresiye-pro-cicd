@@ -314,3 +314,18 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   hepsi ilk denemede geçti, uygulama kodu değişmedi. Servis ve yardımcı sınıflarda satır kapsamı %92,8. Unit test
   aşaması tamamlandı.
 - **Commit:** `test: giriş bilgileri için unit testler (FR-16)`, `test: kontrol karakteri için unit testler (FR-01, FR-04)`
+
+## 29 · GitHub Actions: Build ve Unit Test
+
+- **Tarih:** 2026-12-29 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > hocaya gore napmamız gerek:
+
+  (devamında dersin proje duyurusu)
+
+  > 1 2 3 bugun yap her adımda yaptıgını pushla commit et
+
+  1, 2 ve 3 numaralı işler: GitHub Actions, integration testler, Selenium testleri.
+- **Sonuç:** Pipeline'ın ilk iki aşaması kuruldu. Test sonuçları çalışmanın özet sayfasına yazılıyor, raporlar başarısız
+  çalışmada da saklanıyor. Özet betiği ve paketleme göndermeden önce yerelde denendi.
+- **Commit:** `ci: pipeline'a build ve unit test aşamaları eklendi`

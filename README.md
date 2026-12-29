@@ -1,5 +1,7 @@
 # 📒 Veresiye Pro – AI Destekli Esnaf Cari Takip ve Test Otomasyonu
 
+[![CI/CD](https://github.com/temelinho/veresiye-pro-cicd/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/temelinho/veresiye-pro-cicd/actions/workflows/ci-cd.yml)
+
 Esnafların müşteri, borç (veresiye) ve tahsilat kayıtlarını takip ettiği **Java (Jakarta EE)** web uygulaması.
 Proje, Yazılım Doğrulama ve Geçerleme dersi kapsamında uçtan uca bir CI/CD ve test otomasyonu altyapısı kurmayı hedefler:
 
@@ -94,6 +96,19 @@ Yerel sunucunun giriş bilgileri: `esnaf` / `gelistirme` (yalnızca geliştirme 
 Port değiştirmek için `"-Dport=8090"` eklenir. Veriler varsayılan olarak bellekte tutulur ve uygulama kapanınca
 silinir. Kalıcı olması için `VERESIYE_DB_URL` ortam değişkenine bir dosya adresi verilir
 (ör. `jdbc:h2:file:./data/veresiye`).
+
+## CI/CD pipeline
+
+`main` dalına yapılan her push ve her pull request [GitHub Actions](.github/workflows/ci-cd.yml) üzerinde kendiliğinden denenir.
+Her aşama bir öncekine bağlıdır: biri başarısız olursa sonrakiler çalışmaz.
+
+| Aşama | Ne yapar | Sakladığı rapor |
+|---|---|---|
+| 1 · Build | Derler, WAR üretir | `veresiye-pro-war` |
+| 2 · Unit Test | `*Test` sınıflarını çalıştırır | `unit-test-raporu` (JUnit ve JaCoCo) |
+
+Test sayıları ve başarısız testlerin hata mesajları, çalışmanın özet sayfasında görünür. Diğer aşamalar testleri
+yazıldıkça eklenir.
 
 ## Durum
 

@@ -16,7 +16,7 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | 1 | Uygulama | 🟡 Özellikler bitti; mail servisinin bağlanması ve kalan görünüm işleri duruyor | - |
 | 2 | Unit testler | ✅ Tamamlandı (153 test geçiyor, satır kapsamı %92,8) | 1 |
 | 3 | Integration testler | ⏸️ Bekliyor | 1 |
-| 4 | CI pipeline (GitHub Actions) | ⚪ Başlamadı | 2, 3 |
+| 4 | CI pipeline (GitHub Actions) | 🟡 Build ve Unit Test çalışıyor | 2, 3 |
 | 5 | E2E testler (Selenium) | ⏸️ Bekliyor | 1 |
 | 6 | AI test ajanı | ⚪ Başlamadı | 1 |
 | 7 | Deploy | ⚪ Başlamadı | 4, 5, 6 |
@@ -176,11 +176,11 @@ Araçlar: JUnit 5, gerçek H2 veritabanı, gömülü Tomcat. Dosya adı: `*IT.ja
 
 Araç: GitHub Actions (`.github/workflows/ci-cd.yml`)
 
-- [ ] `main` dalına push ve pull request ile tetikleme
+- [x] `main` dalına push ve pull request ile tetikleme
 - [ ] Her test aşaması ayrı bir iş, `needs` ile birbirine bağlı
 - [ ] Test ve kapsam raporlarının saklanması
 
-Önce unit ve integration aşamalarıyla kurulur; E2E, AI ajanı ve deploy hazır oldukça eklenir.
+Önce build ve unit test aşamalarıyla kuruldu; integration, E2E, AI ajanı ve deploy hazır oldukça eklenir.
 
 **Bitiş ölçütü:** Bozuk bir test sonraki aşamaları durduruyor.
 
