@@ -5,6 +5,7 @@
 
 <section class="panel login">
     <h1>Giriş</h1>
+    <p class="muted">Müşterilerinizin veresiye hesaplarını görmek için giriş yapın.</p>
     <form id="login-form" method="post" action="${ctx}/login">
         <label for="username">Kullanıcı Adı</label>
         <input id="username" name="username" autocomplete="username" required

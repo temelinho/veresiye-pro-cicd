@@ -13,7 +13,7 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 
 | # | Aşama | Durum | Bağlı olduğu aşama |
 |---|---|---|---|
-| 1 | Uygulama | 🟡 Özellikler bitti; mail servisinin bağlanması ve kalan görünüm işleri duruyor | - |
+| 1 | Uygulama | 🟡 Özellikler bitti; yalnızca mail servisinin bağlanması duruyor | - |
 | 2 | Unit testler | ✅ Tamamlandı (153 test geçiyor, satır kapsamı %92,8) | 1 |
 | 3 | Integration testler | ✅ Tamamlandı (92 test geçiyor) | 1 |
 | 4 | CI pipeline (GitHub Actions) | 🟡 Build, Unit Test ve Integration Test çalışıyor | 2, 3 |
@@ -80,8 +80,8 @@ Kurallar:
 Yeni özellik değildir: iş kuralları, Java kodu ve testlerin kullanacağı `id` ve sınıf adları değişmez.
 
 - [x] Müşteri listesi: "Hesabı aç" düğmesi, borç durumu etiketi, limit doluluk çubuğu, öne çıkan toplam alacak
-- [ ] Müşteri kartı (Selenium testlerinden hemen önce)
-- [ ] Giriş ve düzenleme ekranları (Selenium testlerinden hemen önce)
+- [x] Müşteri kartı: borç durumu, öne çıkan bakiye, renkli hareket türleri
+- [x] Giriş ve düzenleme ekranları
 
 #### 1.6 Dükkân bilgileri ve borç hatırlatması (FR-17 … FR-19)
 

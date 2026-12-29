@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <fmt:setLocale value="tr_TR"/>
 <c:set var="cust" value="${account.customer}"/>
 <c:set var="pageTitle" value="${cust.fullName}"/>
@@ -8,8 +9,19 @@
 
 <p><a id="back-link" href="${ctx}/">← Müşteri listesi</a></p>
 
-<section class="panel account">
-    <h1 id="customer-name"><c:out value="${cust.fullName}"/></h1>
+<section class="panel account ${account.debtor ? 'owing' : ''}">
+    <c:set var="limitFull" value="${cust.hasCreditLimit() && account.balance >= cust.creditLimit}"/>
+    <div class="account-head">
+        <span class="avatar" aria-hidden="true"><c:out value="${fn:substring(cust.fullName, 0, 1)}"/></span>
+        <div class="account-title">
+            <h1 id="customer-name"><c:out value="${cust.fullName}"/></h1>
+            <c:choose>
+                <c:when test="${limitFull}"><span class="status full">Limit doldu</span></c:when>
+                <c:when test="${account.debtor}"><span class="status owes">Borçlu</span></c:when>
+                <c:otherwise><span class="status none">Borcu yok</span></c:otherwise>
+            </c:choose>
+        </div>
+    </div>
     <p class="muted">Telefon: <span id="customer-phone"><c:out value="${cust.phone}" default="-"/></span>
         · E-posta: <span id="customer-email"><c:out value="${cust.email}" default="-"/></span>
         · <a id="edit-customer" href="${ctx}/customers/edit?id=${cust.id}">Düzenle</a></p>
@@ -92,7 +104,7 @@
                         <tr class="entry-row ${e.type == 'DEBT' ? 'debt' : 'payment'} ${e.cancelled ? 'cancelled' : ''}"
                             data-entry-id="${e.id}" data-entry-type="${e.type}">
                             <td class="date">${e.createdAtText}</td>
-                            <td class="type">${e.type.label}</td>
+                            <td class="type"><span class="entry-type">${e.type.label}</span></td>
                             <td class="description"><c:out value="${e.description}" default="-"/></td>
                             <td class="num amount">${e.type == 'DEBT' ? '+' : '-'}<fmt:formatNumber value="${e.amount}" minFractionDigits="2" maxFractionDigits="2"/> ₺</td>
                             <td class="actions">

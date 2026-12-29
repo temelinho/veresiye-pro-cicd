@@ -356,3 +356,11 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
 - **Prompt:** 29. kayıttaki "1 2 3 bugun yap…" isteğinin ikinci işi.
 - **Sonuç:** Integration testler, unit testlerden sonra çalışan üçüncü aşama olarak pipeline'a eklendi.
 - **Commit:** `ci: pipeline'a integration test aşaması eklendi`
+
+## 33 · Müşteri kartı, giriş ve düzenleme ekranlarının görünümü
+
+- **Tarih:** 2026-12-29 · **Model:** Claude Opus 5.6
+- **Prompt:** 29. kayıttaki "1 2 3 bugun yap…" isteğinin üçüncü işinden önce yapılması planlanan görünüm işleri.
+- **Sonuç:** Yalnızca sayfa düzeni ve renkler değişti; iş kuralları ve testlerin kullanacağı `id` değerleri aynı kaldı.
+  Yedi sayfada altı genişlik denendi, taşma yok. Integration testler yeniden geçti.
+- **Commit:** `feat: müşteri kartı, giriş ve düzenleme ekranları yenilendi`
