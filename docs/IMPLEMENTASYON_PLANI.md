@@ -17,7 +17,7 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | 2 | Unit testler | ✅ Tamamlandı (153 test geçiyor, satır kapsamı %92,8) | 1 |
 | 3 | Integration testler | ✅ Tamamlandı (92 test geçiyor) | 1 |
 | 4 | CI pipeline (GitHub Actions) | 🟡 Build, Unit, Integration ve E2E aşamaları kuruldu | 2, 3 |
-| 5 | E2E testler (Selenium) | 🟡 9 test yerelde geçiyor | 1 |
+| 5 | E2E testler (Selenium) | ✅ Tamamlandı (9 test yerelde ve GitHub Actions'ta geçiyor) | 1 |
 | 6 | AI test ajanı | ⚪ Başlamadı | 1 |
 | 7 | Deploy | ⚪ Başlamadı | 4, 5, 6 |
 | 8 | Teslim hazırlığı | ⚪ Başlamadı | 7 |
@@ -177,7 +177,7 @@ Araçlar: JUnit 5, gerçek H2 veritabanı, gömülü Tomcat. Dosya adı: `*IT.ja
 Araç: GitHub Actions (`.github/workflows/ci-cd.yml`)
 
 - [x] `main` dalına push ve pull request ile tetikleme
-- [ ] Her test aşaması ayrı bir iş, `needs` ile birbirine bağlı
+- [x] Her test aşaması ayrı bir iş, `needs` ile birbirine bağlı
 - [x] Test ve kapsam raporlarının saklanması
 
 Önce build ve unit test aşamalarıyla kuruldu, integration ve E2E eklendi; AI ajanı ve deploy hazır oldukça eklenir.
