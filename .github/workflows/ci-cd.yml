@@ -150,3 +150,41 @@ jobs:
           path: |
             ai-agent/target/ajan-raporu.md
             target/app.log
+
+  # Yalnızca main dalında ve önceki aşamaların hepsi geçtiyse çalışır
+  deploy:
+    name: 6 · Deploy
+    needs: ai-agent-test
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency: deploy
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      # Build aşamasında üretilen WAR kullanılır, yeniden derlenmez
+      - uses: actions/download-artifact@v8
+        with:
+          name: veresiye-pro-war
+          path: target
+      - name: Docker imajını üret
+        run: docker build --build-arg APP_VERSION=${{ github.sha }} -t "$IMAGE" .
+      - name: İmajı dene
+        run: bash .github/scripts/imaj_dene.sh "$IMAGE" ${{ github.sha }}
+      - name: İmajı GitHub Container Registry'ye gönder
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE"
+          docker tag "$IMAGE" "${IMAGE%:*}:latest"
+          docker push "${IMAGE%:*}:latest"
+      - name: Render'a gönder ve /health ile doğrula
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          RENDER_URL: ${{ vars.RENDER_URL }}
+        run: bash .github/scripts/deploy.sh "$IMAGE" ${{ github.sha }}

@@ -127,9 +127,23 @@ Her aşama bir öncekine bağlıdır: biri başarısız olursa sonrakiler çalı
 | 3 · Integration Test | `*IT` sınıflarını gerçek H2 ve gömülü Tomcat ile çalıştırır | `integration-test-raporu` |
 | 4 · E2E Test | `*E2E` sınıflarını headless Chrome ile çalıştırır | `e2e-test-raporu` (başarısız testlerin ekran görüntüleriyle) |
 | 5 · AI Agent Test | Uygulamayı açar, [AI test ajanını](#ai-test-ajanı) çalıştırır | `ai-agent-raporu` (ajanın raporu ve uygulama logu) |
+| 6 · Deploy | Yalnızca `main` dalında: test edilen WAR'dan Docker imajı üretir, dener, GitHub Container Registry'ye ve Render'a gönderir | - |
 
 Test sayıları ve başarısız testlerin hata mesajları, çalışmanın özet sayfasında görünür; AI ajanının raporu da
 oradadır. Ajanın LLM anahtarı `LLM_API_KEY` adlı GitHub Secret'tan okunur.
+
+### Deploy
+
+Önceki aşamalardan biri başarısız olursa bu aşama hiç çalışmaz. İmaj yayımlanmadan önce Render'ın ücretsiz sunucusundaki
+bellekle (512 MB) açılıp denenir. Render'a gönderildikten sonra canlı adresin `/health` yanıtında yeni commit numarası
+görünene kadar beklenir; görünmezse aşama başarısız olur.
+
+| GitHub ayarı | Tür | İçerik |
+|---|---|---|
+| `RENDER_DEPLOY_HOOK` | Secret | Render servisinin Deploy Hook adresi |
+| `RENDER_URL` | Variable | Canlı adres, ör. `https://ornek.onrender.com` |
+
+Bu ikisi yoksa imaj yine yayımlanır ama canlıya gönderilmez; aşama bunu uyarı olarak yazar.
 
 ## AI test ajanı
 

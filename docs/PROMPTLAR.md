@@ -496,3 +496,12 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
 - **Sonuç:** WAR, Tomcat 10.1 imajıyla paketleniyor; uygulama root yetkisi olmadan çalışıyor ve sürümü `/health`
   yanıtında görünüyor. Bilgisayarda Docker kapalı olduğu için imaj yerelde üretilmedi; pipeline'da deneniyor.
 - **Commit:** `feat: uygulama Docker imajı olarak paketleniyor`
+
+## 45 · Pipeline: Deploy aşaması
+
+- **Tarih:** 2027-01-01 · **Model:** Claude Opus 5.6
+- **Prompt:** 43. kayıttaki istek.
+- **Sonuç:** Pipeline'a altıncı aşama eklendi: test edilen WAR'dan imaj üretiliyor, 512 MB bellekle deneniyor, GitHub
+  Container Registry'ye ve Render'a gönderiliyor, canlı sürüm `/health` ile doğrulanıyor. Gönderme betiği sahte bir
+  Render sunucusuyla denendi: yeni sürümü bekledi, yanlış anahtarda başarısız oldu. Render hesabını kullanıcı açacak.
+- **Commit:** `ci: pipeline'a Deploy aşaması eklendi`
