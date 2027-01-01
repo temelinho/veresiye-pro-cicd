@@ -23,6 +23,8 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 
 ## Fonksiyonel gereksinimler
 
+Kuralların ayrıntısı [docs/requirements.md](docs/requirements.md) dosyasındadır.
+
 | Kod | Gereksinim |
 |---|---|
 | FR-01 | Müşteri ekleme: ad zorunlu (2–100 karakter), telefon isteğe bağlı ama girilirse geçerli cep numarası (05XXXXXXXXX biçimine normalleştirilir) |
@@ -49,6 +51,8 @@ Mail servisi henüz bağlı değildir. Uygulama deneme modunda çalışır: hat�
 ekranlar da bunu açıkça belirtir.
 
 ## REST API
+
+İstek ve yanıt örnekleri [docs/api.md](docs/api.md) dosyasındadır.
 
 | Metot | Yol | Açıklama |
 |---|---|---|
@@ -116,6 +120,15 @@ Her aşama bir öncekine bağlıdır: biri başarısız olursa sonrakiler çalı
 
 Test sayıları ve başarısız testlerin hata mesajları, çalışmanın özet sayfasında görünür. Diğer aşamalar testleri
 yazıldıkça eklenir.
+
+## AI test ajanı
+
+`ai-agent/` klasöründeki ayrı bir Java programıdır, WAR dosyasına girmez. Geliştirme sürüyor; şimdilik LLM kullanmadan
+gereksinimleri mevcut testlerle karşılaştırır ve eksikleri `ai-agent/target/ajan-raporu.md` dosyasına yazar.
+
+```powershell
+.\mvnw.cmd -q -f ai-agent/pom.xml compile exec:java
+```
 
 ## Durum
 

@@ -1,0 +1,81 @@
+# REST API
+
+Kurallar [requirements.md](requirements.md) dosyasındadır; bu belge isteklerin ve yanıtların biçimini anlatır.
+
+- `/health` dışındaki her istek HTTP Basic ile kullanıcı adı ve parola ister.
+- Gövdeler JSON nesnesidir ve UTF-8'dir.
+- Tutarlar metin (`"1.250,50"`) veya sayı (`1250.5`) olarak gönderilir, yanıtta sayı olarak döner.
+
+## Uç noktalar
+
+| Metot | Yol | Gövde | Başarılı yanıt |
+|---|---|---|---|
+| GET | `/health` | - | `200` durum |
+| GET | `/api/customers?q=metin` | - | `200` müşteri dizisi; `q` isteğe bağlı |
+| POST | `/api/customers` | müşteri | `201` müşteri |
+| GET | `/api/customers/{id}` | - | `200` müşteri |
+| PUT | `/api/customers/{id}` | müşteri | `200` müşteri |
+| DELETE | `/api/customers/{id}` | - | `204` gövdesiz |
+| GET | `/api/customers/{id}/entries` | - | `200` hareket dizisi |
+| POST | `/api/customers/{id}/entries` | hareket | `201` `{entry, balance}` |
+| POST | `/api/customers/{id}/entries/{entryId}/cancel` | - | `200` `{entry, balance}` |
+| GET | `/api/summary` | - | `200` `{totalReceivable, debtorCount, customerCount}` |
+| GET | `/api/shop` | - | `200` dükkân; kaydedilmemişse alanlar `null` |
+| PUT | `/api/shop` | dükkân | `200` dükkân |
+| GET | `/api/reminder-template` | - | `200` `{subject, body}` |
+| PUT | `/api/reminder-template` | `{subject, body}` | `200` `{subject, body}` |
+| GET | `/api/customers/{id}/reminder-draft` | - | `200` `{to, subject, body}` |
+| GET | `/api/customers/{id}/reminders` | - | `200` hatırlatma dizisi |
+| POST | `/api/customers/{id}/reminders` | `{subject, body}` | `201` hatırlatma |
+
+## İstek gövdeleri
+
+| Gövde | Alanlar |
+|---|---|
+| müşteri | `fullName` (zorunlu), `phone`, `email`, `creditLimit` |
+| hareket | `type` (`DEBT` veya `PAYMENT`, zorunlu), `amount` (zorunlu), `description` |
+| dükkân | `shopName` (zorunlu), `ownerName` (zorunlu), `phone`, `email` |
+
+## Yanıtlar
+
+Müşteri:
+
+```json
+{"id": 1, "fullName": "Ayşe Yılmaz", "phone": "05321112233", "email": null, "creditLimit": 2000.00,
+ "balance": 250.75, "remainingLimit": 1749.25, "createdAt": "2026-12-17T12:30:00"}
+```
+
+`remainingLimit`, limitsiz müşteride `null` döner.
+
+Hareket (`cancelledAt`, iptal edilmemişse `null`):
+
+```json
+{"id": 5, "customerId": 1, "type": "DEBT", "amount": 450.75, "description": "Market",
+ "createdAt": "2026-12-17T12:30:00", "cancelledAt": null}
+```
+
+Hatırlatma (`simulated`, gerçekte mail gönderilmediyse `true`):
+
+```json
+{"id": 2, "customerId": 1, "email": "ayse@example.com", "subject": "Borcunuz", "body": "Sayın Ayşe Yılmaz, ...",
+ "sentAt": "2026-12-17T12:30:00", "simulated": true}
+```
+
+## Hatalar
+
+```json
+{"error": "VALIDATION_ERROR", "message": "Tutar sıfırdan büyük olmalı", "field": "amount"}
+```
+
+`field` yalnızca alan hatalarında bulunur.
+
+| Durum | Kodlar |
+|---|---|
+| `400` | `VALIDATION_ERROR`, `INVALID_JSON`, `INVALID_ID` |
+| `401` | `UNAUTHORIZED` |
+| `403` | `CROSS_SITE_REQUEST` |
+| `404` | `NOT_FOUND` |
+| `405` | `METHOD_NOT_ALLOWED`; izin verilenler `Allow` başlığındadır |
+| `409` | İş kuralı ihlali: `DUPLICATE_PHONE`, `NO_DEBT`, `PAYMENT_EXCEEDS_DEBT`, `CREDIT_LIMIT_EXCEEDED`, `BALANCE_NOT_ZERO`, `ALREADY_CANCELLED`, `CANCEL_EXCEEDS_BALANCE`, `NO_EMAIL`, `ALREADY_SENT_TODAY`, `NO_SHOP_PROFILE` |
+| `500` | `INTERNAL_ERROR`: beklenmeyen hata, her zaman uygulama hatasıdır |
+| `502` | `MAIL_FAILED` |

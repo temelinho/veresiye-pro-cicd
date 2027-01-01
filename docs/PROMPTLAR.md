@@ -382,3 +382,18 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
 - **Prompt:** 29. kayıttaki "1 2 3 bugun yap…" isteğinin üçüncü işi.
 - **Sonuç:** Selenium testleri, integration testlerden sonra çalışan dördüncü aşama olarak pipeline'a eklendi.
 - **Commit:** `ci: pipeline'a E2E test aşaması eklendi`
+
+## 36 · AI test ajanı: belgeler ve eksik test analizi
+
+- **Tarih:** 2026-12-31 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > Evet, anlat
+
+  > Evet, başla
+- **Sonuç:** Ajanın çalışma biçimi kod yazılmadan önce anlatıldı. Ajanın okuyacağı iki belge ve LLM gerektirmeyen eksik
+  test analizi yazıldı. Bütün gereksinimlerin en az bir testi olduğu için analize test seviyeleri ve hata kodları da
+  eklendi. Analiz, hiçbir testte geçmeyen üç hata kodu buldu: `CROSS_SITE_REQUEST`, `MAIL_FAILED`, `NO_SHOP_PROFILE`.
+  Testler elle incelenince yalnızca `NO_SHOP_PROFILE` kuralının hiç denenmediği görüldü. Diğer ikisinde davranış
+  deneniyor (web'de `403`, serviste mail hatası), API'nin döndürdüğü yanıt denenmiyor. Bunların testleri ve ajanın kendi
+  unit testleri henüz yazılmadı.
+- **Commit:** `feat: AI test ajanına eksik test analizi eklendi`
