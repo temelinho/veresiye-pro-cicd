@@ -186,13 +186,17 @@ her çalışmada farklı senaryolar üretilebilir; aynı kod bir gün geçip ert
 | LLM senaryosunda başka bir uyuşmazlık | Rapora yazılır, incelenir |
 | LLM'e ulaşılamadı | Sabit senaryolar yine çalışır, rapora yazılır |
 
+GitHub'daki ilk LLM'li çalışma bunu doğruladı: 16 senaryonun 4'ü kaldı, elle incelenince hiçbirinin uygulama hatası
+olmadığı görüldü. LLM ise yorumunda ikisine yanlışlıkla "uygulama hatası" dedi. Ajanın kararı bu yüzden bir ön
+değerlendirmedir, son kararı insan verir.
+
 ## Durum
 
 - [x] Uygulama (model, JDBC, servis, servlet, JSP, REST API)
 - [x] Unit testler (JUnit 5 + Mockito, parametreli testler)
 - [x] Integration testler (gerçek H2 ve gömülü Tomcat)
 - [x] Selenium E2E testler (Page Object Model, headless Chrome)
-- [ ] AI test ajanı
+- [x] AI test ajanı (eksik test analizi, senaryo üretme, çalıştırma, yorumlama)
 - [ ] GitHub Actions pipeline + deploy
 
 ## Çalışma düzeni

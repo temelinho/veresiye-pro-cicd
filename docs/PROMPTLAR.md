@@ -468,3 +468,14 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   kayıtsız açıyor, ajanı çalıştırıyor, raporu özet sayfasına yazıyor ve uygulama loguyla birlikte saklıyor. Groq anahtarı
   repoya yazılmadı; `LLM_API_KEY` adlı GitHub Secret'tan okunuyor, yoksa yalnızca sabit senaryolar çalışıyor.
 - **Commit:** `ci: pipeline'a AI Agent Test aşaması eklendi`
+
+## 42 · AI test ajanının GitHub'daki ilk LLM'li çalışması
+
+- **Tarih:** 2027-01-01 · **Model:** Claude Opus 5.6 (ajanın içinde `openai/gpt-oss-120b`)
+- **Prompt:**
+  > ekledim, sonucu takip et
+- **Sonuç:** Pipeline'ın beş aşaması da geçti. Sabit senaryolar 5/5, LLM senaryoları 12/16. Kalan dördü elle incelendi,
+  hiçbiri uygulama hatası değildi. LLM'in yorumlarından ikisi doğru, ikisi yanlıştı: belgede `"1.250"` = 1250 yazdığı
+  hâlde `"1.125"` metninin 1125 sayılmasına ve `Ayşe05` aramasının boş dönmesine "uygulama hatası" dedi. Bu örnek
+  README'ye eklendi; plandaki 6. aşama tamamlandı.
+- **Commit:** `docs: AI test ajanı aşaması planda tamamlandı olarak işaretlendi`

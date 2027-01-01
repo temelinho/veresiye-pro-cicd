@@ -18,7 +18,7 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | 3 | Integration testler | ✅ Tamamlandı (92 test geçiyor) | 1 |
 | 4 | CI pipeline (GitHub Actions) | 🟡 Build, Unit, Integration ve E2E aşamaları kuruldu | 2, 3 |
 | 5 | E2E testler (Selenium) | ✅ Tamamlandı (9 test yerelde ve GitHub Actions'ta geçiyor) | 1 |
-| 6 | AI test ajanı | 🟡 Senaryo üretimi ve hata yorumlama yazıldı, pipeline'a eklendi | 1 |
+| 6 | AI test ajanı | ✅ Tamamlandı | 1 |
 | 7 | Deploy | ⚪ Başlamadı | 4, 5, 6 |
 | 8 | Teslim hazırlığı | ⚪ Başlamadı | 7 |
 
