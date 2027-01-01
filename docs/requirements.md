@@ -24,7 +24,7 @@ kodlarıdır. Alan hatalarının hepsi `400` ve `VALIDATION_ERROR` döner; `fiel
 
 - Müşteriler güncel bakiyeleriyle listelenir: önce borcu çok olan, bakiyeler eşitse Türkçe alfabeye göre ad.
 - Ad aramasında büyük/küçük harf fark etmez ve Türkçe kuralları uygulanır: `ışık`, `IŞIK` adını bulur; `isik` bulmaz.
-- Telefonla arama en az 3 rakam ister.
+- Telefonla arama en az 3 rakam ister. Daha azı telefonlarda aranmaz; hata dönmez, yalnızca adı eşleşenler listelenir.
 - Boş arama bütün müşterileri döner.
 
 ## FR-04 · Veresiye yazma

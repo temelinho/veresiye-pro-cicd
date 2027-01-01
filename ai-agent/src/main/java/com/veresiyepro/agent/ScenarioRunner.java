@@ -91,10 +91,10 @@ public final class ScenarioRunner {
                 problem = "İstek tamamlanamadı: " + e.getMessage();
             }
             if (problem != null) {
-                return new ScenarioResult(scenario, exchanges, number + ". adım: " + problem, crashed);
+                return new ScenarioResult(scenario, exchanges, number + ". adım: " + problem, crashed, "");
             }
         }
-        return new ScenarioResult(scenario, exchanges, null, false);
+        return new ScenarioResult(scenario, exchanges, null, false, "");
     }
 
     private HttpResponse<String> send(String method, String path, String body)

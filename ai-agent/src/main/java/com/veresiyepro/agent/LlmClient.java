@@ -17,7 +17,7 @@ import java.util.Map;
 /** OpenAI uyumlu sohbet API'si istemcisi. Groq, Gemini ve Ollama aynı biçimi kullanır; yalnızca ayarlar değişir. */
 public final class LlmClient {
 
-    private static final int MAX_ATTEMPTS = 3;
+    private static final int MAX_ATTEMPTS = 6;
     private static final int MAX_WAIT_SECONDS = 90;
     /** Groq'un ücretsiz sınırı dakikada 8.000 token'dır; istek ve yanıt birlikte buna sığmalıdır. */
     private static final int MAX_ANSWER_TOKENS = 4500;
@@ -55,7 +55,11 @@ public final class LlmClient {
         try {
             JsonNode answer = Scenario.JSON.readTree(response.body());
             if (response.statusCode() != 200) {
-                String reason = answer.at("/error/message").asText("açıklama yok");
+                if (response.statusCode() == 429) {
+                    throw new IOException("LLM kullanım sınırı doldu");
+                }
+                String reason = answer.at("/error/message").asText("açıklama yok")
+                        .replaceAll("\\b(org|gsk)_\\w+", "***");   // rapor herkese açık olabilir
                 throw new IOException("LLM isteği reddetti (" + response.statusCode() + "): "
                         + (reason.length() > 200 ? reason.substring(0, 200) + "…" : reason));
             }
@@ -69,7 +73,10 @@ public final class LlmClient {
         }
     }
 
-    /** Dakikalık sınır aşılınca (429) sunucunun istediği kadar bekleyip yeniden dener. */
+    /**
+     * Dakikalık sınır aşılınca (429) sunucunun istediği kadar bekleyip yeniden dener. 400 bir kez yinelenir: model
+     * bazen şemaya uymayan yanıt üretir ve sunucu bunu 400 ile bildirir.
+     */
     private HttpResponse<String> sendWithRetry(String body) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder(endpoint)
                 .timeout(Duration.ofSeconds(90))
@@ -77,12 +84,17 @@ public final class LlmClient {
                 .header("Content-Type", "application/json")
                 .POST(BodyPublishers.ofString(body))
                 .build();
+        boolean repeated = false;
         for (int attempt = 1; ; attempt++) {
             HttpResponse<String> response;
             try {
                 response = http.send(request, BodyHandlers.ofString());
             } catch (IOException e) {
                 throw new IOException("LLM'e ulaşılamadı: " + endpoint.getHost(), e);
+            }
+            if (response.statusCode() == 400 && !repeated) {
+                repeated = true;
+                continue;
             }
             double wait = retryAfter(response);
             if (response.statusCode() != 429 || attempt == MAX_ATTEMPTS || wait > MAX_WAIT_SECONDS) {

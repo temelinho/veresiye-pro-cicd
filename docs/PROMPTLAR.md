@@ -434,3 +434,18 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   iki hata bir belge eksiğini gösterdi: gönderilen metindeki alanların doldurulmuş olması gerektiği
   `docs/requirements.md` içinde yazmıyordu, eklendi. Artık her gereksinime ayrı telefonlar veriliyor.
 - **Commit:** `feat: AI test ajanı LLM ile senaryo üretiyor`
+
+## 39 · AI test ajanı: başarısız senaryoları yorumlatma
+
+- **Tarih:** 2027-01-01 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > Evet, başla
+- **Sonuç:** Başarısız senaryolar gereksinim, istek, yanıt ve uygulama loguyla LLM'e gönderiliyor; LLM her biri için
+  "uygulama hatası", "senaryo hatası", "belge eksiği" veya "belirsiz" kararı verip nedenini ve önerisini rapora
+  yazıyor. Karar pipeline'ı etkilemiyor. Kuralları bilerek bozulan kopya ve sahte bir LLM sunucusuyla denendi: `500`
+  hatasının log satırları isteğe eklendi, LLM yanıt vermeyince rapor yine yazıldı ve çıkış kodu 1 kaldı.
+- **Gerçek çalışma** ("girdim komutları bekliyorum"): 12 senaryonun 10'u geçti, iki istek yanıtsız kaldı. Kalan iki
+  senaryonun yorumu elle kontrol edildi: biri doğruydu (senaryo hatası). Diğerinde LLM yanlış olarak "uygulama hatası"
+  dedi; iki rakamla telefon aramanın hata dönmediği belgede yazmıyordu. Belge ve yorum talimatı düzeltildi. Groq'un
+  hata mesajı hesabın kuruluş kimliğini rapora taşıdığı için bu kimlikler artık gizleniyor.
+- **Commit:** `feat: AI test ajanı başarısız senaryoları yorumluyor`

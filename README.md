@@ -131,6 +131,8 @@ yazıldıkça eklenir.
   veya uygulamaya ulaşılamazsa çıkış kodu 1 olur.
 - Gereksinimleri bir LLM'e verip yeni senaryolar ürettirir ve bunları da çalışan uygulamada dener. En az test edilmiş
   gereksinimlerden başlar. LLM kod değil veri üretir; izin verilen API adresleri dışına istek gönderilemez.
+- Başarısız senaryoları LLM'e yorumlatır: uygulama hatası mı, senaryo hatası mı, belge eksiği mi? Yorum yalnızca
+  incelemeye yardım eder, pipeline'ın durup durmayacağını etkilemez.
 
 Önce uygulama örnek kayıtsız açılır, sonra ikinci bir pencerede ajan çalıştırılır:
 
@@ -160,8 +162,10 @@ $env:LLM_API_KEY = [Net.NetworkCredential]::new("", (Read-Host "Groq anahtarı" 
 | `LLM_API_KEY` | yok; tanımlı değilse yalnızca sabit senaryolar çalışır |
 | `LLM_MODEL` | `openai/gpt-oss-120b` |
 | `LLM_BASE_URL` | `https://api.groq.com/openai/v1` (OpenAI uyumlu başka bir adres de olabilir) |
+| `AGENT_APP_LOG` | yok; uygulamanın UTF-8 log dosyası verilirse yorumda o senaryonun logu da kullanılır |
 
-LLM'e yalnızca gereksinimler, API belgesi ve mevcut testlerin adları gönderilir.
+LLM'e gereksinimler, API belgesi, mevcut testlerin adları ve başarısız senaryoların istek, yanıt ve logları gönderilir.
+Bunların hepsi uydurma test verisidir; ajan yalnızca yereldeki uygulamaya bağlanır.
 
 ### LLM senaryolarının hepsi neden pipeline'ı durdurmaz?
 

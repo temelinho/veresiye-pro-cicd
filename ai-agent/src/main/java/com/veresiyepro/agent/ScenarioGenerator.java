@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -37,8 +36,8 @@ public final class ScenarioGenerator {
 
     public ScenarioGenerator(LlmClient llm, String apiDocument) throws IOException {
         this.llm = llm;
-        this.system = resource("/senaryo-istemi.md") + "\n\n" + apiDocument;
-        this.schema = Scenario.JSON.readTree(resource("/senaryo-semasi.json"));
+        this.system = Resources.text("/senaryo-istemi.md") + "\n\n" + apiDocument;
+        this.schema = Scenario.JSON.readTree(Resources.text("/senaryo-semasi.json"));
     }
 
     public Generated generate(GapAnalysis gaps) throws InterruptedException {
@@ -119,11 +118,5 @@ public final class ScenarioGenerator {
                     step.path("status").asInt(), expect, save));
         }
         return new Scenario(requirement, item.path("title").asText().replaceAll("\\s+", " ").strip(), steps);
-    }
-
-    private static String resource(String name) throws IOException {
-        try (var file = ScenarioGenerator.class.getResourceAsStream(name)) {
-            return new String(file.readAllBytes(), StandardCharsets.UTF_8);
-        }
     }
 }

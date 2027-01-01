@@ -7,15 +7,16 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * AI test ajanı. Eksik test analizini yapar, sabit senaryoları ve LLM'in ürettiği senaryoları çalışan uygulamada
- * dener, raporu yazar. Çıkış kodu 1 olunca pipeline durur: sabit bir senaryo başarısızsa, uygulamaya ulaşılamıyorsa
+ * dener, başarısız olanları LLM'e yorumlatır ve raporu yazar. Çıkış kodu 1 olunca pipeline durur: sabit bir senaryo başarısızsa, uygulamaya ulaşılamıyorsa
  * veya uygulama herhangi bir senaryoda 5xx döndüyse. LLM'in senaryolarındaki diğer hatalar yalnızca rapora yazılır.
  *
  * <p>Ortam değişkenleri: {@code AGENT_BASE_URL}, {@code VERESIYE_USER}, {@code VERESIYE_PASSWORD} (varsayılanlar
  * yerel geliştirme sunucusununkilerdir); {@code LLM_API_KEY}, {@code LLM_MODEL}, {@code LLM_BASE_URL}. Anahtar yoksa
- * yalnızca sabit senaryolar çalışır.
+ * yalnızca sabit senaryolar çalışır. {@code AGENT_APP_LOG} verilirse uygulamanın logu da yorumda kullanılır.
  */
 public final class Main {
 
@@ -55,43 +56,58 @@ public final class Main {
             report.append("## Sabit senaryolar\n\n❌ ").append(e.getMessage()).append('\n');
             return false;
         }
-        List<ScenarioResult> fixed = run(runner, Scenario.fixed());
+        String logFile = env("AGENT_APP_LOG", null);
+        AppLog log = new AppLog(logFile == null ? null : project.resolve(logFile));
+        List<ScenarioResult> fixed = run(runner, log, Scenario.fixed());
         report.append("## Sabit senaryolar\n\n").append(ScenarioResult.toMarkdown(fixed));
-        List<ScenarioResult> generated = runGeneratedScenarios(project, gaps, runner, report);
+
+        String apiKey = env("LLM_API_KEY", null);
+        if (apiKey == null) {
+            System.out.println("LLM_API_KEY tanımlı değil, yalnızca sabit senaryolar çalıştı");
+            report.append("\n## LLM\n\n⚠️ `LLM_API_KEY` tanımlı olmadığı için senaryo üretilmedi ve yorum yapılmadı.\n");
+            return fixed.stream().allMatch(ScenarioResult::passed);
+        }
+        LlmClient llm = new LlmClient(env("LLM_BASE_URL", "https://api.groq.com/openai/v1"),
+                env("LLM_MODEL", "openai/gpt-oss-120b"), apiKey);
+        String apiDocument = Files.readString(project.resolve("docs/api.md"));
+        System.out.println("Senaryolar üretiliyor: " + llm.model());
+        var scenarios = new ScenarioGenerator(llm, apiDocument).generate(gaps);
+        List<ScenarioResult> generated = run(runner, log, scenarios.scenarios());
+        reportGenerated(report, llm.model(), scenarios.problems(), generated);
+
+        List<ScenarioResult> failures = Stream.concat(fixed.stream(), generated.stream())
+                .filter(result -> !result.passed()).toList();
+        if (!failures.isEmpty()) {
+            System.out.println("Başarısız senaryolar yorumlanıyor: " + failures.size());
+            report.append("\n## Başarısız senaryoların yorumu\n\nBu bölümü LLM yazdı ve yanılabilir. Pipeline'ın durup "
+                            + "durmayacağını etkilemez.\n\n")
+                    .append(new FailureReview(llm, gaps.requirements(), apiDocument).review(failures));
+        }
         return fixed.stream().allMatch(ScenarioResult::passed)
                 && generated.stream().noneMatch(ScenarioResult::crashed);
     }
 
-    private static List<ScenarioResult> runGeneratedScenarios(Path project, GapAnalysis gaps, ScenarioRunner runner,
-                                                              StringBuilder report)
-            throws IOException, InterruptedException {
-        report.append("\n## LLM'in ürettiği senaryolar\n\n");
-        String apiKey = env("LLM_API_KEY", null);
-        if (apiKey == null) {
-            System.out.println("LLM_API_KEY tanımlı değil, yalnızca sabit senaryolar çalıştı");
-            report.append("⚠️ `LLM_API_KEY` tanımlı olmadığı için senaryo üretilmedi.\n");
-            return List.of();
-        }
-        LlmClient llm = new LlmClient(env("LLM_BASE_URL", "https://api.groq.com/openai/v1"),
-                env("LLM_MODEL", "openai/gpt-oss-120b"), apiKey);
-        System.out.println("Senaryolar üretiliyor: " + llm.model());
-        var generated = new ScenarioGenerator(llm, Files.readString(project.resolve("docs/api.md"))).generate(gaps);
-        generated.problems().forEach(problem -> System.out.println("UYARI: " + problem));
-
-        List<ScenarioResult> results = run(runner, generated.scenarios());
-        report.append("Model: `").append(llm.model()).append("`. LLM beklenen sonucu yanlış yazmış olabilir; bu yüzden "
-                + "buradaki hatalar incelenecek adaylardır ve uygulama 5xx dönmedikçe pipeline'ı durdurmaz.\n\n");
-        generated.problems().forEach(problem -> report.append("- ⚠️ ").append(problem).append('\n'));
+    private static void reportGenerated(StringBuilder report, String model, List<String> problems,
+                                        List<ScenarioResult> results) {
+        problems.forEach(problem -> System.out.println("UYARI: " + problem));
+        report.append("\n## LLM'in ürettiği senaryolar\n\nModel: `").append(model).append("`. LLM beklenen sonucu yanlış "
+                + "yazmış olabilir; bu yüzden buradaki hatalar incelenecek adaylardır ve uygulama 5xx dönmedikçe "
+                + "pipeline'ı durdurmaz.\n\n");
+        problems.forEach(problem -> report.append("- ⚠️ ").append(problem).append('\n'));
         report.append('\n').append(results.isEmpty() ? "Hiç senaryo üretilemedi.\n"
                 : ScenarioResult.toMarkdown(results));
-        return results;
     }
 
-    private static List<ScenarioResult> run(ScenarioRunner runner, List<Scenario> scenarios)
-            throws InterruptedException {
+    private static List<ScenarioResult> run(ScenarioRunner runner, AppLog log, List<Scenario> scenarios)
+            throws IOException, InterruptedException {
         List<ScenarioResult> results = new ArrayList<>();
         for (Scenario scenario : scenarios) {
+            long logPosition = log.position();
             ScenarioResult result = runner.run(scenario);
+            if (!result.passed()) {
+                Thread.sleep(200);   // uygulama, isteğin logunu yanıttan hemen sonra yazar
+                result = result.withLog(log.since(logPosition));
+            }
             results.add(result);
             System.out.printf("[%s] %s · %s%s%n", result.passed() ? "GEÇTİ" : "KALDI", scenario.requirement(),
                     scenario.title(), result.passed() ? "" : " (" + result.problem() + ")");

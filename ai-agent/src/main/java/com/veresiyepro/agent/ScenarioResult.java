@@ -6,8 +6,14 @@ import java.util.List;
  * @param exchanges gönderilen istekler ve alınan yanıtlar
  * @param problem   ilk uyuşmazlığın açıklaması; senaryo geçtiyse null
  * @param crashed   uygulama beklenmeyen bir 5xx döndü veya kapandı
+ * @param log       senaryo sırasında uygulamanın yazdığı log; bilinmiyorsa boş
  */
-public record ScenarioResult(Scenario scenario, List<String> exchanges, String problem, boolean crashed) {
+public record ScenarioResult(Scenario scenario, List<String> exchanges, String problem, boolean crashed,
+                             String log) {
+
+    public ScenarioResult withLog(String log) {
+        return new ScenarioResult(scenario, exchanges, problem, crashed, log);
+    }
 
     public boolean passed() {
         return problem == null;
