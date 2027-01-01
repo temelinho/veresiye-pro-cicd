@@ -107,6 +107,14 @@ Port değiştirmek için `"-Dport=8090"` eklenir. Veriler varsayılan olarak bel
 silinir. Kalıcı olması için `VERESIYE_DB_URL` ortam değişkenine bir dosya adresi verilir
 (ör. `jdbc:h2:file:./data/veresiye`).
 
+Docker ile açmak için önce WAR üretilir:
+
+```powershell
+.\mvnw.cmd package "-DskipUnitTests=true"
+docker build -t veresiye-pro .
+docker run --rm -p 8080:8080 -e VERESIYE_PASSWORD=parolan -e VERESIYE_SEED_DEMO=true veresiye-pro
+```
+
 ## CI/CD pipeline
 
 `main` dalına yapılan her push ve her pull request [GitHub Actions](.github/workflows/ci-cd.yml) üzerinde kendiliğinden denenir.

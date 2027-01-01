@@ -222,7 +222,7 @@ Pipeline'ı durdurma kuralı:
 
 ## Aşama 7 · Deploy
 
-- [ ] `Dockerfile` (Tomcat 10.1 ve WAR)
+- [x] `Dockerfile` (Tomcat 10.1 ve WAR)
 - [ ] İmajın GitHub Container Registry'ye gönderilmesi
 - [ ] Render'a (veya benzeri ücretsiz bir servise) deploy
 - [x] HTTPS arkasında oturum çerezinin `Secure` olarak işaretlenmesi

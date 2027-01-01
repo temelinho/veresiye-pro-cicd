@@ -488,3 +488,11 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
 - **Sonuç:** `VERESIYE_SECURE_COOKIE=true` iken oturum çerezi `Secure` olarak işaretleniyor. Ayar açık ve kapalıyken
   yanıt başlığına bakılarak denendi. JUnit testi yazılmadı.
 - **Commit:** `feat: oturum çerezi HTTPS için güvenli işaretlenebiliyor`
+
+## 44 · Dockerfile
+
+- **Tarih:** 2027-01-01 · **Model:** Claude Opus 5.6
+- **Prompt:** 43. kayıttaki istek.
+- **Sonuç:** WAR, Tomcat 10.1 imajıyla paketleniyor; uygulama root yetkisi olmadan çalışıyor ve sürümü `/health`
+  yanıtında görünüyor. Bilgisayarda Docker kapalı olduğu için imaj yerelde üretilmedi; pipeline'da deneniyor.
+- **Commit:** `feat: uygulama Docker imajı olarak paketleniyor`
