@@ -24,6 +24,7 @@ import java.util.stream.Stream;
  *   <li>veresiye.user / VERESIYE_USER - giriş kullanıcı adı (varsayılan: esnaf)</li>
  *   <li>veresiye.password / VERESIYE_PASSWORD - giriş parolası; zorunlu, yoksa uygulama açılmaz</li>
  *   <li>veresiye.seed / VERESIYE_SEED_DEMO - "true" ise boş veritabanına örnek kayıtlar ekler</li>
+ *   <li>VERESIYE_SECURE_COOKIE - "true" ise oturum çerezi yalnızca HTTPS ile gönderilir</li>
  *   <li>APP_VERSION / RENDER_GIT_COMMIT - /health'te görünen sürüm</li>
  * </ul>
  */
@@ -45,6 +46,8 @@ public class AppContextListener implements ServletContextListener {
         ctx.setAttribute(Credentials.CONTEXT_ATTRIBUTE, credentials(ctx));
         // Çerez başka sitelerden gelen form gönderimlerine eklenmez (CSRF)
         ctx.getSessionCookieConfig().setAttribute("SameSite", "Lax");
+        // HTTPS sunucunun önünde çözülür; Tomcat isteği HTTP gördüğü için bunu kendisi anlayamaz
+        ctx.getSessionCookieConfig().setSecure("true".equalsIgnoreCase(System.getenv("VERESIYE_SECURE_COOKIE")));
 
         pool = Database.createPool(url);
         Database.initSchema(pool);

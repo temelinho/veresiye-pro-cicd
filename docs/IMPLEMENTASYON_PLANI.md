@@ -225,7 +225,7 @@ Pipeline'ı durdurma kuralı:
 - [ ] `Dockerfile` (Tomcat 10.1 ve WAR)
 - [ ] İmajın GitHub Container Registry'ye gönderilmesi
 - [ ] Render'a (veya benzeri ücretsiz bir servise) deploy
-- [ ] HTTPS arkasında oturum çerezinin `Secure` olarak işaretlenmesi
+- [x] HTTPS arkasında oturum çerezinin `Secure` olarak işaretlenmesi
 - [ ] Deploy sonrası `/health` ile yeni sürümün doğrulanması
 
 Ücretsiz ortamlarda disk kalıcı olmayabilir; canlı sürüm örnek kayıtlarla açılan bir demo olarak düşünülmüştür.

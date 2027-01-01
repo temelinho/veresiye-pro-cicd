@@ -98,6 +98,7 @@ Yerel sunucunun giriş bilgileri: `esnaf` / `gelistirme` (yalnızca geliştirme 
 | `VERESIYE_USER` | Kullanıcı adı, varsayılan `esnaf` |
 | `VERESIYE_DB_URL` | Veritabanı adresi, varsayılan bellek içi |
 | `VERESIYE_SEED_DEMO` | `true` ise boş veritabanına örnek kayıt ekler |
+| `VERESIYE_SECURE_COOKIE` | `true` ise oturum çerezi yalnızca HTTPS ile gönderilir; Docker imajında açıktır |
 
 Selenium testlerini tarayıcıyı görerek izlemek için komuta `"-Dheadless=false"` eklenir. Başarısız testin ekran görüntüsü
 `target/e2e-screenshots` klasörüne kaydedilir.

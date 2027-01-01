@@ -479,3 +479,12 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   hâlde `"1.125"` metninin 1125 sayılmasına ve `Ayşe05` aramasının boş dönmesine "uygulama hatası" dedi. Bu örnek
   README'ye eklendi; plandaki 6. aşama tamamlandı.
 - **Commit:** `docs: AI test ajanı aşaması planda tamamlandı olarak işaretlendi`
+
+## 43 · HTTPS için güvenli oturum çerezi
+
+- **Tarih:** 2027-01-01 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > Deploy aşamasına Dockerfile ile başla ve ardından deploy işini bitir
+- **Sonuç:** `VERESIYE_SECURE_COOKIE=true` iken oturum çerezi `Secure` olarak işaretleniyor. Ayar açık ve kapalıyken
+  yanıt başlığına bakılarak denendi. JUnit testi yazılmadı.
+- **Commit:** `feat: oturum çerezi HTTPS için güvenli işaretlenebiliyor`
