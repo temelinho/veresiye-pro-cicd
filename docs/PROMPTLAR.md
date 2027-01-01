@@ -516,3 +516,13 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   Vercel projesi, testleri beklemeden yayın yapmasın diye GitHub'a bağlanmadı. Verilerin bellekte tutulmasının
   canlı sürüme etkisi README'ye yazıldı.
 - **Commit:** `ci: canlı yayın Vercel'e taşındı`
+
+## 47 · Teslim hazırlığı
+
+- **Tarih:** 2027-01-01 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > vercel tokeni değiştirdim devam et tüm kalan detayları bitir
+- **Sonuç:** Deploy aşaması yeniden çalıştırıldı ama Vercel anahtarı geçersiz bulduğu için yine durdu; GitHub'daki
+  değerin değişmediği görüldü. Uygulama bu yüzden şimdilik yerelden yayımlanmış durumda. Beklerken README'ye canlı adres
+  ve ekran görüntüleri eklendi, sunum akışı yazıldı, prompt günlüğündeki commit başlıkları kontrol edildi.
+- **Commit:** `docs: README'ye canlı adres ve ekran görüntüleri, sunum akışı eklendi`

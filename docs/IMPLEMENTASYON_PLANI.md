@@ -20,7 +20,7 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | 5 | E2E testler (Selenium) | ✅ Tamamlandı (9 test yerelde ve GitHub Actions'ta geçiyor) | 1 |
 | 6 | AI test ajanı | ✅ Tamamlandı | 1 |
 | 7 | Deploy | 🟡 İmaj ve pipeline aşaması hazır, Vercel yayını bekliyor | 4, 5, 6 |
-| 8 | Teslim hazırlığı | ⚪ Başlamadı | 7 |
+| 8 | Teslim hazırlığı | 🟡 README ve sunum akışı hazır; bilerek bozulan test denemesi kaldı | 7 |
 
 ⏸️ işaretli test aşamaları yalnızca proje sahibi "başla" dediğinde başlar.
 
@@ -235,9 +235,9 @@ Pipeline'ı durdurma kuralı:
 ## Aşama 8 · Teslim hazırlığı
 
 - [ ] Bir testi bilerek bozup pipeline'ın durduğunu ve deploy yapılmadığını gösterme
-- [ ] README: canlı adres, pipeline durumu, ekran görüntüleri
-- [ ] Prompt günlüğünün son kontrolü
-- [ ] Sunum akışı
+- [x] README: canlı adres, pipeline durumu, ekran görüntüleri
+- [x] Prompt günlüğünün kontrolü (47 kayıt, commit başlıkları `git log` ile eşleşiyor)
+- [x] Sunum akışı ([SUNUM.md](SUNUM.md))
 
 ---
 

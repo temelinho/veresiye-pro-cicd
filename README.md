@@ -9,6 +9,14 @@ Proje, Yazılım Doğrulama ve Geçerleme dersi kapsamında uçtan uca bir CI/CD
 Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Agent Test → Deploy
 ```
 
+**Canlı sürüm:** https://veresiye-pro.vercel.app · sürüm bilgisi: [`/health`](https://veresiye-pro.vercel.app/health)
+
+| Müşteri listesi | Müşteri hesabı |
+|---|---|
+| ![Müşteri listesi, toplam alacak ve yeni müşteri formu](docs/images/musteriler.jpg) | ![Bir müşterinin bakiyesi, limiti ve hesap hareketleri](docs/images/musteri-hesabi.jpg) |
+
+Sunum akışı: [docs/SUNUM.md](docs/SUNUM.md)
+
 ## Teknolojiler
 
 | Katman | Araç |
