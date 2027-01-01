@@ -117,13 +117,14 @@ Her aşama bir öncekine bağlıdır: biri başarısız olursa sonrakiler çalı
 | 2 · Unit Test | `*Test` sınıflarını çalıştırır | `unit-test-raporu` (JUnit ve JaCoCo) |
 | 3 · Integration Test | `*IT` sınıflarını gerçek H2 ve gömülü Tomcat ile çalıştırır | `integration-test-raporu` |
 | 4 · E2E Test | `*E2E` sınıflarını headless Chrome ile çalıştırır | `e2e-test-raporu` (başarısız testlerin ekran görüntüleriyle) |
+| 5 · AI Agent Test | Uygulamayı açar, [AI test ajanını](#ai-test-ajanı) çalıştırır | `ai-agent-raporu` (ajanın raporu ve uygulama logu) |
 
-Test sayıları ve başarısız testlerin hata mesajları, çalışmanın özet sayfasında görünür. Diğer aşamalar testleri
-yazıldıkça eklenir.
+Test sayıları ve başarısız testlerin hata mesajları, çalışmanın özet sayfasında görünür; AI ajanının raporu da
+oradadır. Ajanın LLM anahtarı `LLM_API_KEY` adlı GitHub Secret'tan okunur.
 
 ## AI test ajanı
 
-`ai-agent/` klasöründeki ayrı bir Java programıdır, WAR dosyasına girmez. Geliştirme sürüyor.
+`ai-agent/` klasöründeki ayrı bir Java programıdır, WAR dosyasına girmez.
 Şunları yapar ve sonucu `ai-agent/target/ajan-raporu.md` dosyasına yazar:
 
 - Gereksinimleri mevcut testlerle karşılaştırıp eksikleri bulur.

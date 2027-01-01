@@ -114,3 +114,39 @@ jobs:
           path: |
             target/failsafe-reports/
             target/e2e-screenshots/
+
+  ai-agent-test:
+    name: 5 · AI Agent Test
+    needs: e2e-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Derle
+        run: ./mvnw -B -ntp test-compile
+      # Örnek kayıtsız açılır; ajan /health yanıt verene kadar bekler
+      - name: Uygulamayı arka planda aç
+        run: nohup ./mvnw -B -ntp exec:java -Dseed=false > target/app.log 2>&1 &
+      # Anahtar tanımlı değilse yalnızca sabit senaryolar çalışır
+      - name: AI test ajanını çalıştır
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          AGENT_APP_LOG: target/app.log
+        run: ./mvnw -B -ntp -q -f ai-agent/pom.xml compile exec:java
+      - name: Raporu özet sayfasına yaz
+        if: ${{ !cancelled() }}
+        run: |
+          cat ai-agent/target/ajan-raporu.md >> "$GITHUB_STEP_SUMMARY" \
+            || echo "## ⚠️ Ajan raporu oluşmadı" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: ai-agent-raporu
+          path: |
+            ai-agent/target/ajan-raporu.md
+            target/app.log

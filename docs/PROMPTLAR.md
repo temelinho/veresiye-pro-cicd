@@ -459,3 +459,12 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   bağlanmıyor, yerel bir sahte sunucu kullanıyor. Testlerin hatayı yakaladığı, geçici bir kopyada kod yedi yerinden
   bilerek bozularak denendi. Ajana test için JUnit ve AssertJ eklendi; sürümler ana projeyle aynı.
 - **Commit:** `test: AI test ajanının unit testleri eklendi`
+
+## 41 · Pipeline: AI Agent Test aşaması
+
+- **Tarih:** 2027-01-01 · **Model:** Claude Opus 5.6
+- **Prompt:** 40. kayıttaki "agent ile olan işleri basla ve bitir…" isteği.
+- **Sonuç:** Ajan, E2E testlerinden sonra çalışan beşinci aşama olarak pipeline'a eklendi. Aşama uygulamayı örnek
+  kayıtsız açıyor, ajanı çalıştırıyor, raporu özet sayfasına yazıyor ve uygulama loguyla birlikte saklıyor. Groq anahtarı
+  repoya yazılmadı; `LLM_API_KEY` adlı GitHub Secret'tan okunuyor, yoksa yalnızca sabit senaryolar çalışıyor.
+- **Commit:** `ci: pipeline'a AI Agent Test aşaması eklendi`
