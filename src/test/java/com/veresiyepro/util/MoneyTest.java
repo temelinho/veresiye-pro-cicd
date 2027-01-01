@@ -23,7 +23,7 @@ class MoneyTest {
 
         @ParameterizedTest(name = "[FR-12] \"{0}\" -> {1}")
         @CsvSource(delimiter = '|', value = {
-                "1250.50     | 1250.51",
+                "1250.50     | 1250.50",
                 "1.250,50    | 1250.50",
                 "1,250.50    | 1250.50",
                 "250,5       | 250.50",
