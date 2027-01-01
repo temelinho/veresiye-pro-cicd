@@ -1,0 +1,77 @@
+[
+  {
+    "requirement": "FR-05",
+    "title": "Borçtan 1 kuruş fazla tahsilat reddedilir, bakiye değişmez",
+    "steps": [
+      {"method": "POST", "path": "/api/customers", "body": {"fullName": "Ajan Tahsilat"},
+       "status": 201, "expect": {"balance": 0}, "save": {"customer": "id"}},
+      {"method": "POST", "path": "/api/customers/${customer}/entries", "body": {"type": "DEBT", "amount": "100"},
+       "status": 201, "expect": {"balance": 100}},
+      {"method": "POST", "path": "/api/customers/${customer}/entries", "body": {"type": "PAYMENT", "amount": "100,01"},
+       "status": 409, "expect": {"error": "PAYMENT_EXCEEDS_DEBT"}},
+      {"method": "GET", "path": "/api/customers/${customer}",
+       "status": 200, "expect": {"balance": 100}}
+    ]
+  },
+  {
+    "requirement": "FR-07",
+    "title": "Limite tam ulaşılır, 1 kuruş aşılamaz",
+    "steps": [
+      {"method": "POST", "path": "/api/customers", "body": {"fullName": "Ajan Limit", "creditLimit": "500"},
+       "status": 201, "expect": {"creditLimit": 500, "remainingLimit": 500}, "save": {"customer": "id"}},
+      {"method": "POST", "path": "/api/customers/${customer}/entries", "body": {"type": "DEBT", "amount": "500"},
+       "status": 201, "expect": {"balance": 500}},
+      {"method": "POST", "path": "/api/customers/${customer}/entries", "body": {"type": "DEBT", "amount": "0,01"},
+       "status": 409, "expect": {"error": "CREDIT_LIMIT_EXCEEDED"}},
+      {"method": "GET", "path": "/api/customers/${customer}",
+       "status": 200, "expect": {"balance": 500, "remainingLimit": 0}}
+    ]
+  },
+  {
+    "requirement": "FR-08",
+    "title": "Borçlu müşteri silinemez, borcu ödenince silinir",
+    "steps": [
+      {"method": "POST", "path": "/api/customers", "body": {"fullName": "Ajan Silme"},
+       "status": 201, "save": {"customer": "id"}},
+      {"method": "POST", "path": "/api/customers/${customer}/entries", "body": {"type": "DEBT", "amount": "75,50"},
+       "status": 201},
+      {"method": "DELETE", "path": "/api/customers/${customer}",
+       "status": 409, "expect": {"error": "BALANCE_NOT_ZERO"}},
+      {"method": "POST", "path": "/api/customers/${customer}/entries", "body": {"type": "PAYMENT", "amount": "75,50"},
+       "status": 201, "expect": {"balance": 0}},
+      {"method": "DELETE", "path": "/api/customers/${customer}", "status": 204},
+      {"method": "GET", "path": "/api/customers/${customer}",
+       "status": 404, "expect": {"error": "NOT_FOUND"}}
+    ]
+  },
+  {
+    "requirement": "FR-14",
+    "title": "İptal edilen veresiye bakiyeden düşer, ikinci kez iptal edilemez",
+    "steps": [
+      {"method": "POST", "path": "/api/customers", "body": {"fullName": "Ajan İptal"},
+       "status": 201, "save": {"customer": "id"}},
+      {"method": "POST", "path": "/api/customers/${customer}/entries", "body": {"type": "DEBT", "amount": "1.250,50"},
+       "status": 201, "expect": {"balance": 1250.50}, "save": {"entry": "entry.id"}},
+      {"method": "POST", "path": "/api/customers/${customer}/entries/${entry}/cancel",
+       "status": 200, "expect": {"balance": 0}},
+      {"method": "POST", "path": "/api/customers/${customer}/entries/${entry}/cancel",
+       "status": 409, "expect": {"error": "ALREADY_CANCELLED"}},
+      {"method": "GET", "path": "/api/customers/${customer}",
+       "status": 200, "expect": {"balance": 0}}
+    ]
+  },
+  {
+    "requirement": "FR-19",
+    "title": "Dükkân bilgisi kaydedilmemişken hatırlatma gönderilemez",
+    "steps": [
+      {"method": "GET", "path": "/api/shop", "status": 200, "expect": {"shopName": null}},
+      {"method": "POST", "path": "/api/customers", "body": {"fullName": "Ajan Hatırlatma", "email": "ajan@example.com"},
+       "status": 201, "save": {"customer": "id"}},
+      {"method": "POST", "path": "/api/customers/${customer}/entries", "body": {"type": "DEBT", "amount": "40"},
+       "status": 201},
+      {"method": "POST", "path": "/api/customers/${customer}/reminders", "body": {"subject": "Borcunuz", "body": "40 TL"},
+       "status": 409, "expect": {"error": "NO_SHOP_PROFILE"}},
+      {"method": "GET", "path": "/api/customers/${customer}/reminders", "status": 200, "expect": {"length": 0}}
+    ]
+  }
+]

@@ -18,7 +18,7 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | 3 | Integration testler | ✅ Tamamlandı (92 test geçiyor) | 1 |
 | 4 | CI pipeline (GitHub Actions) | 🟡 Build, Unit, Integration ve E2E aşamaları kuruldu | 2, 3 |
 | 5 | E2E testler (Selenium) | ✅ Tamamlandı (9 test yerelde ve GitHub Actions'ta geçiyor) | 1 |
-| 6 | AI test ajanı | 🟡 Belgeler ve eksik test analizi hazır | 1 |
+| 6 | AI test ajanı | 🟡 Eksik test analizi ve sabit senaryolar hazır | 1 |
 | 7 | Deploy | ⚪ Başlamadı | 4, 5, 6 |
 | 8 | Teslim hazırlığı | ⚪ Başlamadı | 7 |
 
@@ -205,11 +205,12 @@ yalnızca ayar değiştirilerek kullanılabilir.
 
 - [x] `docs/requirements.md` ve `docs/api.md` (ajanın okuyacağı belgeler)
 - [x] Gereksinimler ile test adlarındaki FR kodlarını ve hata kodlarını eşleştirip eksik testleri bulma
-- [ ] Elle yazılmış sabit senaryolar
+- [x] Elle yazılmış sabit senaryolar (5 senaryo)
 - [ ] LLM ile yeni test senaryoları üretme (JSON)
-- [ ] Senaryoları çalışan uygulamaya karşı yürütme
+- [x] Senaryoları çalışan uygulamaya karşı yürütme
 - [ ] Başarısız senaryoları loglarla birlikte LLM'e yorumlatma
-- [ ] Markdown rapor
+- [ ] Markdown rapor (analiz ve sabit senaryolar yazılıyor, LLM bölümleri eksik)
+- [ ] Ajanın kendi unit testleri
 
 Pipeline'ı durdurma kuralı:
 - Elle yazılmış sabit senaryolardan biri başarısız olursa veya uygulama 5xx dönerse pipeline durur.

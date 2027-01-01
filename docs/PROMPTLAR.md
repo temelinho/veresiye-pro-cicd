@@ -397,3 +397,18 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   deneniyor (web'de `403`, serviste mail hatası), API'nin döndürdüğü yanıt denenmiyor. Bunların testleri ve ajanın kendi
   unit testleri henüz yazılmadı.
 - **Commit:** `feat: AI test ajanına eksik test analizi eklendi`
+
+## 37 · AI test ajanı: sabit senaryolar
+
+- **Tarih:** 2027-01-01 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > ai ajana baslayalım once planımızdaki ai ajan hakkındaki bilgieri ve yapmamız gerekenleri getir
+
+  > commit et ve basla
+- **Sonuç:** Önerilen beş senaryo (FR-05, FR-07, FR-08, FR-14, FR-19) JSON olarak yazıldı; ajan bunları çalışan
+  uygulamaya gerçek HTTP istekleriyle uyguluyor. Jackson bağımlılığı onay alınarak eklendi. Sağlam uygulamada 5/5 geçti.
+  Kuralları bilerek bozulan geçici bir kopyada iki hatayı da buldu (yanlış kabul edilen tahsilat ve `500`) ve çıkış kodu
+  1 oldu. Ajanın kendi unit testleri henüz yazılmadı.
+- **Düzeltme:** AI, bilgisayarda Ollama'nın kurulu olduğunu söylemişti; kontrol edilince olmadığı görüldü. LLM için
+  ücretsiz Groq önerildi, henüz karar verilmedi.
+- **Commit:** `feat: AI test ajanına sabit senaryolar eklendi`

@@ -123,12 +123,26 @@ yazıldıkça eklenir.
 
 ## AI test ajanı
 
-`ai-agent/` klasöründeki ayrı bir Java programıdır, WAR dosyasına girmez. Geliştirme sürüyor; şimdilik LLM kullanmadan
-gereksinimleri mevcut testlerle karşılaştırır ve eksikleri `ai-agent/target/ajan-raporu.md` dosyasına yazar.
+`ai-agent/` klasöründeki ayrı bir Java programıdır, WAR dosyasına girmez. Geliştirme sürüyor; LLM henüz bağlanmadı.
+Şimdilik şunları yapar ve sonucu `ai-agent/target/ajan-raporu.md` dosyasına yazar:
+
+- Gereksinimleri mevcut testlerle karşılaştırıp eksikleri bulur.
+- [Sabit senaryoları](ai-agent/src/main/resources/sabit-senaryolar.json) çalışan uygulamada dener. Biri başarısız olursa
+  veya uygulamaya ulaşılamazsa çıkış kodu 1 olur.
+
+Önce uygulama örnek kayıtsız açılır, sonra ikinci bir pencerede ajan çalıştırılır:
+
+```powershell
+.\mvnw.cmd test-compile exec:java "-Dseed=false"
+```
 
 ```powershell
 .\mvnw.cmd -q -f ai-agent/pom.xml compile exec:java
 ```
+
+Ajan kayıt ekleyip sildiği için yalnızca `localhost` adresindeki uygulamaya bağlanır. Başka port için `AGENT_BASE_URL`
+ortam değişkeni kullanılır. Dükkân bilgisi kaydedilmiş bir uygulamada FR-19 senaryosu başarısız olur; ajan için
+uygulama her seferinde yeniden açılır.
 
 ## Durum
 
