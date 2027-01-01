@@ -123,12 +123,14 @@ yazıldıkça eklenir.
 
 ## AI test ajanı
 
-`ai-agent/` klasöründeki ayrı bir Java programıdır, WAR dosyasına girmez. Geliştirme sürüyor; LLM henüz bağlanmadı.
-Şimdilik şunları yapar ve sonucu `ai-agent/target/ajan-raporu.md` dosyasına yazar:
+`ai-agent/` klasöründeki ayrı bir Java programıdır, WAR dosyasına girmez. Geliştirme sürüyor.
+Şunları yapar ve sonucu `ai-agent/target/ajan-raporu.md` dosyasına yazar:
 
 - Gereksinimleri mevcut testlerle karşılaştırıp eksikleri bulur.
 - [Sabit senaryoları](ai-agent/src/main/resources/sabit-senaryolar.json) çalışan uygulamada dener. Biri başarısız olursa
   veya uygulamaya ulaşılamazsa çıkış kodu 1 olur.
+- Gereksinimleri bir LLM'e verip yeni senaryolar ürettirir ve bunları da çalışan uygulamada dener. En az test edilmiş
+  gereksinimlerden başlar. LLM kod değil veri üretir; izin verilen API adresleri dışına istek gönderilemez.
 
 Önce uygulama örnek kayıtsız açılır, sonra ikinci bir pencerede ajan çalıştırılır:
 
@@ -143,6 +145,35 @@ yazıldıkça eklenir.
 Ajan kayıt ekleyip sildiği için yalnızca `localhost` adresindeki uygulamaya bağlanır. Başka port için `AGENT_BASE_URL`
 ortam değişkeni kullanılır. Dükkân bilgisi kaydedilmiş bir uygulamada FR-19 senaryosu başarısız olur; ajan için
 uygulama her seferinde yeniden açılır.
+
+### LLM ayarları
+
+Varsayılan model, Groq'un ücretsiz planındaki `openai/gpt-oss-120b` modelidir. [Groq Console](https://console.groq.com/keys)
+üzerinden alınan anahtar koda veya repoya yazılmaz; ajanın çalışacağı pencerede sorularak ortam değişkenine konur:
+
+```powershell
+$env:LLM_API_KEY = [Net.NetworkCredential]::new("", (Read-Host "Groq anahtarı" -AsSecureString)).Password
+```
+
+| Değişken | Varsayılan |
+|---|---|
+| `LLM_API_KEY` | yok; tanımlı değilse yalnızca sabit senaryolar çalışır |
+| `LLM_MODEL` | `openai/gpt-oss-120b` |
+| `LLM_BASE_URL` | `https://api.groq.com/openai/v1` (OpenAI uyumlu başka bir adres de olabilir) |
+
+LLM'e yalnızca gereksinimler, API belgesi ve mevcut testlerin adları gönderilir.
+
+### LLM senaryolarının hepsi neden pipeline'ı durdurmaz?
+
+LLM beklenen sonucu yanlış yazabilir. Böyle bir senaryo başarısız olduğunda hata uygulamada değil, senaryodadır. Ayrıca
+her çalışmada farklı senaryolar üretilebilir; aynı kod bir gün geçip ertesi gün kalabilirdi. Bu yüzden:
+
+| Durum | Sonuç |
+|---|---|
+| Sabit senaryo başarısız | Durdurur; beklenen sonucu elle yazılmıştır |
+| Herhangi bir senaryoda uygulama beklenmeyen `5xx` döndü veya kapandı | Durdurur; LLM'in beklentisinden bağımsız bir uygulama hatasıdır |
+| LLM senaryosunda başka bir uyuşmazlık | Rapora yazılır, incelenir |
+| LLM'e ulaşılamadı | Sabit senaryolar yine çalışır, rapora yazılır |
 
 ## Durum
 

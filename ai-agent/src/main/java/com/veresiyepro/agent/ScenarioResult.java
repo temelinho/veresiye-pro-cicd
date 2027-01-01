@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * @param exchanges gönderilen istekler ve alınan yanıtlar
  * @param problem   ilk uyuşmazlığın açıklaması; senaryo geçtiyse null
- * @param crashed   uygulama beklenmeyen bir 5xx döndü
+ * @param crashed   uygulama beklenmeyen bir 5xx döndü veya kapandı
  */
 public record ScenarioResult(Scenario scenario, List<String> exchanges, String problem, boolean crashed) {
 
@@ -13,9 +13,9 @@ public record ScenarioResult(Scenario scenario, List<String> exchanges, String p
         return problem == null;
     }
 
-    public static String toMarkdown(String title, List<ScenarioResult> results) {
+    public static String toMarkdown(List<ScenarioResult> results) {
         long passed = results.stream().filter(ScenarioResult::passed).count();
-        StringBuilder md = new StringBuilder("## " + title + "\n\n" + passed + "/" + results.size() + " geçti\n\n"
+        StringBuilder md = new StringBuilder(passed + "/" + results.size() + " geçti\n\n"
                 + "| Gereksinim | Senaryo | Sonuç |\n|---|---|---|\n");
         for (ScenarioResult r : results) {
             md.append("| ").append(r.scenario.requirement()).append(" | ")

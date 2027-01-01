@@ -412,3 +412,25 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
 - **Düzeltme:** AI, bilgisayarda Ollama'nın kurulu olduğunu söylemişti; kontrol edilince olmadığı görüldü. LLM için
   ücretsiz Groq önerildi, henüz karar verilmedi.
 - **Commit:** `feat: AI test ajanına sabit senaryolar eklendi`
+
+## 38 · AI test ajanı: LLM ile senaryo üretme
+
+- **Tarih:** 2027-01-01 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > ajan hangi modeli kullandı ve llm için hangi modeli kullanabiliriz
+
+  > Evet, Groq ile ilerle
+- **Sonuç:** Model olarak Groq'taki ücretsiz `openai/gpt-oss-120b` seçildi; model adı, adres ve anahtar ortam
+  değişkeninden okunuyor. Ajan en az test edilmiş gereksinimleri tek tek LLM'e gönderip JSON şemasına uyan
+  senaryolar istiyor ve bunları çalışan uygulamada deniyor. Hata durumları sahte bir LLM sunucusuyla denendi: izinsiz adres ve ilgisiz gereksinim atlandı, dakikalık sınırda bekleyip yeniden denedi, yanlış
+  beklenti yalnızca rapora yazıldı, `500` yanıtında çıkış kodu 1 oldu. Pipeline'ı durdurma kuralının gerekçesi
+  README'ye yazıldı. Ajanın kendi unit testleri henüz yazılmadı.
+- **İlk gerçek çalışma:** 12 senaryo üretildi, 6'sı geçti; bir istek token sınırına takıldı. Başarısız 6 senaryo elle
+  incelendi, hiçbiri uygulama hatası değildi: üçünde model `entry.id` yerine `id` yazdı, birinde `PUT` gövdesinde
+  zorunlu adı göndermedi, birinde diğer senaryoların kayıtlarını hesaba katmadı, birinde de ajan `"16"` metnini `16`
+  sayısından farklı saydı. Ajan ve LLM'e verilen talimat düzeltildi.
+- **İkinci gerçek çalışma** ("çalıştırdım, rapora bak"): 16 senaryonun 10'u geçti, hiçbir istek kesilmedi; yine uygulama
+  hatası yoktu. Üç senaryo aynı telefonu kullandığı için, biri arama kelimesi yanlış yazıldığı için kaldı. FR-19'daki
+  iki hata bir belge eksiğini gösterdi: gönderilen metindeki alanların doldurulmuş olması gerektiği
+  `docs/requirements.md` içinde yazmıyordu, eklendi. Artık her gereksinime ayrı telefonlar veriliyor.
+- **Commit:** `feat: AI test ajanı LLM ile senaryo üretiyor`

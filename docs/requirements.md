@@ -118,7 +118,8 @@ kodlarıdır. Alan hatalarının hepsi `400` ve `VALIDATION_ERROR` döner; `fiel
 ## FR-19 · Borç hatırlatma
 
 - Yalnızca dükkân sahibi isterse gönderilir. Taslağı görmek hiçbir şey göndermez.
-- Metinde `{müşteri}`, `{borç}`, `{dükkan}` ve `{sahip}` alanları kullanılabilir; şablonda başka alan reddedilir.
+- Şablonda `{müşteri}`, `{borç}`, `{dükkan}` ve `{sahip}` alanları kullanılabilir; başka alan reddedilir.
+- Taslakta bu alanlar doldurulmuş gelir. Gönderilen konu veya metinde doldurulmamış alan kalmışsa `400` döner.
 - Konu tek satırdır ve en fazla 150, metin en fazla 2000 karakterdir. İkisi de boş olamaz.
 - Borcu olmayan müşteriye gönderilmez: `409` (`NO_DEBT`).
 - E-postası olmayan müşteriye gönderilmez: `409` (`NO_EMAIL`).

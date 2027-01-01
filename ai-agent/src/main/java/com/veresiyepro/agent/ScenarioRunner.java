@@ -86,6 +86,7 @@ public final class ScenarioRunner {
                 }
             } catch (ConnectException e) {
                 problem = "Uygulamaya bağlanılamadı";   // bu hatanın mesajı boştur
+                crashed = true;
             } catch (IOException | IllegalArgumentException e) {
                 problem = "İstek tamamlanamadı: " + e.getMessage();
             }
@@ -113,9 +114,13 @@ public final class ScenarioRunner {
             return "beklenen durum " + step.status() + ", gelen " + status;
         }
         for (var expected : step.expect().entrySet()) {
-            JsonNode value = Scenario.JSON.readTree(fill(expected.getValue().toString(), variables));
+            String template = expected.getValue().toString();
+            JsonNode value = Scenario.JSON.readTree(fill(template, variables));
             JsonNode actual = field(json, expected.getKey());
-            if (!same(value, actual)) {
+            // "${musteri}" metin olarak yazılır ama yanıttaki karşılığı sayı olabilir
+            boolean sameText = template.contains("${") && actual.isValueNode()
+                    && value.asText().equals(actual.asText());
+            if (!sameText && !same(value, actual)) {
                 return "`" + expected.getKey() + "` için beklenen " + value + ", gelen "
                         + (actual.isMissingNode() ? "yok" : actual);
             }
