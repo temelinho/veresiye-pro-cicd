@@ -140,6 +140,10 @@ Her aşama bir öncekine bağlıdır: biri başarısız olursa sonrakiler çalı
 Test sayıları ve başarısız testlerin hata mesajları, çalışmanın özet sayfasında görünür; AI ajanının raporu da
 oradadır. Ajanın LLM anahtarı `LLM_API_KEY` adlı GitHub Secret'tan okunur.
 
+**Örnek:** `MoneyTest` içindeki bir beklenen değer bilerek yanlış yazıldı.
+[Bu çalışmada](https://github.com/temelinho/veresiye-pro-cicd/actions/runs/53193246772) Unit Test aşaması başarısız
+oldu; Integration, E2E, AI Agent ve Deploy çalışmadı, canlı sürüm değişmedi. Test sonraki commit'te düzeltildi.
+
 ### Deploy
 
 Uygulama [Vercel](https://vercel.com/docs/functions/runtimes/container) üzerinde Docker imajı olarak çalışır. Önceki

@@ -16,11 +16,11 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | 1 | Uygulama | 🟡 Özellikler bitti; yalnızca mail servisinin bağlanması duruyor | - |
 | 2 | Unit testler | ✅ Tamamlandı (153 test geçiyor, satır kapsamı %92,8) | 1 |
 | 3 | Integration testler | ✅ Tamamlandı (92 test geçiyor) | 1 |
-| 4 | CI pipeline (GitHub Actions) | 🟡 Build, Unit, Integration ve E2E aşamaları kuruldu | 2, 3 |
+| 4 | CI pipeline (GitHub Actions) | ✅ Tamamlandı (altı aşama kurulu; başarısız aşama sonrakileri durduruyor) | 2, 3 |
 | 5 | E2E testler (Selenium) | ✅ Tamamlandı (9 test yerelde ve GitHub Actions'ta geçiyor) | 1 |
 | 6 | AI test ajanı | ✅ Tamamlandı | 1 |
-| 7 | Deploy | 🟡 İmaj ve pipeline aşaması hazır, Vercel yayını bekliyor | 4, 5, 6 |
-| 8 | Teslim hazırlığı | 🟡 README ve sunum akışı hazır; bilerek bozulan test denemesi kaldı | 7 |
+| 7 | Deploy | 🟡 Uygulama canlıda (elle yayımlandı); pipeline'ın Vercel adımı henüz başarılı olmadı | 4, 5, 6 |
+| 8 | Teslim hazırlığı | ✅ Tamamlandı | 7 |
 
 ⏸️ işaretli test aşamaları yalnızca proje sahibi "başla" dediğinde başlar.
 
@@ -224,9 +224,9 @@ Pipeline'ı durdurma kuralı:
 
 - [x] `Dockerfile` (Tomcat 10.1 ve WAR)
 - [x] İmajın GitHub Container Registry'ye gönderilmesi
-- [ ] Vercel'e Docker imajı olarak deploy
+- [x] Vercel'e Docker imajı olarak deploy (elle)
 - [x] HTTPS arkasında oturum çerezinin `Secure` olarak işaretlenmesi
-- [ ] Deploy sonrası `/health` ile yeni sürümün doğrulanması
+- [ ] Pipeline'ın Vercel'e göndermesi ve `/health` ile yeni sürümü doğrulaması
 
 Ücretsiz ortamlarda disk kalıcı olmayabilir; canlı sürüm örnek kayıtlarla açılan bir demo olarak düşünülmüştür.
 
@@ -234,9 +234,9 @@ Pipeline'ı durdurma kuralı:
 
 ## Aşama 8 · Teslim hazırlığı
 
-- [ ] Bir testi bilerek bozup pipeline'ın durduğunu ve deploy yapılmadığını gösterme
+- [x] Bir testi bilerek bozup pipeline'ın durduğunu ve deploy yapılmadığını gösterme
 - [x] README: canlı adres, pipeline durumu, ekran görüntüleri
-- [x] Prompt günlüğünün kontrolü (47 kayıt, commit başlıkları `git log` ile eşleşiyor)
+- [x] Prompt günlüğünün kontrolü (48 kayıt, commit başlıkları `git log` ile eşleşiyor)
 - [x] Sunum akışı ([SUNUM.md](SUNUM.md))
 
 ---

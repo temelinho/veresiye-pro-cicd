@@ -526,3 +526,12 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   değerin değişmediği görüldü. Uygulama bu yüzden şimdilik yerelden yayımlanmış durumda. Beklerken README'ye canlı adres
   ve ekran görüntüleri eklendi, sunum akışı yazıldı, prompt günlüğündeki commit başlıkları kontrol edildi.
 - **Commit:** `docs: README'ye canlı adres ve ekran görüntüleri, sunum akışı eklendi`
+
+## 48 · Bozuk testin pipeline'ı durdurduğunun gösterilmesi
+
+- **Tarih:** 2027-01-01 · **Model:** Claude Opus 5.6
+- **Prompt:** 47. kayıttaki istek.
+- **Sonuç:** `MoneyTest` içindeki bir beklenen değer bilerek bozuldu. [Pipeline](https://github.com/temelinho/veresiye-pro-cicd/actions/runs/53193246772)
+  Unit Test aşamasında durdu, sonraki dört aşama çalışmadı ve canlı sürüm değişmedi. Test ardından düzeltildi.
+- **Commit:** `test: pipeline'ın durduğunu göstermek için bir test bilerek bozuldu`,
+  `test: bilerek bozulan test düzeltildi`, `docs: bozuk test denemesinin sonucu belgelere eklendi`

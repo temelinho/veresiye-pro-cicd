@@ -41,8 +41,9 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 **Anlat:** Her aşama bir öncekine `needs` ile bağlıdır. Biri başarısız olursa sonrakiler çalışmaz, canlıya bir şey
 gitmez ve hata özet sayfasına yazılır.
 
-**Kanıt:** [16. çalışmanın ilk denemesinde](https://github.com/temelinho/veresiye-pro-cicd/actions/runs/53174615972/attempts/1)
-E2E aşaması durdu (Maven sunucusu paket indirmeyi sınırladı); AI Agent ve Deploy kendiliğinden atlandı.
+**Kanıt:** Bir testin beklenen değerini bilerek bozduk (`1250.50` yerine `1250.51`).
+[Bu çalışmada](https://github.com/temelinho/veresiye-pro-cicd/actions/runs/53193246772) Unit Test kaldı, sonraki dört aşama
+atlandı ve canlı sürüm değişmedi.
 
 ## 4. AI test ajanı (2 dk)
 
@@ -62,6 +63,9 @@ E2E aşaması durdu (Maven sunucusu paket indirmeyi sınırladı); AI Agent ve D
 
 **Anlat:** Test edilen WAR dosyası yeniden derlenmeden Docker imajına konur, denenir ve yayımlanır. Pipeline,
 `/health` yanıtında yeni commit numarasını görmeden deploy'u başarılı saymaz.
+
+**Açık söyle:** Şu anki canlı sürüm, testlerden geçen koddan elle yayımlandı. Pipeline'ın Vercel adımı henüz
+başarıyla tamamlanmadı, bu yüzden Deploy aşaması kırmızı görünür.
 
 ## Sorulabilecek sorular
 
