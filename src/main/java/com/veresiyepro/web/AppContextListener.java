@@ -25,7 +25,7 @@ import java.util.stream.Stream;
  *   <li>veresiye.password / VERESIYE_PASSWORD - giriş parolası; zorunlu, yoksa uygulama açılmaz</li>
  *   <li>veresiye.seed / VERESIYE_SEED_DEMO - "true" ise boş veritabanına örnek kayıtlar ekler</li>
  *   <li>VERESIYE_SECURE_COOKIE - "true" ise oturum çerezi yalnızca HTTPS ile gönderilir</li>
- *   <li>APP_VERSION / RENDER_GIT_COMMIT - /health'te görünen sürüm</li>
+ *   <li>APP_VERSION - /health'te görünen sürüm</li>
  * </ul>
  */
 @WebListener
@@ -41,7 +41,7 @@ public class AppContextListener implements ServletContextListener {
         ServletContext ctx = event.getServletContext();
         String url = firstNonBlank(ctx.getInitParameter("veresiye.db.url"), System.getenv("VERESIYE_DB_URL"),
                 Database.DEFAULT_URL);
-        String version = firstNonBlank(System.getenv("APP_VERSION"), System.getenv("RENDER_GIT_COMMIT"), "dev");
+        String version = firstNonBlank(System.getenv("APP_VERSION"), "dev");
 
         ctx.setAttribute(Credentials.CONTEXT_ATTRIBUTE, credentials(ctx));
         // Çerez başka sitelerden gelen form gönderimlerine eklenmez (CSRF)

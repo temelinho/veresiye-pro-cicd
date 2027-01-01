@@ -505,3 +505,14 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   Container Registry'ye ve Render'a gönderiliyor, canlı sürüm `/health` ile doğrulanıyor. Gönderme betiği sahte bir
   Render sunucusuyla denendi: yeni sürümü bekledi, yanlış anahtarda başarısız oldu. Render hesabını kullanıcı açacak.
 - **Commit:** `ci: pipeline'a Deploy aşaması eklendi`
+
+## 46 · Canlı yayın: Render yerine Vercel
+
+- **Tarih:** 2027-01-01 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > dockerı actım, render yerine vercel kullanıcaz
+- **Sonuç:** Vercel'in belgelerinden Docker imajı çalıştırabildiği (beta) doğrulandı ve Deploy aşaması Vercel'e çevrildi.
+  İmaj bu kez yerelde de üretilip 512 MB bellekle denendi; 3 saniyede açıldı, logdaki zararsız klasör hatası giderildi.
+  Vercel projesi, testleri beklemeden yayın yapmasın diye GitHub'a bağlanmadı. Verilerin bellekte tutulmasının
+  canlı sürüme etkisi README'ye yazıldı.
+- **Commit:** `ci: canlı yayın Vercel'e taşındı`

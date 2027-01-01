@@ -127,23 +127,28 @@ Her aşama bir öncekine bağlıdır: biri başarısız olursa sonrakiler çalı
 | 3 · Integration Test | `*IT` sınıflarını gerçek H2 ve gömülü Tomcat ile çalıştırır | `integration-test-raporu` |
 | 4 · E2E Test | `*E2E` sınıflarını headless Chrome ile çalıştırır | `e2e-test-raporu` (başarısız testlerin ekran görüntüleriyle) |
 | 5 · AI Agent Test | Uygulamayı açar, [AI test ajanını](#ai-test-ajanı) çalıştırır | `ai-agent-raporu` (ajanın raporu ve uygulama logu) |
-| 6 · Deploy | Yalnızca `main` dalında: test edilen WAR'dan Docker imajı üretir, dener, GitHub Container Registry'ye ve Render'a gönderir | - |
+| 6 · Deploy | Yalnızca `main` dalında: test edilen WAR'dan Docker imajı üretir, dener, GitHub Container Registry'ye ve Vercel'e gönderir | - |
 
 Test sayıları ve başarısız testlerin hata mesajları, çalışmanın özet sayfasında görünür; AI ajanının raporu da
 oradadır. Ajanın LLM anahtarı `LLM_API_KEY` adlı GitHub Secret'tan okunur.
 
 ### Deploy
 
-Önceki aşamalardan biri başarısız olursa bu aşama hiç çalışmaz. İmaj yayımlanmadan önce Render'ın ücretsiz sunucusundaki
-bellekle (512 MB) açılıp denenir. Render'a gönderildikten sonra canlı adresin `/health` yanıtında yeni commit numarası
-görünene kadar beklenir; görünmezse aşama başarısız olur.
+Uygulama [Vercel](https://vercel.com/docs/functions/runtimes/container) üzerinde Docker imajı olarak çalışır. Önceki
+aşamalardan biri başarısız olursa bu aşama hiç çalışmaz. Vercel projesi GitHub'a bilerek bağlanmamıştır; bağlansaydı her
+push'u testleri beklemeden yayımlardı.
 
-| GitHub ayarı | Tür | İçerik |
+İmaj önce 512 MB bellekle açılıp denenir. Vercel'e gönderildikten sonra canlı adresin `/health` yanıtında yeni commit
+numarası görünene kadar beklenir; görünmezse aşama başarısız olur.
+
+| Ayar | Yeri | İçerik |
 |---|---|---|
-| `RENDER_DEPLOY_HOOK` | Secret | Render servisinin Deploy Hook adresi |
-| `RENDER_URL` | Variable | Canlı adres, ör. `https://ornek.onrender.com` |
+| `VERCEL_TOKEN` | GitHub Secret | Vercel erişim anahtarı; yoksa canlıya gönderilmez, uyarı yazılır |
+| `VERESIYE_PASSWORD` | Vercel ortam değişkeni (secret) | Canlı uygulamanın giriş parolası |
+| `PORT`, `VERESIYE_SEED_DEMO` | Vercel ortam değişkeni | `8080` ve `true` |
 
-Bu ikisi yoksa imaj yine yayımlanır ama canlıya gönderilmez; aşama bunu uyarı olarak yazar.
+Canlı sürüm bir demodur: veriler bellekte tutulur. Vercel kullanılmayan uygulamayı yaklaşık 5 dakika sonra kapatır;
+yeniden açılınca yalnızca örnek kayıtlar gelir ve yeniden giriş yapmak gerekir.
 
 ## AI test ajanı
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Docker imajını yayımlamadan önce Render'ın ücretsiz sunucusundaki bellekle (512 MB) açıp dener.
+# Docker imajını yayımlamadan önce küçük bir bellekle (512 MB) açıp dener.
 # Kullanım: imaj_dene.sh <imaj> <beklenen sürüm>
 set -euo pipefail
 

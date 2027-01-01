@@ -183,8 +183,9 @@ jobs:
           docker push "$IMAGE"
           docker tag "$IMAGE" "${IMAGE%:*}:latest"
           docker push "${IMAGE%:*}:latest"
-      - name: Render'a gönder ve /health ile doğrula
+      - name: Vercel'e gönder ve /health ile doğrula
         env:
-          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
-          RENDER_URL: ${{ vars.RENDER_URL }}
-        run: bash .github/scripts/deploy.sh "$IMAGE" ${{ github.sha }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_PROJECT: veresiye-pro
+          CANLI_URL: https://veresiye-pro.vercel.app
+        run: bash .github/scripts/deploy.sh ${{ github.sha }}

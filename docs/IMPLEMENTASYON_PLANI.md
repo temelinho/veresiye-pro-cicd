@@ -19,7 +19,7 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | 4 | CI pipeline (GitHub Actions) | 🟡 Build, Unit, Integration ve E2E aşamaları kuruldu | 2, 3 |
 | 5 | E2E testler (Selenium) | ✅ Tamamlandı (9 test yerelde ve GitHub Actions'ta geçiyor) | 1 |
 | 6 | AI test ajanı | ✅ Tamamlandı | 1 |
-| 7 | Deploy | 🟡 İmaj ve pipeline aşaması hazır, Render bağlanmadı | 4, 5, 6 |
+| 7 | Deploy | 🟡 İmaj ve pipeline aşaması hazır, Vercel yayını bekliyor | 4, 5, 6 |
 | 8 | Teslim hazırlığı | ⚪ Başlamadı | 7 |
 
 ⏸️ işaretli test aşamaları yalnızca proje sahibi "başla" dediğinde başlar.
@@ -224,7 +224,7 @@ Pipeline'ı durdurma kuralı:
 
 - [x] `Dockerfile` (Tomcat 10.1 ve WAR)
 - [x] İmajın GitHub Container Registry'ye gönderilmesi
-- [ ] Render'a (veya benzeri ücretsiz bir servise) deploy
+- [ ] Vercel'e Docker imajı olarak deploy
 - [x] HTTPS arkasında oturum çerezinin `Secure` olarak işaretlenmesi
 - [ ] Deploy sonrası `/health` ile yeni sürümün doğrulanması
 
@@ -247,7 +247,7 @@ Pipeline'ı durdurma kuralı:
 |---|---|
 | Test aşamalarının başlatılması | 2, 3, 5 |
 | Ücretsiz Groq veya Gemini API anahtarı (GitHub Secret olarak, sohbete yazılmadan) | 6 |
-| Render veya benzeri ücretsiz hesap | 7 |
+| Vercel hesabı ve erişim anahtarı (GitHub Secret olarak) | 7 |
 | Final ve teslim tarihi | Takvim |
 
 ## Çalışma kuralları
