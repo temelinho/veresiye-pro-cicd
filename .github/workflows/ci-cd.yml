@@ -49,10 +49,14 @@ jobs:
           cache: maven
       - name: Unit testleri çalıştır
         run: ./mvnw -B -ntp test
+      - name: Ajanın unit testlerini çalıştır
+        run: ./mvnw -B -ntp -f ai-agent/pom.xml test
       # Raporlar testler başarısız olsa da üretilir
       - name: Sonuçları özetle
         if: ${{ !cancelled() }}
-        run: python3 .github/scripts/test_ozeti.py "Unit Test" target/surefire-reports
+        run: |
+          python3 .github/scripts/test_ozeti.py "Unit Test" target/surefire-reports
+          python3 .github/scripts/test_ozeti.py "Unit Test · AI ajanı" ai-agent/target/surefire-reports
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -60,6 +64,7 @@ jobs:
           path: |
             target/surefire-reports/
             target/site/jacoco/
+            ai-agent/target/surefire-reports/
 
   integration-test:
     name: 3 · Integration Test

@@ -148,6 +148,12 @@ Ajan kayıt ekleyip sildiği için yalnızca `localhost` adresindeki uygulamaya 
 ortam değişkeni kullanılır. Dükkân bilgisi kaydedilmiş bir uygulamada FR-19 senaryosu başarısız olur; ajan için
 uygulama her seferinde yeniden açılır.
 
+Ajanın kendi unit testleri LLM'e bağlanmaz, yerel bir sahte sunucu kullanır:
+
+```powershell
+.\mvnw.cmd -f ai-agent/pom.xml test
+```
+
 ### LLM ayarları
 
 Varsayılan model, Groq'un ücretsiz planındaki `openai/gpt-oss-120b` modelidir. [Groq Console](https://console.groq.com/keys)

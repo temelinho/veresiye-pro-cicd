@@ -210,7 +210,7 @@ yalnızca ayar değiştirilerek kullanılabilir.
 - [x] Senaryoları çalışan uygulamaya karşı yürütme
 - [x] Başarısız senaryoları loglarla birlikte LLM'e yorumlatma
 - [x] Markdown rapor
-- [ ] Ajanın kendi unit testleri
+- [x] Ajanın kendi unit testleri (37 test, LLM'e bağlanmaz)
 
 Pipeline'ı durdurma kuralı:
 - Elle yazılmış sabit senaryolardan biri başarısız olursa veya uygulama 5xx dönerse pipeline durur.

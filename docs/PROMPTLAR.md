@@ -449,3 +449,13 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   dedi; iki rakamla telefon aramanın hata dönmediği belgede yazmıyordu. Belge ve yorum talimatı düzeltildi. Groq'un
   hata mesajı hesabın kuruluş kimliğini rapora taşıdığı için bu kimlikler artık gizleniyor.
 - **Commit:** `feat: AI test ajanı başarısız senaryoları yorumluyor`
+
+## 40 · AI test ajanının unit testleri
+
+- **Tarih:** 2027-01-01 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > agent ile olan işleri basla ve bitir her adımda commit ve push yap
+- **Sonuç:** Ajan için 37 unit test yazıldı ve hepsi geçti; pipeline'ın Unit Test aşamasına eklendi. Testler LLM'e
+  bağlanmıyor, yerel bir sahte sunucu kullanıyor. Testlerin hatayı yakaladığı, geçici bir kopyada kod yedi yerinden
+  bilerek bozularak denendi. Ajana test için JUnit ve AssertJ eklendi; sürümler ana projeyle aynı.
+- **Commit:** `test: AI test ajanının unit testleri eklendi`

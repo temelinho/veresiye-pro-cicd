@@ -65,7 +65,7 @@ public final class Main {
         if (apiKey == null) {
             System.out.println("LLM_API_KEY tanımlı değil, yalnızca sabit senaryolar çalıştı");
             report.append("\n## LLM\n\n⚠️ `LLM_API_KEY` tanımlı olmadığı için senaryo üretilmedi ve yorum yapılmadı.\n");
-            return fixed.stream().allMatch(ScenarioResult::passed);
+            return successful(fixed, List.of());
         }
         LlmClient llm = new LlmClient(env("LLM_BASE_URL", "https://api.groq.com/openai/v1"),
                 env("LLM_MODEL", "openai/gpt-oss-120b"), apiKey);
@@ -83,6 +83,11 @@ public final class Main {
                             + "durmayacağını etkilemez.\n\n")
                     .append(new FailureReview(llm, gaps.requirements(), apiDocument).review(failures));
         }
+        return successful(fixed, generated);
+    }
+
+    /** Pipeline'ın devam edip etmeyeceği. LLM'in beklentisi yanlış olabileceği için ona yalnızca çökmede güvenilir. */
+    static boolean successful(List<ScenarioResult> fixed, List<ScenarioResult> generated) {
         return fixed.stream().allMatch(ScenarioResult::passed)
                 && generated.stream().noneMatch(ScenarioResult::crashed);
     }
