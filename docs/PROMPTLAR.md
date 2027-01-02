@@ -546,3 +546,14 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   karakterler doğru, servis hatasında kayıt oluşturmayan hata fırlatılıyor. Testlerin gerçek mail göndermesi `pom.xml`
   içinde engellendi. Brevo ile gerçek gönderim henüz denenmedi; hesabı kullanıcı açacak.
 - **Commit:** `feat: hatırlatma mailleri Brevo ile gönderiliyor`
+
+## 50 · Mail servisi: Brevo yerine Resend
+
+- **Tarih:** 2027-01-02 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > yazılım şirketi projemizde kullandıgımız mail sunucusunu kullanabiliriz bak ona nu dediğinle kıyasla
+
+  > Resend'e çevir
+- **Sonuç:** İki servis karşılaştırıldı; doğrulanmış alan adı hazır olduğu için Resend seçildi ve Brevo kodu kaldırıldı.
+  Sahte bir servisle yeniden denendi. Resend ile gerçek gönderim henüz denenmedi.
+- **Commit:** `feat: mail servisi Brevo yerine Resend oldu`

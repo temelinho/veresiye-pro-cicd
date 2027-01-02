@@ -55,7 +55,7 @@ Kuralların ayrıntısı [docs/requirements.md](docs/requirements.md) dosyasınd
 | FR-18 | Müşteriye isteğe bağlı e-posta adresi kaydedilir; girilirse geçerli olmalı |
 | FR-19 | Borç hatırlatma maili yalnızca dükkân sahibi isterse gönderilir; metni dükkân sahibi belirler ve göndermeden önce görüp değiştirebilir. Borcu veya e-postası olmayan müşteriye ve aynı müşteriye aynı gün ikinci kez gönderilmez; başarısız gönderim kaydedilmez |
 
-Mailler [Brevo](https://www.brevo.com) üzerinden gönderilir. `VERESIYE_MAIL_API_KEY` ve `VERESIYE_MAIL_FROM` tanımlı
+Mailler [Resend](https://resend.com) üzerinden gönderilir. `VERESIYE_MAIL_API_KEY` ve `VERESIYE_MAIL_FROM` tanımlı
 değilse uygulama deneme modunda çalışır: hatırlatma kaydedilir ama gerçek mail gönderilmez, ekranlar da bunu açıkça
 belirtir. Testler bu ayarlar tanımlı olsa bile gerçek mail göndermez.
 
@@ -107,8 +107,8 @@ Yerel sunucunun giriş bilgileri: `esnaf` / `gelistirme` (yalnızca geliştirme 
 | `VERESIYE_USER` | Kullanıcı adı, varsayılan `esnaf` |
 | `VERESIYE_DB_URL` | Veritabanı adresi, varsayılan bellek içi |
 | `VERESIYE_SEED_DEMO` | `true` ise boş veritabanına örnek kayıt ekler |
-| `VERESIYE_MAIL_API_KEY` | Brevo API anahtarı; gizlidir, koda veya repoya yazılmaz |
-| `VERESIYE_MAIL_FROM` | Brevo'da doğrulanmış gönderen adresi |
+| `VERESIYE_MAIL_API_KEY` | Resend API anahtarı; gizlidir, koda veya repoya yazılmaz |
+| `VERESIYE_MAIL_FROM` | Resend'de doğrulanmış alan adındaki gönderen adresi; yalnızca adres, ör. `veresiye@alanadi.com` |
 | `VERESIYE_SECURE_COOKIE` | `true` ise oturum çerezi yalnızca HTTPS ile gönderilir; Docker imajında açıktır |
 
 Selenium testlerini tarayıcıyı görerek izlemek için komuta `"-Dheadless=false"` eklenir. Başarısız testin ekran görüntüsü

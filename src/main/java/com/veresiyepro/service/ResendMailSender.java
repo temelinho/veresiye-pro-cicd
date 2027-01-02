@@ -14,21 +14,21 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Brevo üzerinden gerçek mail gönderir: https://developers.brevo.com/reference/sendtransacemail */
-public class BrevoMailSender implements MailSender {
+/** Resend üzerinden gerçek mail gönderir: https://resend.com/docs/api-reference/emails/send-email */
+public class ResendMailSender implements MailSender {
 
-    public static final URI DEFAULT_URL = URI.create("https://api.brevo.com/v3/smtp/email");
+    public static final URI DEFAULT_URL = URI.create("https://api.resend.com/emails");
 
     private static final ObjectMapper JSON = new ObjectMapper();
-    private static final int CREATED = 201;
+    private static final int OK = 200;
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final URI url;
     private final String apiKey;
     private final String from;
 
-    /** @param from Brevo'da doğrulanmış gönderen adresi */
-    public BrevoMailSender(URI url, String apiKey, String from) {
+    /** @param from Resend'de doğrulanmış alan adındaki gönderen adresi */
+    public ResendMailSender(URI url, String apiKey, String from) {
         this.url = url;
         this.apiKey = apiKey;
         this.from = from;
@@ -40,9 +40,8 @@ public class BrevoMailSender implements MailSender {
         try {
             HttpRequest request = HttpRequest.newBuilder(url)
                     .timeout(Duration.ofSeconds(15))
-                    .header("api-key", apiKey)
+                    .header("Authorization", "Bearer " + apiKey)
                     .header("Content-Type", "application/json")
-                    .header("Accept", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(toJson(message)))
                     .build();
             response = http.send(request, HttpResponse.BodyHandlers.ofString());
@@ -52,7 +51,7 @@ public class BrevoMailSender implements MailSender {
             Thread.currentThread().interrupt();
             throw new MailException("Mail gönderimi yarıda kesildi", e);
         }
-        if (response.statusCode() != CREATED) {
+        if (response.statusCode() != OK) {
             throw new MailException("Mail servisi isteği reddetti: HTTP " + response.statusCode()
                     + " " + errorCode(response.body()), null);
         }
@@ -65,20 +64,25 @@ public class BrevoMailSender implements MailSender {
 
     private String toJson(MailMessage message) throws JsonProcessingException {
         Map<String, Object> mail = new LinkedHashMap<>();
-        mail.put("sender", Map.of("name", message.senderName(), "email", from));
-        mail.put("to", List.of(Map.of("email", message.to())));
+        mail.put("from", quoted(message.senderName()) + " <" + from + ">");
+        mail.put("to", List.of(message.to()));
         if (message.replyTo() != null) {
-            mail.put("replyTo", Map.of("email", message.replyTo()));
+            mail.put("reply_to", message.replyTo());
         }
         mail.put("subject", message.subject());
-        mail.put("textContent", message.body());
+        mail.put("text", message.body());
         return JSON.writeValueAsString(mail);
+    }
+
+    /** Dükkân adındaki virgül veya "<" gönderen adresini bozmasın. */
+    private static String quoted(String name) {
+        return '"' + name.replace("\\", "\\\\").replace("\"", "\\\"") + '"';
     }
 
     /** Hata metni müşterinin adresini içerebileceği için loga yalnızca hata kodu yazılır. */
     private static String errorCode(String body) {
         try {
-            return JSON.readTree(body).path("code").asText("");
+            return JSON.readTree(body).path("name").asText("");
         } catch (JsonProcessingException e) {
             return "";
         }

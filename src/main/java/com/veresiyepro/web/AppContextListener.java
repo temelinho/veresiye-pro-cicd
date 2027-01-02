@@ -2,8 +2,8 @@ package com.veresiyepro.web;
 
 import com.veresiyepro.App;
 import com.veresiyepro.db.Database;
-import com.veresiyepro.service.BrevoMailSender;
 import com.veresiyepro.service.MailSender;
+import com.veresiyepro.service.ResendMailSender;
 import com.veresiyepro.service.SimulatedMailSender;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
@@ -27,7 +27,7 @@ import java.util.stream.Stream;
  *   <li>veresiye.password / VERESIYE_PASSWORD - giriş parolası; zorunlu, yoksa uygulama açılmaz</li>
  *   <li>veresiye.seed / VERESIYE_SEED_DEMO - "true" ise boş veritabanına örnek kayıtlar ekler</li>
  *   <li>VERESIYE_SECURE_COOKIE - "true" ise oturum çerezi yalnızca HTTPS ile gönderilir</li>
- *   <li>VERESIYE_MAIL_API_KEY ve VERESIYE_MAIL_FROM - Brevo anahtarı ve doğrulanmış gönderen adresi; ikisi
+ *   <li>VERESIYE_MAIL_API_KEY ve VERESIYE_MAIL_FROM - Resend anahtarı ve doğrulanmış gönderen adresi; ikisi
  *       birden tanımlı değilse uygulama deneme modunda çalışır ve mail göndermez</li>
  *   <li>APP_VERSION - /health'te görünen sürüm</li>
  * </ul>
@@ -84,7 +84,7 @@ public class AppContextListener implements ServletContextListener {
             }
             return new SimulatedMailSender();
         }
-        return new BrevoMailSender(BrevoMailSender.DEFAULT_URL, apiKey.strip(), from.strip());
+        return new ResendMailSender(ResendMailSender.DEFAULT_URL, apiKey.strip(), from.strip());
     }
 
     private static Credentials credentials(ServletContext ctx) {
