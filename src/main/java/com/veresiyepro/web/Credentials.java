@@ -4,11 +4,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-/** Tek esnaf hesabının giriş bilgileri. Parolanın kendisi değil, özeti bellekte tutulur. */
+/** Doğrulanmış giriş bilgileri. Parolanın kendisi değil, özeti bellekte tutulur. */
 final class Credentials {
-
-    static final String CONTEXT_ATTRIBUTE = "veresiye.credentials";
-    static final String DEFAULT_USER = "esnaf";
 
     private final byte[] user;
     private final byte[] password;

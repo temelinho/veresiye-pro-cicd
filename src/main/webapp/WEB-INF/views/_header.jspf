@@ -13,9 +13,11 @@
     <a id="brand" class="brand" href="${ctx}/">📒 Veresiye Pro</a>
     <span class="tagline"><c:out value="${empty sessionScope.user || empty shopName ? 'Esnaf Cari Takip' : shopName}"/></span>
     <c:if test="${not empty sessionScope.user}">
-        <a id="shop-link" class="nav-link" href="${ctx}/shop">Dükkân bilgileri</a>
+        <c:if test="${currentUser.can('USER_MANAGE')}"><a id="users-link" class="nav-link" href="${ctx}/users">Kullanıcılar</a></c:if>
+        <c:if test="${currentUser.can('SHOP_EDIT')}"><a id="shop-link" class="nav-link" href="${ctx}/shop">Dükkân bilgileri</a></c:if>
         <form id="logout-form" class="logout" method="post" action="${ctx}/logout">
             <span id="current-user"><c:out value="${sessionScope.user}"/></span>
+            <c:if test="${not empty currentUser}"><span id="current-role" class="role-name"><c:out value="${currentUser.role.name}"/></span></c:if>
             <button id="logout-button" type="submit">Çıkış</button>
         </form>
     </c:if>

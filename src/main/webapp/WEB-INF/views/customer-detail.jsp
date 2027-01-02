@@ -24,10 +24,11 @@
     </div>
     <p class="muted">Telefon: <span id="customer-phone"><c:out value="${cust.phone}" default="-"/></span>
         · E-posta: <span id="customer-email"><c:out value="${cust.email}" default="-"/></span>
-        · <a id="edit-customer" href="${ctx}/customers/edit?id=${cust.id}">Düzenle</a></p>
-    <c:if test="${account.debtor || not empty lastReminder}">
+        <c:if test="${currentUser.can('CUSTOMER_EDIT')}">· <a id="edit-customer" href="${ctx}/customers/edit?id=${cust.id}">Düzenle</a></c:if></p>
+    <c:set var="canRemind" value="${account.debtor && currentUser.can('REMINDER_SEND')}"/>
+    <c:if test="${canRemind || not empty lastReminder}">
         <p class="reminder-bar">
-            <c:if test="${account.debtor}"><a id="remind-customer" class="open-account" href="${ctx}/customers/reminder?id=${cust.id}">Borç hatırlat</a></c:if>
+            <c:if test="${canRemind}"><a id="remind-customer" class="open-account" href="${ctx}/customers/reminder?id=${cust.id}">Borç hatırlat</a></c:if>
             <c:if test="${not empty lastReminder}"><span id="last-reminder" class="badge">Son hatırlatma: ${lastReminder.sentAtText}${lastReminder.simulated ? ' (deneme, mail gitmedi)' : ''}</span></c:if>
         </p>
     </c:if>
@@ -80,12 +81,14 @@
             <button id="save-entry" type="submit">Kaydet</button>
         </form>
 
+        <c:if test="${currentUser.can('CUSTOMER_DELETE')}">
         <form id="delete-form" class="danger-zone" method="post" action="${ctx}/customers/delete"
               data-confirm="<c:out value='${cust.fullName}'/> ve tüm hesap geçmişi kalıcı olarak silinecek. Emin misiniz?">
             <input type="hidden" name="id" value="${cust.id}">
             <button id="delete-customer" class="danger" type="submit">Müşteriyi Sil</button>
             <small>Yalnızca bakiyesi sıfır olan müşteri silinebilir.</small>
         </form>
+        </c:if>
     </section>
 
     <section class="panel wide">
@@ -110,14 +113,14 @@
                             <td class="actions">
                                 <c:choose>
                                     <c:when test="${e.cancelled}"><span class="badge">İptal edildi</span></c:when>
-                                    <c:otherwise>
+                                    <c:when test="${currentUser.can('ENTRY_CANCEL')}">
                                         <form class="cancel-form" method="post" action="${ctx}/customers/entries/cancel"
                                               data-confirm="Bu hareket iptal edilecek ve bakiyeye katılmayacak. Emin misiniz?">
                                             <input type="hidden" name="customerId" value="${cust.id}">
                                             <input type="hidden" name="entryId" value="${e.id}">
                                             <button class="link-button cancel-entry" type="submit">İptal et</button>
                                         </form>
-                                    </c:otherwise>
+                                    </c:when>
                                 </c:choose>
                             </td>
                         </tr>

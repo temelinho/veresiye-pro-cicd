@@ -4,11 +4,12 @@
 <c:set var="pageTitle" value="Hata ${status}"/>
 <%@ include file="_header.jspf" %>
 <section class="panel error-page">
-    <h1 id="error-status">${status == 404 ? 'Sayfa bulunamadı' : 'Bir hata oluştu'}</h1>
+    <h1 id="error-status">${status == 404 ? 'Sayfa bulunamadı' : status == 403 ? 'İzin yok' : 'Bir hata oluştu'}</h1>
     <p id="error-message">
         <c:choose>
             <c:when test="${status == 404 && not empty notFoundMessage}"><c:out value="${notFoundMessage}"/></c:when>
             <c:when test="${status == 404}">Aradığınız sayfa mevcut değil.</c:when>
+            <c:when test="${status == 403}">Bu işlem için yetkiniz yok.</c:when>
             <c:otherwise>Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.</c:otherwise>
         </c:choose>
     </p>

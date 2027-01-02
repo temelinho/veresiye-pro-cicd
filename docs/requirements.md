@@ -126,3 +126,17 @@ kodlarıdır. Alan hatalarının hepsi `400` ve `VALIDATION_ERROR` döner; `fiel
 - Aynı müşteriye aynı gün ikinci kez gönderilmez: `409` (`ALREADY_SENT_TODAY`).
 - Dükkân bilgileri kaydedilmemişse gönderilmez: `409` (`NO_SHOP_PROFILE`).
 - Mail servisi hata verirse gönderildi kaydı oluşmaz: `502` (`MAIL_FAILED`).
+
+## FR-20 · Kullanıcılar ve roller
+
+- Üç rol vardır: Yönetici (`ADMIN`), Esnaf (`OWNER`) ve Kasiyer (`CASHIER`).
+- Kasiyer müşterileri, hesapları ve dükkân bilgilerini görür, veresiye ve tahsilat girer. Başka bir şeyi değiştiremez.
+- Esnaf ayrıca müşteri ekler, düzenler ve siler, hareket iptal eder, borç hatırlatır ve dükkân bilgilerini değiştirir.
+- Kullanıcıları yalnızca yönetici görür, ekler ve değiştirir.
+- Yetkisiz istek `403` döner (`FORBIDDEN`). Yetki olmayan işlemin düğmesi ekranda görünmez.
+- Kullanıcı adı 3-50 karakterdir, küçük harfe çevrilir; yalnızca `a-z`, `0-9`, nokta, tire ve alt çizgi içerir.
+- Aynı kullanıcı adı ikinci kez eklenemez: `409` (`DUPLICATE_USERNAME`).
+- Parola 8-100 karakterdir. Yalnızca özeti saklanır, hiçbir yanıtta dönmez.
+- Kullanıcı silinmez, kapatılır. Kapatılan hesabın açık oturumu da hemen geçersiz olur.
+- Yönetici kendi rolünü değiştiremez ve kendi hesabını kapatamaz: `409` (`OWN_ACCOUNT`).
+- Ortam değişkenindeki hesap, uygulama her açıldığında etkin yönetici yapılır.

@@ -7,18 +7,20 @@ import com.veresiyepro.repository.jdbc.JdbcCustomerRepository;
 import com.veresiyepro.repository.jdbc.JdbcLedgerEntryRepository;
 import com.veresiyepro.repository.jdbc.JdbcReminderRepository;
 import com.veresiyepro.repository.jdbc.JdbcShopProfileRepository;
+import com.veresiyepro.repository.jdbc.JdbcUserRepository;
 import com.veresiyepro.service.CustomerService;
 import com.veresiyepro.service.LedgerService;
 import com.veresiyepro.service.MailSender;
 import com.veresiyepro.service.ReminderService;
 import com.veresiyepro.service.ShopService;
+import com.veresiyepro.service.UserService;
 
 import javax.sql.DataSource;
 import java.time.Clock;
 
 /** Uygulamanın bileşenlerini birbirine bağlayan basit "composition root". */
 public record App(DataSource dataSource, CustomerService customers, LedgerService ledger, ShopService shop,
-                  ReminderService reminders, String version) {
+                  ReminderService reminders, UserService users, String version) {
 
     public static App create(DataSource dataSource, Clock clock, MailSender mailSender, String version) {
         CustomerRepository customerRepo = new JdbcCustomerRepository(dataSource);
@@ -30,6 +32,7 @@ public record App(DataSource dataSource, CustomerService customers, LedgerServic
                 new ShopService(shopRepo),
                 new ReminderService(customerRepo, entryRepo, shopRepo, new JdbcReminderRepository(dataSource),
                         mailSender, clock),
+                new UserService(new JdbcUserRepository(dataSource), clock),
                 version);
     }
 }

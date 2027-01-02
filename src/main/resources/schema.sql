@@ -47,6 +47,41 @@ CREATE TABLE IF NOT EXISTS reminder (
     CONSTRAINT fk_reminder_customer FOREIGN KEY (customer_id) REFERENCES customer (id) ON DELETE CASCADE
 );
 
+-- Roller ve yetkileri (FR-20)
+CREATE TABLE IF NOT EXISTS role (
+    code       VARCHAR(20) PRIMARY KEY,
+    name       VARCHAR(50) NOT NULL,
+    sort_order INT         NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS role_permission (
+    role_code  VARCHAR(20) NOT NULL,
+    permission VARCHAR(30) NOT NULL,
+    PRIMARY KEY (role_code, permission),
+    CONSTRAINT fk_permission_role FOREIGN KEY (role_code) REFERENCES role (code)
+);
+
+CREATE TABLE IF NOT EXISTS app_user (
+    id            BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username      VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(200) NOT NULL,
+    full_name     VARCHAR(100) NOT NULL,
+    role_code     VARCHAR(20)  NOT NULL,
+    active        BOOLEAN      NOT NULL,
+    created_at    TIMESTAMP    NOT NULL,
+    CONSTRAINT fk_user_role FOREIGN KEY (role_code) REFERENCES role (code)
+);
+
+MERGE INTO role (code, name, sort_order) KEY (code) VALUES
+    ('ADMIN', 'Yönetici', 1), ('OWNER', 'Esnaf', 2), ('CASHIER', 'Kasiyer', 3);
+
+MERGE INTO role_permission (role_code, permission) KEY (role_code, permission) VALUES
+    ('ADMIN', 'CUSTOMER_EDIT'), ('ADMIN', 'CUSTOMER_DELETE'), ('ADMIN', 'ENTRY_ADD'), ('ADMIN', 'ENTRY_CANCEL'),
+    ('ADMIN', 'REMINDER_SEND'), ('ADMIN', 'SHOP_EDIT'), ('ADMIN', 'USER_MANAGE'),
+    ('OWNER', 'CUSTOMER_EDIT'), ('OWNER', 'CUSTOMER_DELETE'), ('OWNER', 'ENTRY_ADD'), ('OWNER', 'ENTRY_CANCEL'),
+    ('OWNER', 'REMINDER_SEND'), ('OWNER', 'SHOP_EDIT'),
+    ('CASHIER', 'ENTRY_ADD');
+
 -- Bu sütunlardan önce oluşturulmuş veritabanları için
 ALTER TABLE customer ADD COLUMN IF NOT EXISTS email VARCHAR(254);
 ALTER TABLE ledger_entry ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMP;

@@ -14,11 +14,13 @@ import com.veresiyepro.model.MailMessage;
 import com.veresiyepro.model.Reminder;
 import com.veresiyepro.model.ReminderTemplate;
 import com.veresiyepro.model.ShopProfile;
+import com.veresiyepro.model.User;
 import com.veresiyepro.service.BusinessRuleException;
 import com.veresiyepro.service.MailException;
 import com.veresiyepro.service.NotFoundException;
 import com.veresiyepro.service.ValidationException;
 import com.veresiyepro.web.AppContextListener;
+import com.veresiyepro.web.AuthFilter;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -52,6 +54,10 @@ import java.util.logging.Logger;
  * PUT    /api/shop                  dükkân bilgilerini değiştir
  * GET    /api/reminder-template     hatırlatma metni
  * PUT    /api/reminder-template     hatırlatma metnini değiştir
+ * GET    /api/me                    giriş yapan kullanıcı ve yetkileri
+ * GET    /api/users                 kullanıcılar
+ * POST   /api/users                 yeni kullanıcı
+ * PUT    /api/users/{id}            kullanıcıyı değiştir
  * </pre>
  */
 @WebServlet("/api/*")
@@ -104,6 +110,25 @@ public class ApiServlet extends HttpServlet {
             reminderTemplate(method, req, resp);
             return;
         }
+        if (p.length == 2 && p[1].equals("me")) {
+            requireMethod(method, "GET");
+            Map<String, Object> me = userJson(currentUser(req));
+            me.put("permissions", currentUser(req).role().permissions());
+            write(resp, 200, me);
+            return;
+        }
+        if (p.length == 2 && p[1].equals("users")) {
+            users(method, req, resp);
+            return;
+        }
+        if (p.length == 3 && p[1].equals("users")) {
+            requireMethod(method, "PUT");
+            long id = parseId(p[2]);
+            JsonNode body = readBody(req);
+            write(resp, 200, userJson(app().users().update(currentUser(req), id, text(body, "fullName"),
+                    text(body, "role"), flag(body, "active"), text(body, "password"))));
+            return;
+        }
         if (p.length >= 2 && p[1].equals("customers")) {
             if (p.length == 2) {
                 customers(method, req, resp);
@@ -146,6 +171,18 @@ public class ApiServlet extends HttpServlet {
                     text(body, "phone"), text(body, "email"))));
         } else {
             throw new MethodNotAllowed("GET, PUT");
+        }
+    }
+
+    private void users(String method, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (method.equals("GET")) {
+            write(resp, 200, app().users().list().stream().map(ApiServlet::userJson).toList());
+        } else if (method.equals("POST")) {
+            JsonNode body = readBody(req);
+            write(resp, 201, userJson(app().users().create(text(body, "username"), text(body, "fullName"),
+                    text(body, "password"), text(body, "role"))));
+        } else {
+            throw new MethodNotAllowed("GET, POST");
         }
     }
 
@@ -240,6 +277,18 @@ public class ApiServlet extends HttpServlet {
         return m;
     }
 
+    /** Parola özeti bilerek yazılmaz. */
+    static Map<String, Object> userJson(User u) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", u.id());
+        m.put("username", u.username());
+        m.put("fullName", u.fullName());
+        m.put("role", u.role().code());
+        m.put("active", u.active());
+        m.put("createdAt", u.createdAt());
+        return m;
+    }
+
     static Map<String, Object> entryJson(LedgerEntry e) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", e.id());
@@ -302,6 +351,10 @@ public class ApiServlet extends HttpServlet {
         return (App) getServletContext().getAttribute(AppContextListener.APP_ATTRIBUTE);
     }
 
+    private static User currentUser(HttpServletRequest req) {
+        return (User) req.getAttribute(AuthFilter.CURRENT_USER);
+    }
+
     private static JsonNode readBody(HttpServletRequest req) throws IOException {
         try {
             JsonNode node = MAPPER.readTree(req.getInputStream());
@@ -328,6 +381,14 @@ public class ApiServlet extends HttpServlet {
             return numberText(v.decimalValue(), field);
         }
         throw new ValidationException(field, field + " alanı metin veya sayı olmalı");
+    }
+
+    private static boolean flag(JsonNode body, String field) {
+        JsonNode v = body.get(field);
+        if (v == null || !v.isBoolean()) {
+            throw new ValidationException(field, field + " alanı true veya false olmalı");
+        }
+        return v.booleanValue();
     }
 
     /**

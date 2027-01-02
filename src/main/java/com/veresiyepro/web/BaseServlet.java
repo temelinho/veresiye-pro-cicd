@@ -1,6 +1,7 @@
 package com.veresiyepro.web;
 
 import com.veresiyepro.App;
+import com.veresiyepro.model.User;
 import com.veresiyepro.service.NotFoundException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -17,6 +18,11 @@ abstract class BaseServlet extends HttpServlet {
 
     protected App app() {
         return (App) getServletContext().getAttribute(AppContextListener.APP_ATTRIBUTE);
+    }
+
+    /** İsteği yapan kullanıcı; giriş isteyen sayfalarda her zaman vardır. */
+    protected static User currentUser(HttpServletRequest req) {
+        return (User) req.getAttribute(AuthFilter.CURRENT_USER);
     }
 
     protected void render(HttpServletRequest req, HttpServletResponse resp, String view)

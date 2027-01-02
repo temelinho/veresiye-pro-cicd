@@ -23,8 +23,8 @@ import java.util.stream.Stream;
  * <p>Ayarlar (öncelik sırasıyla context init-param, ortam değişkeni):
  * <ul>
  *   <li>veresiye.db.url / VERESIYE_DB_URL - JDBC adresi (varsayılan: bellek içi H2)</li>
- *   <li>veresiye.user / VERESIYE_USER - giriş kullanıcı adı (varsayılan: esnaf)</li>
- *   <li>veresiye.password / VERESIYE_PASSWORD - giriş parolası; zorunlu, yoksa uygulama açılmaz</li>
+ *   <li>veresiye.user / VERESIYE_USER - yönetici hesabının kullanıcı adı (varsayılan: esnaf)</li>
+ *   <li>veresiye.password / VERESIYE_PASSWORD - yönetici parolası; zorunlu, yoksa uygulama açılmaz</li>
  *   <li>veresiye.seed / VERESIYE_SEED_DEMO - "true" ise boş veritabanına örnek kayıtlar ekler</li>
  *   <li>VERESIYE_SECURE_COOKIE - "true" ise oturum çerezi yalnızca HTTPS ile gönderilir</li>
  *   <li>VERESIYE_MAIL_API_KEY ve VERESIYE_MAIL_FROM - Resend anahtarı ve doğrulanmış gönderen adresi; ikisi
@@ -36,6 +36,7 @@ import java.util.stream.Stream;
 public class AppContextListener implements ServletContextListener {
 
     public static final String APP_ATTRIBUTE = "veresiye.app";
+    private static final String DEFAULT_USER = "esnaf";
     private static final Logger LOG = Logger.getLogger(AppContextListener.class.getName());
 
     private JdbcConnectionPool pool;
@@ -47,7 +48,7 @@ public class AppContextListener implements ServletContextListener {
                 Database.DEFAULT_URL);
         String version = firstNonBlank(System.getenv("APP_VERSION"), "dev");
 
-        ctx.setAttribute(Credentials.CONTEXT_ATTRIBUTE, credentials(ctx));
+        String password = requirePassword(ctx);
         // Çerez başka sitelerden gelen form gönderimlerine eklenmez (CSRF)
         ctx.getSessionCookieConfig().setAttribute("SameSite", "Lax");
         // HTTPS sunucunun önünde çözülür; Tomcat isteği HTTP gördüğü için bunu kendisi anlayamaz
@@ -59,6 +60,9 @@ public class AppContextListener implements ServletContextListener {
         // değer, sonradan okunan değerden farklı olur
         Clock clock = Clock.tick(Clock.system(ZoneId.of("Europe/Istanbul")), Duration.ofNanos(1_000));
         App app = App.create(pool, clock, mailSender(), version);
+
+        app.users().ensureAdmin(firstNonBlank(ctx.getInitParameter("veresiye.user"), System.getenv("VERESIYE_USER"),
+                DEFAULT_USER), password);
 
         if ("true".equalsIgnoreCase(firstNonBlank(ctx.getInitParameter("veresiye.seed"),
                 System.getenv("VERESIYE_SEED_DEMO"), "false"))) {
@@ -87,15 +91,13 @@ public class AppContextListener implements ServletContextListener {
         return new ResendMailSender(ResendMailSender.DEFAULT_URL, apiKey.strip(), from.strip());
     }
 
-    private static Credentials credentials(ServletContext ctx) {
-        String user = firstNonBlank(ctx.getInitParameter("veresiye.user"), System.getenv("VERESIYE_USER"),
-                Credentials.DEFAULT_USER);
+    private static String requirePassword(ServletContext ctx) {
         String password = firstNonBlank(ctx.getInitParameter("veresiye.password"),
                 System.getenv("VERESIYE_PASSWORD"));
         if (password == null) {
             throw new IllegalStateException("VERESIYE_PASSWORD ortam değişkeni tanımlı değil; uygulama parolasız açılmaz");
         }
-        return new Credentials(user, password);
+        return password;
     }
 
     static String firstNonBlank(String... values) {

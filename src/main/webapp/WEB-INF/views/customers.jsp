@@ -21,7 +21,9 @@
     </div>
 </section>
 
-<div class="grid">
+<c:set var="canEdit" value="${currentUser.can('CUSTOMER_EDIT')}"/>
+<div class="${canEdit ? 'grid' : ''}">
+    <c:if test="${canEdit}">
     <section class="panel">
         <h2>Yeni Müşteri</h2>
         <form id="customer-form" method="post" action="${ctx}/customers" novalidate>
@@ -45,6 +47,7 @@
             <button id="save-customer" type="submit">Müşteri Ekle</button>
         </form>
     </section>
+    </c:if>
 
     <section class="panel wide">
         <h2>Müşteri Listesi</h2>

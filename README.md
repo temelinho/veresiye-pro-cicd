@@ -54,6 +54,7 @@ Kuralların ayrıntısı [docs/requirements.md](docs/requirements.md) dosyasınd
 | FR-17 | Dükkân bilgileri kaydedilir: dükkân ve sahip adı zorunlu (en fazla 100 karakter), cep telefonu ve e-posta isteğe bağlı ama girilirse geçerli olmalı |
 | FR-18 | Müşteriye isteğe bağlı e-posta adresi kaydedilir; girilirse geçerli olmalı |
 | FR-19 | Borç hatırlatma maili yalnızca dükkân sahibi isterse gönderilir; metni dükkân sahibi belirler ve göndermeden önce görüp değiştirebilir. Borcu veya e-postası olmayan müşteriye ve aynı müşteriye aynı gün ikinci kez gönderilmez; başarısız gönderim kaydedilmez |
+| FR-20 | Yönetici, esnaf ve kasiyer rolleri vardır; herkes yalnızca rolünün izin verdiği işlemi yapabilir, kullanıcıları yönetici yönetir |
 
 Mailler [Resend](https://resend.com) üzerinden gönderilir. `VERESIYE_MAIL_API_KEY` ve `VERESIYE_MAIL_FROM` tanımlı
 değilse uygulama deneme modunda çalışır: hatırlatma kaydedilir ama gerçek mail gönderilmez, ekranlar da bunu açıkça
@@ -81,11 +82,15 @@ belirtir. Testler bu ayarlar tanımlı olsa bile gerçek mail göndermez.
 | PUT | `/api/shop` | Dükkân bilgilerini değiştir `{shopName, ownerName, phone, email}` |
 | GET | `/api/reminder-template` | Hatırlatma metni |
 | PUT | `/api/reminder-template` | Hatırlatma metnini değiştir `{subject, body}`; `{müşteri}`, `{borç}`, `{dükkan}`, `{sahip}` alanları kendiliğinden doldurulur |
+| GET | `/api/me` | Giriş yapan kullanıcı ve yetkileri |
+| GET | `/api/users` | Kullanıcılar |
+| POST | `/api/users` | Yeni kullanıcı `{username, fullName, password, role}` |
+| PUT | `/api/users/{id}` | Kullanıcıyı değiştir `{fullName, role, active, password}` |
 | GET | `/health` | Sağlık kontrolü |
 
 API, HTTP Basic ile aynı kullanıcı adı ve parolayı ister (`/health` hariç).
 
-Hata kodları: `401` kimlik doğrulama gerekli, `400` geçersiz girdi, `404` kayıt yok, `409` iş kuralı ihlali (ör. `PAYMENT_EXCEEDS_DEBT`), `502` mail servisi gönderemedi.
+Hata kodları: `401` kimlik doğrulama gerekli, `403` yetki yok, `400` geçersiz girdi, `404` kayıt yok, `409` iş kuralı ihlali (ör. `PAYMENT_EXCEEDS_DEBT`), `502` mail servisi gönderemedi.
 
 ## Çalıştırma
 
@@ -103,8 +108,8 @@ Yerel sunucunun giriş bilgileri: `esnaf` / `gelistirme` (yalnızca geliştirme 
 
 | Ortam değişkeni | Anlamı |
 |---|---|
-| `VERESIYE_PASSWORD` | Giriş parolası. Zorunlu, tanımlı değilse uygulama açılmaz (yerel sunucu hariç) |
-| `VERESIYE_USER` | Kullanıcı adı, varsayılan `esnaf` |
+| `VERESIYE_PASSWORD` | Yönetici parolası. Zorunlu, tanımlı değilse uygulama açılmaz (yerel sunucu hariç) |
+| `VERESIYE_USER` | Yönetici kullanıcı adı, varsayılan `esnaf` |
 | `VERESIYE_DB_URL` | Veritabanı adresi, varsayılan bellek içi |
 | `VERESIYE_SEED_DEMO` | `true` ise boş veritabanına örnek kayıt ekler |
 | `VERESIYE_MAIL_API_KEY` | Resend API anahtarı; gizlidir, koda veya repoya yazılmaz |

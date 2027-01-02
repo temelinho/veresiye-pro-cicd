@@ -29,7 +29,8 @@ body {
 .tagline { opacity: .8; font-size: 14px; }
 .tagline { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-link { margin-left: auto; color: inherit; font-size: 14px; white-space: nowrap; }
-.logout { margin-left: 8px; font-size: 14px; white-space: nowrap; }
+.logout { margin-left: auto; font-size: 14px; white-space: nowrap; }
+.nav-link ~ .logout { margin-left: 8px; }
 .logout button { margin: 0 0 0 10px; padding: 5px 12px; font-size: 13px; background: transparent; border: 1px solid currentColor; }
 .panel.login { max-width: 400px; margin: 8vh auto 40px; padding: 28px; border-top: 4px solid var(--brand); }
 .login button { width: 100%; margin-top: 20px; padding: 11px 16px; }
@@ -162,7 +163,10 @@ button.link-button:hover { color: var(--debt); }
 
 @media (max-width: 640px) {
     .cards, #summary, .account .cards { grid-template-columns: minmax(0, 1fr); }
-    .topbar { padding: 12px 16px; }
+    .topbar { padding: 12px 16px; flex-wrap: wrap; }
+    .logout, .nav-link ~ .logout { margin-left: auto; }
+    .nav-link { order: 1; margin-left: 0; }
+    #user-table th:nth-child(2), #user-table .full-name { display: none; }
     .tagline, #current-user { display: none; }
     main { padding: 0 12px; }
 
@@ -197,3 +201,10 @@ button.link-button:hover { color: var(--debt); }
     #entry-table .date { grid-area: date; color: var(--muted); font-size: 13px; }
     #entry-table .actions { grid-area: actions; }
 }
+
+.nav-link + .nav-link { margin-left: 0; }
+.role-name { font-size: 12px; padding: 2px 8px; border: 1px solid currentColor; border-radius: 999px; opacity: .8; }
+label.check { display: flex; align-items: center; gap: 8px; }
+label.check input { width: auto; }
+#user-table td { padding: 12px 8px; }
+#user-table .username, #user-table .full-name { overflow-wrap: anywhere; }

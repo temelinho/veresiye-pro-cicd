@@ -72,7 +72,8 @@ Kurallar:
 - [x] API için aynı bilgilerle HTTP Basic kimlik doğrulama (AI ajanı da bunu kullanır)
 
 Kurallar:
-- Tek esnaf hesabı vardır. Bilgiler `VERESIYE_USER` ve `VERESIYE_PASSWORD` ortam değişkenlerinden okunur, koda yazılmaz.
+- Yönetici hesabının bilgileri `VERESIYE_USER` ve `VERESIYE_PASSWORD` ortam değişkenlerinden okunur, koda yazılmaz. Diğer
+  hesapları yönetici ekler (FR-20).
 - Parola tanımlı değilse uygulama açılmaz. Yerel geliştirme sunucusu yalnızca geliştirmeye özel bir parola kullanır.
 - Giriş gerektirmeyenler: `/health`, giriş sayfası ve `/static/*`.
 - Oturum çerezi `HttpOnly` ve `SameSite` olur; formlar başka sitelerden gönderilemez.
@@ -246,7 +247,7 @@ Pipeline'ı durdurma kuralı:
 
 Hocanın ek şartları: en az 15 tablo ve farklı yetkileri olan en az 2-3 rol. Başlangıçta 5 tablo ve tek kullanıcı vardı.
 
-- [ ] FR-20 · Kullanıcılar ve roller (`role`, `role_permission`, `app_user`)
+- [x] FR-20 · Kullanıcılar ve roller (`role`, `role_permission`, `app_user`)
 - [ ] Ürünler ve kategoriler (`category`, `product`)
 - [ ] Veresiye satış ve satış kalemleri (`sale`, `sale_item`), stok hareketi (`stock_movement`)
 - [ ] Ödeme sözü (`payment_promise`)

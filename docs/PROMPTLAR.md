@@ -574,3 +574,13 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
 - **Sonuç:** Şartlar projeyle karşılaştırıldı: tablo sayısı, roller ve ajanın test kodu yazması eksikti. Plana 9. ve 10.
   aşama eklendi; "yeni özellik eklenmez" ve "ajan kod yazmaz" kuralları bu şartlara göre değiştirildi.
 - **Commit:** `docs: plan hocanın ek şartlarına göre güncellendi`
+
+## 52 · Kullanıcılar ve roller (FR-20)
+
+- **Tarih:** 2027-01-02 · **Model:** Claude Opus 5.6
+- **Prompt:** 51 numaralı kayıttaki istek:
+  > Güncelle ve başla
+- **Sonuç:** Yönetici, esnaf ve kasiyer rolleri, kullanıcı yönetimi ekranı ve API'si eklendi; veritabanı 8 tablo oldu.
+  Yetkiler tek yerde denetlenir, listede olmayan değiştirme istekleri reddedilir. Üç rolle sayfalar ve API yerelde elle
+  denendi: izinli işlemler çalıştı, izinsizler `403` döndü. Bu özelliğin testleri henüz yazılmadı.
+- **Commit:** `feat: kullanıcılar ve roller eklendi (FR-20)`

@@ -1,5 +1,9 @@
 package com.veresiyepro.web;
 
+import com.veresiyepro.App;
+import com.veresiyepro.model.Permission;
+import com.veresiyepro.model.User;
+import com.veresiyepro.service.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpFilter;
@@ -11,17 +15,26 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * FR-16: sayfalar için oturum, REST API için HTTP Basic kimlik doğrulaması ister.
+ * FR-20: kullanıcının rolü isteğe yetmiyorsa 403 döner.
  * Sırası önemli olduğundan (önce istek logu) web.xml içinde tanımlıdır.
  */
 public class AuthFilter extends HttpFilter {
 
     static final String SESSION_USER = "user";
+    public static final String CURRENT_USER = "currentUser";
     private static final Set<String> PUBLIC_PATHS = Set.of("/health", "/login");
-    private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS");
+
+    /** Parola özeti bilerek yavaş hesaplanır; her API isteğinde beklememek için doğrulanan bilgi bellekte tutulur. */
+    private final Map<String, Verified> verified = new ConcurrentHashMap<>();
+
+    private record Verified(Credentials credentials, String passwordHash) {
+    }
 
     @Override
     protected void doFilter(HttpServletRequest req, HttpServletResponse resp, FilterChain chain)
@@ -34,25 +47,31 @@ public class AuthFilter extends HttpFilter {
             return;
         }
         boolean api = path.equals("/api");
-        if (!SAFE_METHODS.contains(req.getMethod()) && "cross-site".equals(req.getHeader("Sec-Fetch-Site"))) {
+        if (!AccessRules.SAFE_METHODS.contains(req.getMethod()) && "cross-site".equals(req.getHeader("Sec-Fetch-Site"))) {
             reject(resp, api, HttpServletResponse.SC_FORBIDDEN, "CROSS_SITE_REQUEST",
                     "Başka bir siteden gönderilen istek reddedildi");
             return;
         }
         resp.setHeader("Cache-Control", "no-store");   // çıkıştan sonra "geri" tuşu kayıtları göstermesin
-        if (api) {
-            if (hasValidBasicAuth(req)) {
-                chain.doFilter(req, resp);
-            } else {
+        Optional<User> user = api ? basicAuthUser(req) : sessionUser(req);
+        if (user.isEmpty()) {
+            if (api) {
                 resp.setHeader("WWW-Authenticate", "Basic realm=\"Veresiye Pro\", charset=\"UTF-8\"");
                 reject(resp, true, HttpServletResponse.SC_UNAUTHORIZED, "UNAUTHORIZED",
                         "Geçerli kullanıcı adı ve parola gerekli");
+            } else {
+                resp.sendRedirect(req.getContextPath() + "/login");
             }
-        } else if (isLoggedIn(req)) {
-            chain.doFilter(req, resp);
-        } else {
-            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
         }
+        req.setAttribute(CURRENT_USER, user.get());
+        Permission needed = api ? AccessRules.forApi(req.getMethod(), req.getPathInfo())
+                : AccessRules.forPage(req.getMethod(), path);
+        if (needed != null && !user.get().can(needed)) {
+            reject(resp, api, HttpServletResponse.SC_FORBIDDEN, "FORBIDDEN", "Bu işlem için yetkiniz yok");
+            return;
+        }
+        chain.doFilter(req, resp);
     }
 
     static boolean isLoggedIn(HttpServletRequest req) {
@@ -60,20 +79,49 @@ public class AuthFilter extends HttpFilter {
         return session != null && session.getAttribute(SESSION_USER) != null;
     }
 
-    private boolean hasValidBasicAuth(HttpServletRequest req) {
+    /** Rol değişikliği ve hesap kapatma hemen geçerli olsun diye kullanıcı her istekte yeniden okunur. */
+    private Optional<User> sessionUser(HttpServletRequest req) {
+        if (!isLoggedIn(req)) {
+            return Optional.empty();
+        }
+        Optional<User> user = users().findActive((String) req.getSession(false).getAttribute(SESSION_USER));
+        if (user.isEmpty()) {
+            req.getSession(false).invalidate();
+        }
+        return user;
+    }
+
+    private UserService users() {
+        return ((App) getServletContext().getAttribute(AppContextListener.APP_ATTRIBUTE)).users();
+    }
+
+    private Optional<User> basicAuthUser(HttpServletRequest req) {
         String header = req.getHeader("Authorization");
         if (header == null || !header.regionMatches(true, 0, "Basic ", 0, 6)) {
-            return false;
+            return Optional.empty();
         }
         String decoded;
         try {
             decoded = new String(Base64.getDecoder().decode(header.substring(6).trim()), StandardCharsets.UTF_8);
         } catch (IllegalArgumentException e) {
-            return false;
+            return Optional.empty();
         }
         int colon = decoded.indexOf(':');
-        Credentials credentials = (Credentials) getServletContext().getAttribute(Credentials.CONTEXT_ATTRIBUTE);
-        return colon >= 0 && credentials.matches(decoded.substring(0, colon), decoded.substring(colon + 1));
+        return colon < 0 ? Optional.empty() : authenticate(decoded.substring(0, colon), decoded.substring(colon + 1));
+    }
+
+    private Optional<User> authenticate(String username, String password) {
+        Verified known = verified.get(username);
+        if (known != null && known.credentials().matches(username, password)) {
+            Optional<User> user = users().findActive(username);
+            // Parola değiştiyse özet de değişir, bellekteki bilgi geçersiz kalır
+            if (user.isPresent() && user.get().passwordHash().equals(known.passwordHash())) {
+                return user;
+            }
+        }
+        Optional<User> user = users().authenticate(username, password);
+        user.ifPresent(u -> verified.put(username, new Verified(new Credentials(username, password), u.passwordHash())));
+        return user;
     }
 
     private static void reject(HttpServletResponse resp, boolean api, int status, String code, String message)

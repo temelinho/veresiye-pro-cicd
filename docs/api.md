@@ -3,6 +3,7 @@
 Kurallar [requirements.md](requirements.md) dosyasındadır; bu belge isteklerin ve yanıtların biçimini anlatır.
 
 - `/health` dışındaki her istek HTTP Basic ile kullanıcı adı ve parola ister.
+- Kullanıcının rolü isteğe yetmiyorsa `403` döner (`FORBIDDEN`).
 - Gövdeler JSON nesnesidir ve UTF-8'dir.
 - Tutarlar metin (`"1.250,50"`) veya sayı (`1250.5`) olarak gönderilir, yanıtta sayı olarak döner.
 
@@ -27,6 +28,10 @@ Kurallar [requirements.md](requirements.md) dosyasındadır; bu belge isteklerin
 | GET | `/api/customers/{id}/reminder-draft` | - | `200` `{to, subject, body}` |
 | GET | `/api/customers/{id}/reminders` | - | `200` hatırlatma dizisi |
 | POST | `/api/customers/{id}/reminders` | `{subject, body}` | `201` hatırlatma |
+| GET | `/api/me` | - | `200` giriş yapan kullanıcı ve `permissions` dizisi |
+| GET | `/api/users` | - | `200` kullanıcı dizisi |
+| POST | `/api/users` | yeni kullanıcı | `201` kullanıcı |
+| PUT | `/api/users/{id}` | kullanıcı | `200` kullanıcı |
 
 ## İstek gövdeleri
 
@@ -35,6 +40,8 @@ Kurallar [requirements.md](requirements.md) dosyasındadır; bu belge isteklerin
 | müşteri | `fullName` (zorunlu), `phone`, `email`, `creditLimit` |
 | hareket | `type` (`DEBT` veya `PAYMENT`, zorunlu), `amount` (zorunlu), `description` |
 | dükkân | `shopName` (zorunlu), `ownerName` (zorunlu), `phone`, `email` |
+| yeni kullanıcı | `username`, `fullName`, `password`, `role` (`ADMIN`, `OWNER` veya `CASHIER`); hepsi zorunlu |
+| kullanıcı | `fullName`, `role`, `active` (`true` veya `false`); hepsi zorunlu. `password` gönderilmezse değişmez |
 
 ## Yanıtlar
 
@@ -61,6 +68,13 @@ Hatırlatma (`simulated`, gerçekte mail gönderilmediyse `true`):
  "sentAt": "2026-12-17T12:30:00", "simulated": true}
 ```
 
+Kullanıcı:
+
+```json
+{"id": 2, "username": "kasa1", "fullName": "Veli Kaya", "role": "CASHIER", "active": true,
+ "createdAt": "2027-01-02T12:30:00"}
+```
+
 ## Hatalar
 
 ```json
@@ -73,9 +87,9 @@ Hatırlatma (`simulated`, gerçekte mail gönderilmediyse `true`):
 |---|---|
 | `400` | `VALIDATION_ERROR`, `INVALID_JSON`, `INVALID_ID` |
 | `401` | `UNAUTHORIZED` |
-| `403` | `CROSS_SITE_REQUEST` |
+| `403` | `CROSS_SITE_REQUEST`, `FORBIDDEN` |
 | `404` | `NOT_FOUND` |
 | `405` | `METHOD_NOT_ALLOWED`; izin verilenler `Allow` başlığındadır |
-| `409` | İş kuralı ihlali: `DUPLICATE_PHONE`, `NO_DEBT`, `PAYMENT_EXCEEDS_DEBT`, `CREDIT_LIMIT_EXCEEDED`, `BALANCE_NOT_ZERO`, `ALREADY_CANCELLED`, `CANCEL_EXCEEDS_BALANCE`, `NO_EMAIL`, `ALREADY_SENT_TODAY`, `NO_SHOP_PROFILE` |
+| `409` | İş kuralı ihlali: `DUPLICATE_PHONE`, `NO_DEBT`, `PAYMENT_EXCEEDS_DEBT`, `CREDIT_LIMIT_EXCEEDED`, `BALANCE_NOT_ZERO`, `ALREADY_CANCELLED`, `CANCEL_EXCEEDS_BALANCE`, `NO_EMAIL`, `ALREADY_SENT_TODAY`, `NO_SHOP_PROFILE`, `DUPLICATE_USERNAME`, `OWN_ACCOUNT` |
 | `500` | `INTERNAL_ERROR`: beklenmeyen hata, her zaman uygulama hatasıdır |
 | `502` | `MAIL_FAILED` |
