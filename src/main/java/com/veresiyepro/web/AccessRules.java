@@ -26,6 +26,8 @@ final class AccessRules {
             case "/customers/entries/cancel" -> Permission.ENTRY_CANCEL;
             case "/customers/reminder", "/reminder-template" -> Permission.REMINDER_SEND;
             case "/shop" -> Permission.SHOP_EDIT;
+            case "/products" -> safe ? null : Permission.PRODUCT_EDIT;
+            case "/products/edit", "/categories", "/categories/delete" -> Permission.PRODUCT_EDIT;
             case "/users", "/users/edit" -> Permission.USER_MANAGE;
             case "/logout" -> null;
             default -> safe ? null : Permission.USER_MANAGE;
@@ -44,6 +46,7 @@ final class AccessRules {
             return sub.equals("reminder-draft") ? Permission.REMINDER_SEND : null;
         }
         return switch (resource) {
+            case "products", "categories" -> Permission.PRODUCT_EDIT;
             case "shop" -> Permission.SHOP_EDIT;
             case "reminder-template" -> Permission.REMINDER_SEND;
             case "customers" -> switch (sub) {

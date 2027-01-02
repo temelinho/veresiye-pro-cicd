@@ -11,5 +11,7 @@ public enum Permission {
     /** Borç hatırlatma ve hatırlatma metni. */
     REMINDER_SEND,
     SHOP_EDIT,
+    /** Ürün ve kategori ekleme, değiştirme. */
+    PRODUCT_EDIT,
     USER_MANAGE
 }

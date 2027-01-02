@@ -78,9 +78,25 @@ MERGE INTO role (code, name, sort_order) KEY (code) VALUES
 MERGE INTO role_permission (role_code, permission) KEY (role_code, permission) VALUES
     ('ADMIN', 'CUSTOMER_EDIT'), ('ADMIN', 'CUSTOMER_DELETE'), ('ADMIN', 'ENTRY_ADD'), ('ADMIN', 'ENTRY_CANCEL'),
     ('ADMIN', 'REMINDER_SEND'), ('ADMIN', 'SHOP_EDIT'), ('ADMIN', 'USER_MANAGE'),
+    ('ADMIN', 'PRODUCT_EDIT'), ('OWNER', 'PRODUCT_EDIT'),
     ('OWNER', 'CUSTOMER_EDIT'), ('OWNER', 'CUSTOMER_DELETE'), ('OWNER', 'ENTRY_ADD'), ('OWNER', 'ENTRY_CANCEL'),
     ('OWNER', 'REMINDER_SEND'), ('OWNER', 'SHOP_EDIT'),
     ('CASHIER', 'ENTRY_ADD');
+
+-- Ürünler ve kategorileri (FR-21)
+CREATE TABLE IF NOT EXISTS category (
+    id   BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS product (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name        VARCHAR(100)  NOT NULL UNIQUE,
+    category_id BIGINT        NOT NULL,
+    price       DECIMAL(12,2) NOT NULL CHECK (price > 0),
+    active      BOOLEAN       NOT NULL,
+    CONSTRAINT fk_product_category FOREIGN KEY (category_id) REFERENCES category (id)
+);
 
 -- Bu sütunlardan önce oluşturulmuş veritabanları için
 ALTER TABLE customer ADD COLUMN IF NOT EXISTS email VARCHAR(254);

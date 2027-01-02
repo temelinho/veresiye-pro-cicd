@@ -28,6 +28,13 @@ Kurallar [requirements.md](requirements.md) dosyasındadır; bu belge isteklerin
 | GET | `/api/customers/{id}/reminder-draft` | - | `200` `{to, subject, body}` |
 | GET | `/api/customers/{id}/reminders` | - | `200` hatırlatma dizisi |
 | POST | `/api/customers/{id}/reminders` | `{subject, body}` | `201` hatırlatma |
+| GET | `/api/categories` | - | `200` kategori dizisi `{id, name}` |
+| POST | `/api/categories` | `{name}` | `201` kategori |
+| DELETE | `/api/categories/{id}` | - | `204` gövdesiz |
+| GET | `/api/products?q=metin` | - | `200` ürün dizisi; `q` isteğe bağlı |
+| POST | `/api/products` | ürün | `201` ürün |
+| GET | `/api/products/{id}` | - | `200` ürün |
+| PUT | `/api/products/{id}` | ürün | `200` ürün |
 | GET | `/api/me` | - | `200` giriş yapan kullanıcı ve `permissions` dizisi |
 | GET | `/api/users` | - | `200` kullanıcı dizisi |
 | POST | `/api/users` | yeni kullanıcı | `201` kullanıcı |
@@ -40,6 +47,7 @@ Kurallar [requirements.md](requirements.md) dosyasındadır; bu belge isteklerin
 | müşteri | `fullName` (zorunlu), `phone`, `email`, `creditLimit` |
 | hareket | `type` (`DEBT` veya `PAYMENT`, zorunlu), `amount` (zorunlu), `description` |
 | dükkân | `shopName` (zorunlu), `ownerName` (zorunlu), `phone`, `email` |
+| ürün | `name`, `categoryId`, `price`; hepsi zorunlu. Değiştirirken `active` (`true` veya `false`) da zorunlu |
 | yeni kullanıcı | `username`, `fullName`, `password`, `role` (`ADMIN`, `OWNER` veya `CASHIER`); hepsi zorunlu |
 | kullanıcı | `fullName`, `role`, `active` (`true` veya `false`); hepsi zorunlu. `password` gönderilmezse değişmez |
 
@@ -68,6 +76,12 @@ Hatırlatma (`simulated`, gerçekte mail gönderilmediyse `true`):
  "sentAt": "2026-12-17T12:30:00", "simulated": true}
 ```
 
+Ürün:
+
+```json
+{"id": 2, "name": "Süt 1 L", "category": {"id": 1, "name": "Gıda"}, "price": 42.50, "active": true}
+```
+
 Kullanıcı:
 
 ```json
@@ -90,6 +104,6 @@ Kullanıcı:
 | `403` | `CROSS_SITE_REQUEST`, `FORBIDDEN` |
 | `404` | `NOT_FOUND` |
 | `405` | `METHOD_NOT_ALLOWED`; izin verilenler `Allow` başlığındadır |
-| `409` | İş kuralı ihlali: `DUPLICATE_PHONE`, `NO_DEBT`, `PAYMENT_EXCEEDS_DEBT`, `CREDIT_LIMIT_EXCEEDED`, `BALANCE_NOT_ZERO`, `ALREADY_CANCELLED`, `CANCEL_EXCEEDS_BALANCE`, `NO_EMAIL`, `ALREADY_SENT_TODAY`, `NO_SHOP_PROFILE`, `DUPLICATE_USERNAME`, `OWN_ACCOUNT` |
+| `409` | İş kuralı ihlali: `DUPLICATE_PHONE`, `NO_DEBT`, `PAYMENT_EXCEEDS_DEBT`, `CREDIT_LIMIT_EXCEEDED`, `BALANCE_NOT_ZERO`, `ALREADY_CANCELLED`, `CANCEL_EXCEEDS_BALANCE`, `NO_EMAIL`, `ALREADY_SENT_TODAY`, `NO_SHOP_PROFILE`, `DUPLICATE_USERNAME`, `OWN_ACCOUNT`, `DUPLICATE_PRODUCT`, `DUPLICATE_CATEGORY`, `CATEGORY_NOT_EMPTY` |
 | `500` | `INTERNAL_ERROR`: beklenmeyen hata, her zaman uygulama hatasıdır |
 | `502` | `MAIL_FAILED` |

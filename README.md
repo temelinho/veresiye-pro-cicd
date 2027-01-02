@@ -55,6 +55,7 @@ Kuralların ayrıntısı [docs/requirements.md](docs/requirements.md) dosyasınd
 | FR-18 | Müşteriye isteğe bağlı e-posta adresi kaydedilir; girilirse geçerli olmalı |
 | FR-19 | Borç hatırlatma maili yalnızca dükkân sahibi isterse gönderilir; metni dükkân sahibi belirler ve göndermeden önce görüp değiştirebilir. Borcu veya e-postası olmayan müşteriye ve aynı müşteriye aynı gün ikinci kez gönderilmez; başarısız gönderim kaydedilmez |
 | FR-20 | Yönetici, esnaf ve kasiyer rolleri vardır; herkes yalnızca rolünün izin verdiği işlemi yapabilir, kullanıcıları yönetici yönetir |
+| FR-21 | Ürünler kategorileri ve fiyatlarıyla kaydedilir, aranır ve satışa kapatılabilir; içinde ürün olan kategori silinemez |
 
 Mailler [Resend](https://resend.com) üzerinden gönderilir. `VERESIYE_MAIL_API_KEY` ve `VERESIYE_MAIL_FROM` tanımlı
 değilse uygulama deneme modunda çalışır: hatırlatma kaydedilir ama gerçek mail gönderilmez, ekranlar da bunu açıkça
@@ -82,6 +83,13 @@ belirtir. Testler bu ayarlar tanımlı olsa bile gerçek mail göndermez.
 | PUT | `/api/shop` | Dükkân bilgilerini değiştir `{shopName, ownerName, phone, email}` |
 | GET | `/api/reminder-template` | Hatırlatma metni |
 | PUT | `/api/reminder-template` | Hatırlatma metnini değiştir `{subject, body}`; `{müşteri}`, `{borç}`, `{dükkan}`, `{sahip}` alanları kendiliğinden doldurulur |
+| GET | `/api/categories` | Kategoriler |
+| POST | `/api/categories` | Yeni kategori `{name}` |
+| DELETE | `/api/categories/{id}` | Boş kategoriyi sil |
+| GET | `/api/products?q=` | Ürünler |
+| POST | `/api/products` | Yeni ürün `{name, categoryId, price}` |
+| GET | `/api/products/{id}` | Ürün |
+| PUT | `/api/products/{id}` | Ürünü değiştir `{name, categoryId, price, active}` |
 | GET | `/api/me` | Giriş yapan kullanıcı ve yetkileri |
 | GET | `/api/users` | Kullanıcılar |
 | POST | `/api/users` | Yeni kullanıcı `{username, fullName, password, role}` |

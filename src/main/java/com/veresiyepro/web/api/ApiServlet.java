@@ -8,9 +8,11 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.veresiyepro.App;
 import com.veresiyepro.model.CustomerAccount;
+import com.veresiyepro.model.Category;
 import com.veresiyepro.model.LedgerEntry;
 import com.veresiyepro.model.LedgerSummary;
 import com.veresiyepro.model.MailMessage;
+import com.veresiyepro.model.Product;
 import com.veresiyepro.model.Reminder;
 import com.veresiyepro.model.ReminderTemplate;
 import com.veresiyepro.model.ShopProfile;
@@ -54,6 +56,13 @@ import java.util.logging.Logger;
  * PUT    /api/shop                  dükkân bilgilerini değiştir
  * GET    /api/reminder-template     hatırlatma metni
  * PUT    /api/reminder-template     hatırlatma metnini değiştir
+ * GET    /api/categories            kategoriler
+ * POST   /api/categories            yeni kategori
+ * DELETE /api/categories/{id}       boş kategoriyi sil
+ * GET    /api/products?q=           ürünler
+ * POST   /api/products              yeni ürün
+ * GET    /api/products/{id}         ürün
+ * PUT    /api/products/{id}         ürünü değiştir
  * GET    /api/me                    giriş yapan kullanıcı ve yetkileri
  * GET    /api/users                 kullanıcılar
  * POST   /api/users                 yeni kullanıcı
@@ -129,6 +138,24 @@ public class ApiServlet extends HttpServlet {
                     text(body, "role"), flag(body, "active"), text(body, "password"))));
             return;
         }
+        if (p.length == 2 && p[1].equals("categories")) {
+            categories(method, req, resp);
+            return;
+        }
+        if (p.length == 3 && p[1].equals("categories")) {
+            requireMethod(method, "DELETE");
+            app().products().deleteCategory(parseId(p[2]));
+            resp.setStatus(204);
+            return;
+        }
+        if (p.length == 2 && p[1].equals("products")) {
+            products(method, req, resp);
+            return;
+        }
+        if (p.length == 3 && p[1].equals("products")) {
+            product(method, parseId(p[2]), req, resp);
+            return;
+        }
         if (p.length >= 2 && p[1].equals("customers")) {
             if (p.length == 2) {
                 customers(method, req, resp);
@@ -183,6 +210,41 @@ public class ApiServlet extends HttpServlet {
                     text(body, "password"), text(body, "role"))));
         } else {
             throw new MethodNotAllowed("GET, POST");
+        }
+    }
+
+    private void categories(String method, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (method.equals("GET")) {
+            write(resp, 200, app().products().categories().stream().map(ApiServlet::categoryJson).toList());
+        } else if (method.equals("POST")) {
+            write(resp, 201, categoryJson(app().products().addCategory(text(readBody(req), "name"))));
+        } else {
+            throw new MethodNotAllowed("GET, POST");
+        }
+    }
+
+    private void products(String method, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (method.equals("GET")) {
+            write(resp, 200, app().products().list(req.getParameter("q")).stream()
+                    .map(ApiServlet::productJson).toList());
+        } else if (method.equals("POST")) {
+            JsonNode body = readBody(req);
+            write(resp, 201, productJson(app().products().create(text(body, "name"), text(body, "categoryId"),
+                    text(body, "price"))));
+        } else {
+            throw new MethodNotAllowed("GET, POST");
+        }
+    }
+
+    private void product(String method, long id, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (method.equals("GET")) {
+            write(resp, 200, productJson(app().products().get(id)));
+        } else if (method.equals("PUT")) {
+            JsonNode body = readBody(req);
+            write(resp, 200, productJson(app().products().update(id, text(body, "name"), text(body, "categoryId"),
+                    text(body, "price"), flag(body, "active"))));
+        } else {
+            throw new MethodNotAllowed("GET, PUT");
         }
     }
 
@@ -286,6 +348,23 @@ public class ApiServlet extends HttpServlet {
         m.put("role", u.role().code());
         m.put("active", u.active());
         m.put("createdAt", u.createdAt());
+        return m;
+    }
+
+    static Map<String, Object> categoryJson(Category c) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", c.id());
+        m.put("name", c.name());
+        return m;
+    }
+
+    static Map<String, Object> productJson(Product p) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", p.id());
+        m.put("name", p.name());
+        m.put("category", categoryJson(p.category()));
+        m.put("price", p.price());
+        m.put("active", p.active());
         return m;
     }
 

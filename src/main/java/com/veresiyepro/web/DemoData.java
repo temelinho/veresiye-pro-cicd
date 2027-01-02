@@ -1,6 +1,7 @@
 package com.veresiyepro.web;
 
 import com.veresiyepro.App;
+import com.veresiyepro.model.Category;
 import com.veresiyepro.model.CustomerAccount;
 
 import java.util.logging.Logger;
@@ -29,6 +30,14 @@ final class DemoData {
         app.ledger().recordDebt(mehmet.customer().id(), "1.250,00", "Ay sonu hesabı");
 
         app.customers().register("Işıl Çelik", "0505 333 44 55", "isil@example.com", "500");
+
+        if (app.products().categories().isEmpty()) {
+            Category food = app.products().addCategory("Gıda");
+            Category cleaning = app.products().addCategory("Temizlik");
+            app.products().create("Ekmek", food.id().toString(), "15");
+            app.products().create("Süt 1 L", food.id().toString(), "42,50");
+            app.products().create("Bulaşık Deterjanı", cleaning.id().toString(), "89,90");
+        }
         LOG.info("Demo verileri eklendi");
     }
 }

@@ -131,7 +131,8 @@ kodlarıdır. Alan hatalarının hepsi `400` ve `VALIDATION_ERROR` döner; `fiel
 
 - Üç rol vardır: Yönetici (`ADMIN`), Esnaf (`OWNER`) ve Kasiyer (`CASHIER`).
 - Kasiyer müşterileri, hesapları ve dükkân bilgilerini görür, veresiye ve tahsilat girer. Başka bir şeyi değiştiremez.
-- Esnaf ayrıca müşteri ekler, düzenler ve siler, hareket iptal eder, borç hatırlatır ve dükkân bilgilerini değiştirir.
+- Esnaf ayrıca müşteri ekler, düzenler ve siler, hareket iptal eder, borç hatırlatır, dükkân bilgilerini ve ürünleri
+  değiştirir.
 - Kullanıcıları yalnızca yönetici görür, ekler ve değiştirir.
 - Yetkisiz istek `403` döner (`FORBIDDEN`). Yetki olmayan işlemin düğmesi ekranda görünmez.
 - Kullanıcı adı 3-50 karakterdir, küçük harfe çevrilir; yalnızca `a-z`, `0-9`, nokta, tire ve alt çizgi içerir.
@@ -140,3 +141,13 @@ kodlarıdır. Alan hatalarının hepsi `400` ve `VALIDATION_ERROR` döner; `fiel
 - Kullanıcı silinmez, kapatılır. Kapatılan hesabın açık oturumu da hemen geçersiz olur.
 - Yönetici kendi rolünü değiştiremez ve kendi hesabını kapatamaz: `409` (`OWN_ACCOUNT`).
 - Ortam değişkenindeki hesap, uygulama her açıldığında etkin yönetici yapılır.
+
+## FR-21 · Ürünler ve kategoriler
+
+- Ürünleri ve kategorileri herkes görür; yalnızca yönetici ve esnaf değiştirir.
+- Ürünün adı (en fazla 100 karakter), kategorisi ve sıfırdan büyük fiyatı zorunludur.
+- Aynı adla ikinci ürün veya kategori eklenemez, Türkçe büyük/küçük harf farkı sayılmaz: `409` (`DUPLICATE_PRODUCT`,
+  `DUPLICATE_CATEGORY`).
+- Ürün silinmez, satışa kapatılır.
+- Kategori adı en fazla 50 karakterdir. İçinde ürün olan kategori silinemez: `409` (`CATEGORY_NOT_EMPTY`).
+- Arama ürün ve kategori adında yapılır, büyük/küçük harfe bakmaz. Liste ürün adına göre sıralıdır.

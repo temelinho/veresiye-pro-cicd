@@ -248,7 +248,7 @@ Pipeline'ı durdurma kuralı:
 Hocanın ek şartları: en az 15 tablo ve farklı yetkileri olan en az 2-3 rol. Başlangıçta 5 tablo ve tek kullanıcı vardı.
 
 - [x] FR-20 · Kullanıcılar ve roller (`role`, `role_permission`, `app_user`)
-- [ ] Ürünler ve kategoriler (`category`, `product`)
+- [x] FR-21 · Ürünler ve kategoriler (`category`, `product`)
 - [ ] Veresiye satış ve satış kalemleri (`sale`, `sale_item`), stok hareketi (`stock_movement`)
 - [ ] Ödeme sözü (`payment_promise`)
 - [ ] İşlem ve giriş kaydı (`audit_log`, `login_log`)
@@ -258,7 +258,7 @@ Hocanın ek şartları: en az 15 tablo ve farklı yetkileri olan en az 2-3 rol. 
 |---|---|---|---|
 | Müşterileri ve hesapları görme, veresiye ve tahsilat girme | ✔ | ✔ | ✔ |
 | Müşteri ekleme, düzenleme, silme; hareket iptali | ✔ | ✔ | - |
-| Borç hatırlatma, dükkân bilgileri | ✔ | ✔ | - |
+| Borç hatırlatma, dükkân bilgileri, ürün ve kategori yönetimi | ✔ | ✔ | - |
 | Kullanıcı yönetimi | ✔ | - | - |
 
 **Bitiş ölçütü:** Veritabanında en az 15 kullanılan tablo var ve her rol yalnızca izin verilen işlemleri yapabiliyor.

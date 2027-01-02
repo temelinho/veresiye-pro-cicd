@@ -584,3 +584,12 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   Yetkiler tek yerde denetlenir, listede olmayan değiştirme istekleri reddedilir. Üç rolle sayfalar ve API yerelde elle
   denendi: izinli işlemler çalıştı, izinsizler `403` döndü. Bu özelliğin testleri henüz yazılmadı.
 - **Commit:** `feat: kullanıcılar ve roller eklendi (FR-20)`
+
+## 53 · Ürünler ve kategoriler (FR-21)
+
+- **Tarih:** 2027-01-02 · **Model:** Claude Opus 5.6
+- **Prompt:** "Ürünler ve kategorilere başlayayım mı?" sorusuna:
+  > Evet, başla
+- **Sonuç:** `category` ve `product` tabloları, ürünler sayfası ve API'si eklendi; veritabanı 10 tablo oldu. Kurallar ve rol
+  yetkileri yerelde elle denendi. Bu özelliğin testleri henüz yazılmadı.
+- **Commit:** `feat: ürünler ve kategoriler eklendi (FR-21)`
