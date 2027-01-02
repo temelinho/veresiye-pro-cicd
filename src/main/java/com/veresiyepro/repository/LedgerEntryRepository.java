@@ -14,7 +14,10 @@ public interface LedgerEntryRepository {
 
     Optional<LedgerEntry> findById(long id);
 
-    /** Hareketi iptal edildi olarak işaretler; kayıt yoksa ya da zaten iptalse false döner. */
+    /**
+     * Hareketi iptal edildi olarak işaretler; kayıt yoksa ya da zaten iptalse false döner.
+     * Hareket bir satıştan geliyorsa ürünler aynı anda stoğa geri konur (FR-22).
+     */
     boolean cancel(long id, LocalDateTime cancelledAt);
 
     /** Hareketler yeniden eskiye sıralı; iptal edilenler de dahildir. */

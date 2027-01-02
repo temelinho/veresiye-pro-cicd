@@ -1,5 +1,6 @@
 package com.veresiyepro.web;
 
+import com.veresiyepro.model.Sale;
 import com.veresiyepro.service.NotFoundException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -7,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.util.stream.Collectors;
 
 /** Müşteri hesap kartı: bakiye, limit, hareket geçmişi ve yeni hareket formu. */
 @WebServlet("/customers/detail")
@@ -24,6 +26,9 @@ public class CustomerDetailServlet extends BaseServlet {
     static void populate(BaseServlet servlet, HttpServletRequest req, long id) {
         req.setAttribute("account", servlet.app().customers().getAccount(id));
         req.setAttribute("entries", servlet.app().ledger().history(id));
+        // Satıştan gelen hareketler fişe bağlanır: hareket no -> satış no
+        req.setAttribute("saleIds", servlet.app().sales().history(id).stream()
+                .collect(Collectors.toMap(Sale::entryId, Sale::id)));
         servlet.app().reminders().history(id).stream().findFirst()
                 .ifPresent(last -> req.setAttribute("lastReminder", last));
     }

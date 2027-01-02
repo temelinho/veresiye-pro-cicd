@@ -593,3 +593,13 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
 - **Sonuç:** `category` ve `product` tabloları, ürünler sayfası ve API'si eklendi; veritabanı 10 tablo oldu. Kurallar ve rol
   yetkileri yerelde elle denendi. Bu özelliğin testleri henüz yazılmadı.
 - **Commit:** `feat: ürünler ve kategoriler eklendi (FR-21)`
+
+## 54 · Veresiye satış ve stok (FR-22)
+
+- **Tarih:** 2027-01-02 · **Model:** Claude Opus 5.6
+- **Prompt:** "Veresiye satış ve stok adımına başlayayım mı?" sorusuna:
+  > Evet, başla
+- **Sonuç:** `sale`, `sale_item` ve `stock_movement` tabloları, satış, satış fişi ve stok sayfaları ile API'si eklendi;
+  veritabanı 13 tablo oldu. Yerelde elle denendi: satış borcu ve stoğu birlikte değiştirdi, iptal stoğu geri koydu, aynı
+  anda yapılan 8 satışta stok eksiye düşmedi. Bu özelliğin testleri henüz yazılmadı.
+- **Commit:** `feat: veresiye satış ve stok takibi eklendi (FR-22)`

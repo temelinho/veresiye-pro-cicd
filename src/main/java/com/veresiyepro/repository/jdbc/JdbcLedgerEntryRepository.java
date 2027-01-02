@@ -36,10 +36,18 @@ public class JdbcLedgerEntryRepository implements LedgerEntryRepository {
 
     @Override
     public LedgerEntry save(LedgerEntry e) {
+        try (Connection con = dataSource.getConnection()) {
+            return e.withId(insert(con, e));
+        } catch (SQLException ex) {
+            throw new DataAccessException("Hareket kaydedilemedi", ex);
+        }
+    }
+
+    /** Satış kaydı da aynı transaction içinde kullanır. */
+    static long insert(Connection con, LedgerEntry e) throws SQLException {
         String sql = "INSERT INTO ledger_entry (customer_id, entry_type, amount, description, created_at) "
                 + "VALUES (?, ?, ?, ?, ?)";
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setLong(1, e.customerId());
             ps.setString(2, e.type().name());
             ps.setBigDecimal(3, e.amount());
@@ -48,10 +56,8 @@ public class JdbcLedgerEntryRepository implements LedgerEntryRepository {
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 keys.next();
-                return e.withId(keys.getLong(1));
+                return keys.getLong(1);
             }
-        } catch (SQLException ex) {
-            throw new DataAccessException("Hareket kaydedilemedi", ex);
         }
     }
 
@@ -71,11 +77,29 @@ public class JdbcLedgerEntryRepository implements LedgerEntryRepository {
     @Override
     public boolean cancel(long id, LocalDateTime cancelledAt) {
         String sql = "UPDATE ledger_entry SET cancelled_at = ? WHERE id = ? AND cancelled_at IS NULL";
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setTimestamp(1, Timestamp.valueOf(cancelledAt));
-            ps.setLong(2, id);
-            return ps.executeUpdate() == 1;
+        String restock = "INSERT INTO stock_movement (product_id, sale_id, movement_type, quantity, created_at) "
+                + "SELECT i.product_id, s.id, 'SALE_CANCEL', i.quantity, ? FROM sale s "
+                + "JOIN sale_item i ON i.sale_id = s.id WHERE s.entry_id = ?";
+        try (Connection con = dataSource.getConnection()) {
+            con.setAutoCommit(false);
+            try (PreparedStatement ps = con.prepareStatement(sql);
+                 PreparedStatement stock = con.prepareStatement(restock)) {
+                ps.setTimestamp(1, Timestamp.valueOf(cancelledAt));
+                ps.setLong(2, id);
+                boolean cancelled = ps.executeUpdate() == 1;
+                if (cancelled) {
+                    stock.setTimestamp(1, Timestamp.valueOf(cancelledAt));
+                    stock.setLong(2, id);
+                    stock.executeUpdate();
+                }
+                con.commit();
+                return cancelled;
+            } catch (SQLException ex) {
+                con.rollback();
+                throw ex;
+            } finally {
+                con.setAutoCommit(true);   // bağlantı havuza geri döner
+            }
         } catch (SQLException ex) {
             throw new DataAccessException("Hareket iptal edilemedi", ex);
         }

@@ -22,12 +22,12 @@ final class AccessRules {
             case "", "/customers" -> safe ? null : Permission.CUSTOMER_EDIT;
             case "/customers/edit" -> Permission.CUSTOMER_EDIT;
             case "/customers/delete" -> Permission.CUSTOMER_DELETE;
-            case "/customers/entries" -> Permission.ENTRY_ADD;
+            case "/customers/entries", "/sales/new" -> Permission.ENTRY_ADD;
             case "/customers/entries/cancel" -> Permission.ENTRY_CANCEL;
             case "/customers/reminder", "/reminder-template" -> Permission.REMINDER_SEND;
             case "/shop" -> Permission.SHOP_EDIT;
             case "/products" -> safe ? null : Permission.PRODUCT_EDIT;
-            case "/products/edit", "/categories", "/categories/delete" -> Permission.PRODUCT_EDIT;
+            case "/products/edit", "/products/stock", "/categories", "/categories/delete" -> Permission.PRODUCT_EDIT;
             case "/users", "/users/edit" -> Permission.USER_MANAGE;
             case "/logout" -> null;
             default -> safe ? null : Permission.USER_MANAGE;
@@ -51,6 +51,7 @@ final class AccessRules {
             case "reminder-template" -> Permission.REMINDER_SEND;
             case "customers" -> switch (sub) {
                 case "" -> method.equals("DELETE") ? Permission.CUSTOMER_DELETE : Permission.CUSTOMER_EDIT;
+                case "sales" -> Permission.ENTRY_ADD;
                 case "entries" -> p.length > 4 ? Permission.ENTRY_CANCEL : Permission.ENTRY_ADD;
                 case "reminders" -> Permission.REMINDER_SEND;
                 default -> Permission.USER_MANAGE;

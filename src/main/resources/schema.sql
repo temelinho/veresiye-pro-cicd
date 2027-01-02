@@ -98,6 +98,41 @@ CREATE TABLE IF NOT EXISTS product (
     CONSTRAINT fk_product_category FOREIGN KEY (category_id) REFERENCES category (id)
 );
 
+-- Ürün seçilerek yapılan veresiye satışlar (FR-22), borç hareketi silinince onunla birlikte silinir
+CREATE TABLE IF NOT EXISTS sale (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    customer_id BIGINT    NOT NULL,
+    entry_id    BIGINT    NOT NULL UNIQUE,
+    user_id     BIGINT    NOT NULL,
+    created_at  TIMESTAMP NOT NULL,
+    CONSTRAINT fk_sale_customer FOREIGN KEY (customer_id) REFERENCES customer (id) ON DELETE CASCADE,
+    CONSTRAINT fk_sale_entry FOREIGN KEY (entry_id) REFERENCES ledger_entry (id) ON DELETE CASCADE,
+    CONSTRAINT fk_sale_user FOREIGN KEY (user_id) REFERENCES app_user (id)
+);
+
+-- unit_price satış anındaki fiyattır
+CREATE TABLE IF NOT EXISTS sale_item (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    sale_id    BIGINT        NOT NULL,
+    product_id BIGINT        NOT NULL,
+    quantity   INT           NOT NULL CHECK (quantity > 0),
+    unit_price DECIMAL(12,2) NOT NULL CHECK (unit_price > 0),
+    CONSTRAINT fk_item_sale FOREIGN KEY (sale_id) REFERENCES sale (id) ON DELETE CASCADE,
+    CONSTRAINT fk_item_product FOREIGN KEY (product_id) REFERENCES product (id)
+);
+
+-- Stok bu hareketlerin toplamıdır, satış silinse de hareket kalır
+CREATE TABLE IF NOT EXISTS stock_movement (
+    id            BIGINT AUTO_INCREMENT PRIMARY KEY,
+    product_id    BIGINT      NOT NULL,
+    sale_id       BIGINT,
+    movement_type VARCHAR(20) NOT NULL CHECK (movement_type IN ('IN', 'OUT', 'SALE', 'SALE_CANCEL')),
+    quantity      INT         NOT NULL CHECK (quantity <> 0),
+    created_at    TIMESTAMP   NOT NULL,
+    CONSTRAINT fk_movement_product FOREIGN KEY (product_id) REFERENCES product (id),
+    CONSTRAINT fk_movement_sale FOREIGN KEY (sale_id) REFERENCES sale (id) ON DELETE SET NULL
+);
+
 -- Bu sütunlardan önce oluşturulmuş veritabanları için
 ALTER TABLE customer ADD COLUMN IF NOT EXISTS email VARCHAR(254);
 ALTER TABLE ledger_entry ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMP;

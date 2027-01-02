@@ -75,17 +75,17 @@ public class ProductService {
         Category category = requireCategory(categoryId);
         BigDecimal price = Money.parseAmount(rawPrice, "price");
         requireNameAvailable(name, null);
-        return products.save(new Product(null, name, category, price, true));
+        return products.save(new Product(null, name, category, price, 0, true));
     }
 
     /** Ürün silinmez; satılmayacaksa {@code active} false yapılır. */
     public synchronized Product update(long id, String rawName, String categoryId, String rawPrice, boolean active) {
-        get(id);
+        Product current = get(id);
         String name = normalizeName(rawName, "name", "Ürün adı", MAX_PRODUCT_NAME);
         Category category = requireCategory(categoryId);
         BigDecimal price = Money.parseAmount(rawPrice, "price");
         requireNameAvailable(name, id);
-        Product updated = new Product(id, name, category, price, active);
+        Product updated = new Product(id, name, category, price, current.stock(), active);
         products.update(updated);
         return updated;
     }

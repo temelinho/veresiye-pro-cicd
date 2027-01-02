@@ -56,6 +56,7 @@ Kuralların ayrıntısı [docs/requirements.md](docs/requirements.md) dosyasınd
 | FR-19 | Borç hatırlatma maili yalnızca dükkân sahibi isterse gönderilir; metni dükkân sahibi belirler ve göndermeden önce görüp değiştirebilir. Borcu veya e-postası olmayan müşteriye ve aynı müşteriye aynı gün ikinci kez gönderilmez; başarısız gönderim kaydedilmez |
 | FR-20 | Yönetici, esnaf ve kasiyer rolleri vardır; herkes yalnızca rolünün izin verdiği işlemi yapabilir, kullanıcıları yönetici yönetir |
 | FR-21 | Ürünler kategorileri ve fiyatlarıyla kaydedilir, aranır ve satışa kapatılabilir; içinde ürün olan kategori silinemez |
+| FR-22 | Müşteriye ürün seçilerek veresiye satış yapılır: tutar borca yazılır, stok düşer; stoktan fazlası satılamaz, satış iptal edilince ürünler stoğa döner |
 
 Mailler [Resend](https://resend.com) üzerinden gönderilir. `VERESIYE_MAIL_API_KEY` ve `VERESIYE_MAIL_FROM` tanımlı
 değilse uygulama deneme modunda çalışır: hatırlatma kaydedilir ama gerçek mail gönderilmez, ekranlar da bunu açıkça
@@ -90,6 +91,11 @@ belirtir. Testler bu ayarlar tanımlı olsa bile gerçek mail göndermez.
 | POST | `/api/products` | Yeni ürün `{name, categoryId, price}` |
 | GET | `/api/products/{id}` | Ürün |
 | PUT | `/api/products/{id}` | Ürünü değiştir `{name, categoryId, price, active}` |
+| GET | `/api/products/{id}/stock` | Stok hareketleri |
+| POST | `/api/products/{id}/stock` | Stok girişi veya çıkışı `{type: IN\|OUT, quantity}` |
+| GET | `/api/customers/{id}/sales` | Müşterinin satışları |
+| POST | `/api/customers/{id}/sales` | Veresiye satış `{items: [{productId, quantity}]}` |
+| GET | `/api/sales/{id}` | Satış |
 | GET | `/api/me` | Giriş yapan kullanıcı ve yetkileri |
 | GET | `/api/users` | Kullanıcılar |
 | POST | `/api/users` | Yeni kullanıcı `{username, fullName, password, role}` |

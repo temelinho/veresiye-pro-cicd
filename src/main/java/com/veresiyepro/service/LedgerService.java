@@ -45,13 +45,18 @@ public class LedgerService {
         String desc = normalizeDescription(description);
         synchronized (entries) {
             BigDecimal balance = entries.balanceOf(customerId);
-            if (customer.hasCreditLimit() && balance.add(amount).compareTo(customer.creditLimit()) > 0) {
-                throw new BusinessRuleException("CREDIT_LIMIT_EXCEEDED",
-                        "Veresiye limiti aşılıyor. Limit: " + Money.format(customer.creditLimit())
-                                + ", mevcut borç: " + Money.format(balance)
-                                + ", kalan: " + Money.format(customer.creditLimit().subtract(balance)));
-            }
+            requireWithinLimit(customer, balance, amount);
             return entries.save(new LedgerEntry(null, customerId, EntryType.DEBT, amount, desc, LocalDateTime.now(clock)));
+        }
+    }
+
+    /** FR-07: yeni borç, limit tanımlıysa onu aşamaz. */
+    static void requireWithinLimit(Customer customer, BigDecimal balance, BigDecimal amount) {
+        if (customer.hasCreditLimit() && balance.add(amount).compareTo(customer.creditLimit()) > 0) {
+            throw new BusinessRuleException("CREDIT_LIMIT_EXCEEDED",
+                    "Veresiye limiti aşılıyor. Limit: " + Money.format(customer.creditLimit())
+                            + ", mevcut borç: " + Money.format(balance)
+                            + ", kalan: " + Money.format(customer.creditLimit().subtract(balance)));
         }
     }
 

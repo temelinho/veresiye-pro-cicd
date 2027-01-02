@@ -15,11 +15,14 @@ import com.veresiyepro.model.MailMessage;
 import com.veresiyepro.model.Product;
 import com.veresiyepro.model.Reminder;
 import com.veresiyepro.model.ReminderTemplate;
+import com.veresiyepro.model.Sale;
 import com.veresiyepro.model.ShopProfile;
+import com.veresiyepro.model.StockMovement;
 import com.veresiyepro.model.User;
 import com.veresiyepro.service.BusinessRuleException;
 import com.veresiyepro.service.MailException;
 import com.veresiyepro.service.NotFoundException;
+import com.veresiyepro.service.SaleService;
 import com.veresiyepro.service.ValidationException;
 import com.veresiyepro.web.AppContextListener;
 import com.veresiyepro.web.AuthFilter;
@@ -30,6 +33,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,6 +67,11 @@ import java.util.logging.Logger;
  * POST   /api/products              yeni ürün
  * GET    /api/products/{id}         ürün
  * PUT    /api/products/{id}         ürünü değiştir
+ * GET    /api/products/{id}/stock   stok hareketleri
+ * POST   /api/products/{id}/stock   stok girişi veya çıkışı
+ * GET    /api/customers/{id}/sales  müşterinin satışları
+ * POST   /api/customers/{id}/sales  ürün seçerek veresiye satış
+ * GET    /api/sales/{id}            satış
  * GET    /api/me                    giriş yapan kullanıcı ve yetkileri
  * GET    /api/users                 kullanıcılar
  * POST   /api/users                 yeni kullanıcı
@@ -156,6 +165,15 @@ public class ApiServlet extends HttpServlet {
             product(method, parseId(p[2]), req, resp);
             return;
         }
+        if (p.length == 4 && p[1].equals("products") && p[3].equals("stock")) {
+            stock(method, parseId(p[2]), req, resp);
+            return;
+        }
+        if (p.length == 3 && p[1].equals("sales")) {
+            requireMethod(method, "GET");
+            write(resp, 200, saleJson(app().sales().get(parseId(p[2]))));
+            return;
+        }
         if (p.length >= 2 && p[1].equals("customers")) {
             if (p.length == 2) {
                 customers(method, req, resp);
@@ -168,6 +186,10 @@ public class ApiServlet extends HttpServlet {
             }
             if (p.length == 4 && p[3].equals("entries")) {
                 entries(method, id, req, resp);
+                return;
+            }
+            if (p.length == 4 && p[3].equals("sales")) {
+                sales(method, id, req, resp);
                 return;
             }
             if (p.length == 4 && p[3].equals("reminder-draft")) {
@@ -246,6 +268,39 @@ public class ApiServlet extends HttpServlet {
         } else {
             throw new MethodNotAllowed("GET, PUT");
         }
+    }
+
+    private void stock(String method, long id, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (method.equals("GET")) {
+            write(resp, 200, app().sales().movements(id).stream().map(ApiServlet::movementJson).toList());
+        } else if (method.equals("POST")) {
+            JsonNode body = readBody(req);
+            write(resp, 201, productJson(app().sales().moveStock(id, text(body, "type"), text(body, "quantity"))));
+        } else {
+            throw new MethodNotAllowed("GET, POST");
+        }
+    }
+
+    private void sales(String method, long id, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (method.equals("GET")) {
+            write(resp, 200, app().sales().history(id).stream().map(ApiServlet::saleJson).toList());
+        } else if (method.equals("POST")) {
+            write(resp, 201, saleJson(app().sales().sell(currentUser(req), id, saleLines(readBody(req)))));
+        } else {
+            throw new MethodNotAllowed("GET, POST");
+        }
+    }
+
+    private static List<SaleService.Line> saleLines(JsonNode body) {
+        JsonNode items = body.get("items");
+        if (items == null || !items.isArray()) {
+            throw new ValidationException("items", "items alanı ürün satırlarından oluşan bir dizi olmalı");
+        }
+        List<SaleService.Line> lines = new ArrayList<>();
+        for (JsonNode item : items) {
+            lines.add(new SaleService.Line(text(item, "productId"), text(item, "quantity")));
+        }
+        return lines;
     }
 
     private void customers(String method, HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -364,7 +419,37 @@ public class ApiServlet extends HttpServlet {
         m.put("name", p.name());
         m.put("category", categoryJson(p.category()));
         m.put("price", p.price());
+        m.put("stock", p.stock());
         m.put("active", p.active());
+        return m;
+    }
+
+    static Map<String, Object> movementJson(StockMovement s) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", s.id());
+        m.put("type", s.type().name());
+        m.put("quantity", s.quantity());
+        m.put("createdAt", s.createdAt());
+        return m;
+    }
+
+    static Map<String, Object> saleJson(Sale s) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", s.id());
+        m.put("customerId", s.customerId());
+        m.put("entryId", s.entryId());
+        m.put("soldBy", s.soldBy());
+        m.put("createdAt", s.createdAt());
+        m.put("cancelled", s.cancelled());
+        m.put("total", s.total());
+        m.put("items", s.items().stream().map(i -> {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("productId", i.productId());
+            item.put("productName", i.productName());
+            item.put("quantity", i.quantity());
+            item.put("unitPrice", i.unitPrice());
+            return item;
+        }).toList());
         return m;
     }
 

@@ -130,7 +130,7 @@ kodlarıdır. Alan hatalarının hepsi `400` ve `VALIDATION_ERROR` döner; `fiel
 ## FR-20 · Kullanıcılar ve roller
 
 - Üç rol vardır: Yönetici (`ADMIN`), Esnaf (`OWNER`) ve Kasiyer (`CASHIER`).
-- Kasiyer müşterileri, hesapları ve dükkân bilgilerini görür, veresiye ve tahsilat girer. Başka bir şeyi değiştiremez.
+- Kasiyer müşterileri, hesapları ve dükkân bilgilerini görür, veresiye, tahsilat ve satış girer. Başka bir şeyi değiştiremez.
 - Esnaf ayrıca müşteri ekler, düzenler ve siler, hareket iptal eder, borç hatırlatır, dükkân bilgilerini ve ürünleri
   değiştirir.
 - Kullanıcıları yalnızca yönetici görür, ekler ve değiştirir.
@@ -151,3 +151,17 @@ kodlarıdır. Alan hatalarının hepsi `400` ve `VALIDATION_ERROR` döner; `fiel
 - Ürün silinmez, satışa kapatılır.
 - Kategori adı en fazla 50 karakterdir. İçinde ürün olan kategori silinemez: `409` (`CATEGORY_NOT_EMPTY`).
 - Arama ürün ve kategori adında yapılır, büyük/küçük harfe bakmaz. Liste ürün adına göre sıralıdır.
+
+## FR-22 · Veresiye satış ve stok
+
+- Müşteriye ürün ve adet seçilerek satış yapılır. Tutar müşterinin borcuna yazılır, ürünler stoktan düşer.
+- Satış ya bütünüyle kaydedilir ya da hiç kaydedilmez.
+- En az bir ürün seçilir. Adet 1 ile 10.000 arasında tam sayıdır, aynı ürün iki kez yazılamaz.
+- Satış tutarı en fazla 1.000.000 ₺ olabilir.
+- Stoktan fazlası satılamaz: `409` (`INSUFFICIENT_STOCK`).
+- Satışa kapalı ürün satılamaz: `409` (`PRODUCT_INACTIVE`).
+- Veresiye limiti satışta da geçerlidir: `409` (`CREDIT_LIMIT_EXCEEDED`).
+- Ürünün fiyatı sonradan değişse de satış fişi satış anındaki fiyatı gösterir.
+- Satış, borç hareketi iptal edilerek iptal edilir (FR-14); ürünler stoğa geri konur.
+- Stok girişi ve çıkışı yalnızca yönetici ve esnaf tarafından elle yapılabilir. Çıkış stoktan fazla olamaz.
+- Müşteri silinince satışları da silinir, stok değişmez.

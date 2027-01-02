@@ -60,6 +60,7 @@
 
 <div class="grid">
     <section class="panel">
+        <c:if test="${currentUser.can('ENTRY_ADD')}"><p><a id="new-sale" class="open-account" href="${ctx}/sales/new?customerId=${cust.id}">Ürün seçerek satış yap</a></p></c:if>
         <h2>Yeni Hareket</h2>
         <form id="entry-form" method="post" action="${ctx}/customers/entries" novalidate>
             <input type="hidden" name="customerId" value="${cust.id}">
@@ -108,7 +109,10 @@
                             data-entry-id="${e.id}" data-entry-type="${e.type}">
                             <td class="date">${e.createdAtText}</td>
                             <td class="type"><span class="entry-type">${e.type.label}</span></td>
-                            <td class="description"><c:out value="${e.description}" default="-"/></td>
+                            <td class="description"><c:choose>
+                                <c:when test="${not empty saleIds[e.id]}"><a class="sale-link" href="${ctx}/sales/detail?id=${saleIds[e.id]}"><c:out value="${e.description}"/></a></c:when>
+                                <c:otherwise><c:out value="${e.description}" default="-"/></c:otherwise>
+                            </c:choose></td>
                             <td class="num amount">${e.type == 'DEBT' ? '+' : '-'}<fmt:formatNumber value="${e.amount}" minFractionDigits="2" maxFractionDigits="2"/> ₺</td>
                             <td class="actions">
                                 <c:choose>

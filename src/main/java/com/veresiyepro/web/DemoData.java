@@ -3,6 +3,7 @@ package com.veresiyepro.web;
 import com.veresiyepro.App;
 import com.veresiyepro.model.Category;
 import com.veresiyepro.model.CustomerAccount;
+import com.veresiyepro.model.Product;
 
 import java.util.logging.Logger;
 
@@ -34,9 +35,12 @@ final class DemoData {
         if (app.products().categories().isEmpty()) {
             Category food = app.products().addCategory("Gıda");
             Category cleaning = app.products().addCategory("Temizlik");
-            app.products().create("Ekmek", food.id().toString(), "15");
-            app.products().create("Süt 1 L", food.id().toString(), "42,50");
-            app.products().create("Bulaşık Deterjanı", cleaning.id().toString(), "89,90");
+            Product bread = app.products().create("Ekmek", food.id().toString(), "15");
+            Product milk = app.products().create("Süt 1 L", food.id().toString(), "42,50");
+            Product detergent = app.products().create("Bulaşık Deterjanı", cleaning.id().toString(), "89,90");
+            app.sales().moveStock(bread.id(), "IN", "50");
+            app.sales().moveStock(milk.id(), "IN", "24");
+            app.sales().moveStock(detergent.id(), "IN", "10");
         }
         LOG.info("Demo verileri eklendi");
     }

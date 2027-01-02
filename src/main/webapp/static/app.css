@@ -210,5 +210,13 @@ label.check input { width: auto; }
 #user-table .username, #user-table .full-name { overflow-wrap: anywhere; }
 .plain-list { list-style: none; margin: 0 0 12px; padding: 0; }
 .category-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
-#product-table td { padding: 12px 8px; }
+#product-table td, #sale-table td, #item-table td, #movement-table td { padding: 12px 8px; }
 #product-table .product-name, #product-table .category, .category-name { overflow-wrap: anywhere; }
+#product-table .actions a { white-space: nowrap; margin-right: 8px; }
+#sale-table input.quantity { width: 80px; text-align: right; }
+#sale-table .product-name, #item-table .product-name { overflow-wrap: anywhere; }
+#sale-table label { margin: 0; }
+@media (max-width: 640px) {
+    #product-table th:nth-child(2), #product-table .category { display: none; }
+    #product-table .actions a { display: block; margin: 4px 0; }
+}

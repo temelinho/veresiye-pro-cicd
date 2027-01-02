@@ -18,7 +18,8 @@ import java.util.Optional;
 public class JdbcProductRepository implements ProductRepository {
 
     private static final String SELECT = "SELECT p.id, p.name, p.price, p.active, c.id AS category_id, "
-            + "c.name AS category_name FROM product p JOIN category c ON c.id = p.category_id ";
+            + "c.name AS category_name, (SELECT COALESCE(SUM(m.quantity), 0) FROM stock_movement m "
+            + "WHERE m.product_id = p.id) AS stock FROM product p JOIN category c ON c.id = p.category_id ";
 
     private final DataSource dataSource;
 
@@ -93,6 +94,6 @@ public class JdbcProductRepository implements ProductRepository {
     private static Product map(ResultSet rs) throws SQLException {
         return new Product(rs.getLong("id"), rs.getString("name"),
                 new Category(rs.getLong("category_id"), rs.getString("category_name")),
-                rs.getBigDecimal("price"), rs.getBoolean("active"));
+                rs.getBigDecimal("price"), rs.getLong("stock"), rs.getBoolean("active"));
     }
 }

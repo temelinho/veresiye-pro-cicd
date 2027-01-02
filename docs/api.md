@@ -35,6 +35,11 @@ Kurallar [requirements.md](requirements.md) dosyasındadır; bu belge isteklerin
 | POST | `/api/products` | ürün | `201` ürün |
 | GET | `/api/products/{id}` | - | `200` ürün |
 | PUT | `/api/products/{id}` | ürün | `200` ürün |
+| GET | `/api/products/{id}/stock` | - | `200` stok hareketi dizisi |
+| POST | `/api/products/{id}/stock` | stok | `201` ürün |
+| GET | `/api/customers/{id}/sales` | - | `200` satış dizisi |
+| POST | `/api/customers/{id}/sales` | satış | `201` satış |
+| GET | `/api/sales/{id}` | - | `200` satış |
 | GET | `/api/me` | - | `200` giriş yapan kullanıcı ve `permissions` dizisi |
 | GET | `/api/users` | - | `200` kullanıcı dizisi |
 | POST | `/api/users` | yeni kullanıcı | `201` kullanıcı |
@@ -48,6 +53,8 @@ Kurallar [requirements.md](requirements.md) dosyasındadır; bu belge isteklerin
 | hareket | `type` (`DEBT` veya `PAYMENT`, zorunlu), `amount` (zorunlu), `description` |
 | dükkân | `shopName` (zorunlu), `ownerName` (zorunlu), `phone`, `email` |
 | ürün | `name`, `categoryId`, `price`; hepsi zorunlu. Değiştirirken `active` (`true` veya `false`) da zorunlu |
+| stok | `type` (`IN` giriş, `OUT` çıkış), `quantity`; ikisi de zorunlu |
+| satış | `items`: `{productId, quantity}` dizisi, zorunlu |
 | yeni kullanıcı | `username`, `fullName`, `password`, `role` (`ADMIN`, `OWNER` veya `CASHIER`); hepsi zorunlu |
 | kullanıcı | `fullName`, `role`, `active` (`true` veya `false`); hepsi zorunlu. `password` gönderilmezse değişmez |
 
@@ -79,7 +86,20 @@ Hatırlatma (`simulated`, gerçekte mail gönderilmediyse `true`):
 Ürün:
 
 ```json
-{"id": 2, "name": "Süt 1 L", "category": {"id": 1, "name": "Gıda"}, "price": 42.50, "active": true}
+{"id": 2, "name": "Süt 1 L", "category": {"id": 1, "name": "Gıda"}, "price": 42.50, "stock": 24, "active": true}
+```
+
+Satış (`cancelled`, borç hareketi iptal edildiyse `true`):
+
+```json
+{"id": 1, "customerId": 1, "entryId": 4, "soldBy": "kasa1", "createdAt": "2027-01-02T12:30:00", "cancelled": false,
+ "total": 85.00, "items": [{"productId": 2, "productName": "Süt 1 L", "quantity": 2, "unitPrice": 42.50}]}
+```
+
+Stok hareketi (`type`: `IN`, `OUT`, `SALE` veya `SALE_CANCEL`; çıkışta `quantity` eksidir):
+
+```json
+{"id": 4, "type": "SALE", "quantity": -2, "createdAt": "2027-01-02T12:30:00"}
 ```
 
 Kullanıcı:
@@ -104,6 +124,6 @@ Kullanıcı:
 | `403` | `CROSS_SITE_REQUEST`, `FORBIDDEN` |
 | `404` | `NOT_FOUND` |
 | `405` | `METHOD_NOT_ALLOWED`; izin verilenler `Allow` başlığındadır |
-| `409` | İş kuralı ihlali: `DUPLICATE_PHONE`, `NO_DEBT`, `PAYMENT_EXCEEDS_DEBT`, `CREDIT_LIMIT_EXCEEDED`, `BALANCE_NOT_ZERO`, `ALREADY_CANCELLED`, `CANCEL_EXCEEDS_BALANCE`, `NO_EMAIL`, `ALREADY_SENT_TODAY`, `NO_SHOP_PROFILE`, `DUPLICATE_USERNAME`, `OWN_ACCOUNT`, `DUPLICATE_PRODUCT`, `DUPLICATE_CATEGORY`, `CATEGORY_NOT_EMPTY` |
+| `409` | İş kuralı ihlali: `DUPLICATE_PHONE`, `NO_DEBT`, `PAYMENT_EXCEEDS_DEBT`, `CREDIT_LIMIT_EXCEEDED`, `BALANCE_NOT_ZERO`, `ALREADY_CANCELLED`, `CANCEL_EXCEEDS_BALANCE`, `NO_EMAIL`, `ALREADY_SENT_TODAY`, `NO_SHOP_PROFILE`, `DUPLICATE_USERNAME`, `OWN_ACCOUNT`, `DUPLICATE_PRODUCT`, `DUPLICATE_CATEGORY`, `CATEGORY_NOT_EMPTY`, `INSUFFICIENT_STOCK`, `PRODUCT_INACTIVE` |
 | `500` | `INTERNAL_ERROR`: beklenmeyen hata, her zaman uygulama hatasıdır |
 | `502` | `MAIL_FAILED` |

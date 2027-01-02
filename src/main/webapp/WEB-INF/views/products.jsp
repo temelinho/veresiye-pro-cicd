@@ -78,7 +78,7 @@
             <c:otherwise>
                 <table id="product-table">
                     <thead>
-                    <tr><th>Ürün</th><th>Kategori</th><th class="num">Fiyat</th><c:if test="${canEdit}"><th><span class="sr-only">İşlem</span></th></c:if></tr>
+                    <tr><th>Ürün</th><th>Kategori</th><th class="num">Fiyat</th><th class="num">Stok</th><c:if test="${canEdit}"><th><span class="sr-only">İşlem</span></th></c:if></tr>
                     </thead>
                     <tbody>
                     <c:forEach var="p" items="${products}">
@@ -87,7 +87,8 @@
                                 <c:if test="${!p.active}"><span class="status full">Satışa kapalı</span></c:if></td>
                             <td class="category"><c:out value="${p.category.name}"/></td>
                             <td class="num price"><fmt:formatNumber value="${p.price}" minFractionDigits="2" maxFractionDigits="2"/> ₺</td>
-                            <c:if test="${canEdit}"><td><a class="edit-product" href="${ctx}/products/edit?id=${p.id}">Düzenle<span class="sr-only">: <c:out value="${p.name}"/></span></a></td></c:if>
+                            <td class="num stock">${p.stock}</td>
+                            <c:if test="${canEdit}"><td class="actions"><a class="stock-link" href="${ctx}/products/stock?id=${p.id}">Stok<span class="sr-only">: <c:out value="${p.name}"/></span></a> <a class="edit-product" href="${ctx}/products/edit?id=${p.id}">Düzenle<span class="sr-only">: <c:out value="${p.name}"/></span></a></td></c:if>
                         </tr>
                     </c:forEach>
                     </tbody>
