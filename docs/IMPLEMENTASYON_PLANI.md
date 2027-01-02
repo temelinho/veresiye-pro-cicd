@@ -20,7 +20,9 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 | 5 | E2E testler (Selenium) | ✅ Tamamlandı (9 test yerelde ve GitHub Actions'ta geçiyor) | 1 |
 | 6 | AI test ajanı | ✅ Tamamlandı | 1 |
 | 7 | Deploy | 🟡 Uygulama canlıda (elle yayımlandı); pipeline'ın Vercel adımı henüz başarılı olmadı | 4, 5, 6 |
-| 8 | Teslim hazırlığı | ✅ Tamamlandı | 7 |
+| 8 | Teslim hazırlığı | ✅ Tamamlandı (9. ve 10. aşamadan sonra güncellenecek) | 7 |
+| 9 | Roller ve 15 tablo | 🟡 Başladı | 1 |
+| 10 | Test yazan çoklu AI ajan | ⚪ Başlamadı | 9 |
 
 ⏸️ işaretli test aşamaları yalnızca proje sahibi "başla" dediğinde başlar.
 
@@ -240,6 +242,44 @@ Pipeline'ı durdurma kuralı:
 - [x] Prompt günlüğünün kontrolü (50 kayıt, commit başlıkları `git log` ile eşleşiyor)
 - [x] Sunum akışı ([SUNUM.md](SUNUM.md))
 
+## Aşama 9 · Roller ve 15 tablo
+
+Hocanın ek şartları: en az 15 tablo ve farklı yetkileri olan en az 2-3 rol. Başlangıçta 5 tablo ve tek kullanıcı vardı.
+
+- [ ] FR-20 · Kullanıcılar ve roller (`role`, `role_permission`, `app_user`)
+- [ ] Ürünler ve kategoriler (`category`, `product`)
+- [ ] Veresiye satış ve satış kalemleri (`sale`, `sale_item`), stok hareketi (`stock_movement`)
+- [ ] Ödeme sözü (`payment_promise`)
+- [ ] İşlem ve giriş kaydı (`audit_log`, `login_log`)
+- [ ] Yeni özelliklerin unit, integration ve sayfa başına Selenium testleri
+
+| Yetki | Yönetici | Esnaf | Kasiyer |
+|---|---|---|---|
+| Müşterileri ve hesapları görme, veresiye ve tahsilat girme | ✔ | ✔ | ✔ |
+| Müşteri ekleme, düzenleme, silme; hareket iptali | ✔ | ✔ | - |
+| Borç hatırlatma, dükkân bilgileri | ✔ | ✔ | - |
+| Kullanıcı yönetimi | ✔ | - | - |
+
+**Bitiş ölçütü:** Veritabanında en az 15 kullanılan tablo var ve her rol yalnızca izin verilen işlemleri yapabiliyor.
+
+## Aşama 10 · Test yazan çoklu AI ajan
+
+| Ajan | Görevi | LLM |
+|---|---|---|
+| Analist | JaCoCo raporunu ve gereksinimleri okur, test edilmemiş yerleri seçer | Gemini |
+| Test yazarı | Bu yerler için JUnit testi yazar | Gemini |
+| Denetçi | Testi derleyip çalıştırır ve inceler; işe yaramayanı nedeniyle geri gönderir, geçeni projeye ekler | Groq |
+| Senaryo ajanı | Çalışan uygulamayı API üzerinden dener (6. aşamadaki ajan) | Groq |
+
+- [ ] JaCoCo raporuna integration testlerinin eklenmesi
+- [ ] Gemini bağlantısı; birinin kotası biterse diğer modele geçme
+- [ ] Analist, test yazarı ve denetçi
+- [ ] Ajanın eklediği testlerin sonraki pipeline'da çalışması
+
+LLM kotası biterse pipeline durmaz, durum rapora yazılır. Testin geçip geçmediğine LLM değil Maven karar verir.
+
+**Bitiş ölçütü:** Ajanlar kapsanmayan bir kodu buluyor, testini yazıyor ve bu test sonraki pipeline'da çalışıyor.
+
 ---
 
 ## Proje sahibinden gerekenler
@@ -247,7 +287,7 @@ Pipeline'ı durdurma kuralı:
 | Gereken | Hangi aşama için |
 |---|---|
 | Test aşamalarının başlatılması | 2, 3, 5 |
-| Ücretsiz Groq veya Gemini API anahtarı (GitHub Secret olarak, sohbete yazılmadan) | 6 |
+| Ücretsiz Groq ve Gemini API anahtarı (GitHub Secret olarak, sohbete yazılmadan) | 6, 10 |
 | Vercel hesabı ve erişim anahtarı (GitHub Secret olarak) | 7 |
 | Final ve teslim tarihi | Takvim |
 

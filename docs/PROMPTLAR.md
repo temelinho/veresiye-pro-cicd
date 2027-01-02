@@ -557,3 +557,20 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
 - **Sonuç:** İki servis karşılaştırıldı; doğrulanmış alan adı hazır olduğu için Resend seçildi ve Brevo kodu kaldırıldı.
   Sahte bir servisle yeniden denendi. Resend ile gerçek gönderim henüz denenmedi.
 - **Commit:** `feat: mail servisi Brevo yerine Resend oldu`
+
+## 51 · Hocanın ek şartları: roller, 15 tablo ve çoklu ajan
+
+- **Tarih:** 2027-01-02 · **Model:** Claude Opus 5.6
+- **Prompt:** Hocanın notu yapıştırılıp soruldu:
+  > zorunlu değil pdd ama jacoco eklenecek. nereye konumlanacagi bize kalmis. ci cd süreclerini yapmak temel amac, o sürecte sırayla ilerleniyor jenkinsta herhangi bir sürecte bir sıkıntı varsa duracak sorun yoksa devam edecek birim test icin en az 30 test, entegrasyon 15 20 test, end to end icin her bir sayfa icin yazilmali test selenium ile, en az 15 tabloluk veri tabanı olan en az 2 3 rol olan coklu yetki düzeyinin oldugu bir proje olacak. ai agent test yapay zeka agent yazmamız isteniyor bu asamaya gelene kadar testler icerinde cover etmedigimiz testler varsa (jacoco cıktısına göre de yailabilir) tespit etmek tespit edilenlerin test metodlarını kendi code basenine ekleyecek. bi sonraki asamada pipline tekrar tekrar calistirildiginda agentın ekledigi kodlar da calissin. agent icinde de tutabilirz. api key bulma konusunda da free llm bulabiliriz. o şekilde kullanabilirsiniz. deploy asamasi da local de olabilir ya da claudda deploy edin size kalmis.
+
+  > bu var mı bizde ne diyor burada
+
+  > veritabanı tablosu 5 tane mi bizde, bir de hoca birden fazla ajan olursa ekstra puan vericem dedi,
+
+  > 4 ajanın hepsi groq mu olacak yoksa gemini de bağlayalım mı
+
+  > Güncelle ve başla
+- **Sonuç:** Şartlar projeyle karşılaştırıldı: tablo sayısı, roller ve ajanın test kodu yazması eksikti. Plana 9. ve 10.
+  aşama eklendi; "yeni özellik eklenmez" ve "ajan kod yazmaz" kuralları bu şartlara göre değiştirildi.
+- **Commit:** `docs: plan hocanın ek şartlarına göre güncellendi`

@@ -30,7 +30,7 @@ Hoca adım adım ilerleyen bir süreç istiyor. Her seferinde **tek adım** yap,
 - Kullanıcı "hepsini yap" derse bile işi adımlara böl ve ilk adımı yap.
 - Günlükte kullanıcının promptunu düzeltmeden, olduğu gibi yaz. Eski kaydı silme veya değiştirme.
 - Sonuçları dürüst yaz: kalan, çalıştırılmayan veya elle düzeltilen kısım açıkça belirtilir.
-- FR-17, FR-18 ve FR-19 dışında uygulamaya yeni özellik eklenmez. Testin bulduğu hata düzeltilir ve ayrı commit olur.
+- Uygulamaya yalnızca hocanın ek şartları için gereken özellikler eklenir: roller (FR-20) ve planın 9. aşamasındaki tablolar. Testin bulduğu hata düzeltilir ve ayrı commit olur.
 
 ## Hocanın şartları
 
@@ -43,7 +43,12 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 - Unit: JUnit; başarılı ve başarısız sonuçlar raporlanır.
 - Integration: katmanlar arası etkileşim, veritabanı ve API birlikte doğrulanır.
 - E2E: Selenium ile web arayüzünden gerçek kullanıcı senaryoları.
-- AI ajanı kod üreten bir araç değil, **test eden** bir ajandır: gereksinimden senaryo üretir, eksik testi bulur, senaryoyu çalıştırır, sonucu ve logları yorumlayıp rapor yazar.
+- AI ajanı **test eden** bir ajandır: gereksinimden senaryo üretir, eksik testi bulur, senaryoyu çalıştırır, sonucu ve logları yorumlayıp rapor yazar.
+- Ajan, JaCoCo raporunda kapsanmayan kod için JUnit testi yazıp projeye ekler; eklenen testler sonraki pipeline'da çalışır. Ajan uygulama kodunu değiştirmez.
+- Birden fazla ajan ek puandır: analist, test yazarı, denetçi ve senaryo ajanı.
+- En az 30 unit, 15-20 integration testi; her sayfa için Selenium testi; JaCoCo.
+- En az 15 tablolu veritabanı ve farklı yetkileri olan en az 2-3 rol.
+- Deploy yerelde veya bulutta olabilir.
 - Deploy: otomatik paketleme, dağıtım ve `/health` ile doğrulama.
 - Yalnızca ücretsiz veya yerel LLM kullanılır.
 
