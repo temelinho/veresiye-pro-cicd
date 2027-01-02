@@ -32,6 +32,14 @@
             <c:if test="${not empty lastReminder}"><span id="last-reminder" class="badge">Son hatırlatma: ${lastReminder.sentAtText}${lastReminder.simulated ? ' (deneme, mail gitmedi)' : ''}</span></c:if>
         </p>
     </c:if>
+    <c:choose>
+        <c:when test="${not empty openPromise}">
+            <p><span id="open-promise" class="badge">Ödeme sözü: ${openPromise.dueDateText}, <fmt:formatNumber value="${openPromise.amount}" minFractionDigits="2" maxFractionDigits="2"/> ₺${openPromise.overdue ? ' (günü geçti)' : ''}</span></p>
+        </c:when>
+        <c:when test="${account.debtor && currentUser.can('ENTRY_ADD')}">
+            <p><a id="new-promise" href="${ctx}/promises/new?customerId=${cust.id}">Ödeme sözü al</a></p>
+        </c:when>
+    </c:choose>
     <div class="cards">
         <div class="card">
             <span class="label">Güncel Bakiye</span>

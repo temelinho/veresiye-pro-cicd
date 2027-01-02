@@ -603,3 +603,12 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   veritabanı 13 tablo oldu. Yerelde elle denendi: satış borcu ve stoğu birlikte değiştirdi, iptal stoğu geri koydu, aynı
   anda yapılan 8 satışta stok eksiye düşmedi. Bu özelliğin testleri henüz yazılmadı.
 - **Commit:** `feat: veresiye satış ve stok takibi eklendi (FR-22)`
+
+## 55 · Ödeme sözü (FR-23)
+
+- **Tarih:** 2027-01-02 · **Model:** Claude Opus 5.6
+- **Prompt:** Kalan iki iş (ödeme sözü; işlem ve giriş kaydı) sayıldıktan sonra:
+  > kalan işleri başla ve bitir
+- **Sonuç:** `payment_promise` tablosu, iki sayfa ve API eklendi; veritabanı 14 tablo oldu. Kurallar yerelde elle denendi;
+  günü geçen söz, kaydın tarihi geçici veritabanında geriye alınarak denendi. Testleri henüz yazılmadı.
+- **Commit:** `feat: ödeme sözü eklendi (FR-23)`

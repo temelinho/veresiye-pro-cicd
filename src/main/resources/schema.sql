@@ -133,6 +133,17 @@ CREATE TABLE IF NOT EXISTS stock_movement (
     CONSTRAINT fk_movement_sale FOREIGN KEY (sale_id) REFERENCES sale (id) ON DELETE SET NULL
 );
 
+-- Ödeme sözleri (FR-23), müşteri silinince onunla birlikte silinir
+CREATE TABLE IF NOT EXISTS payment_promise (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    customer_id BIGINT        NOT NULL,
+    due_date    DATE          NOT NULL,
+    amount      DECIMAL(12,2) NOT NULL CHECK (amount > 0),
+    status      VARCHAR(10)   NOT NULL CHECK (status IN ('OPEN', 'KEPT', 'CANCELLED')),
+    created_at  TIMESTAMP     NOT NULL,
+    CONSTRAINT fk_promise_customer FOREIGN KEY (customer_id) REFERENCES customer (id) ON DELETE CASCADE
+);
+
 -- Bu sütunlardan önce oluşturulmuş veritabanları için
 ALTER TABLE customer ADD COLUMN IF NOT EXISTS email VARCHAR(254);
 ALTER TABLE ledger_entry ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMP;

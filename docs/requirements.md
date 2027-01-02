@@ -130,7 +130,7 @@ kodlarıdır. Alan hatalarının hepsi `400` ve `VALIDATION_ERROR` döner; `fiel
 ## FR-20 · Kullanıcılar ve roller
 
 - Üç rol vardır: Yönetici (`ADMIN`), Esnaf (`OWNER`) ve Kasiyer (`CASHIER`).
-- Kasiyer müşterileri, hesapları ve dükkân bilgilerini görür, veresiye, tahsilat ve satış girer. Başka bir şeyi değiştiremez.
+- Kasiyer müşterileri, hesapları ve dükkân bilgilerini görür, veresiye, tahsilat, satış ve ödeme sözü girer. Başka bir şeyi değiştiremez.
 - Esnaf ayrıca müşteri ekler, düzenler ve siler, hareket iptal eder, borç hatırlatır, dükkân bilgilerini ve ürünleri
   değiştirir.
 - Kullanıcıları yalnızca yönetici görür, ekler ve değiştirir.
@@ -165,3 +165,13 @@ kodlarıdır. Alan hatalarının hepsi `400` ve `VALIDATION_ERROR` döner; `fiel
 - Satış, borç hareketi iptal edilerek iptal edilir (FR-14); ürünler stoğa geri konur.
 - Stok girişi ve çıkışı yalnızca yönetici ve esnaf tarafından elle yapılabilir. Çıkış stoktan fazla olamaz.
 - Müşteri silinince satışları da silinir, stok değişmez.
+
+## FR-23 · Ödeme sözü
+
+- Borcu olan müşteriden gün ve tutar belirtilerek ödeme sözü alınır. Borcu yoksa: `409` (`NO_DEBT`).
+- Gün bugünden önce veya bir yıldan sonra olamaz.
+- Tutar mevcut borçtan fazla olamaz: `409` (`PROMISE_EXCEEDS_DEBT`).
+- Müşterinin aynı anda tek açık sözü olur: `409` (`OPEN_PROMISE_EXISTS`).
+- Söz borcu değiştirmez; ödeme gelince tahsilat ayrıca girilir.
+- Söz "tutuldu" veya "iptal" olarak kapatılır. Kapanmış söz yeniden kapatılamaz: `409` (`PROMISE_CLOSED`).
+- Açık sözler gününe göre sıralı listelenir, günü geçenler işaretlenir.

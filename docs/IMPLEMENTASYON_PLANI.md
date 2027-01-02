@@ -250,13 +250,13 @@ Hocanın ek şartları: en az 15 tablo ve farklı yetkileri olan en az 2-3 rol. 
 - [x] FR-20 · Kullanıcılar ve roller (`role`, `role_permission`, `app_user`)
 - [x] FR-21 · Ürünler ve kategoriler (`category`, `product`)
 - [x] FR-22 · Veresiye satış ve satış kalemleri (`sale`, `sale_item`), stok hareketi (`stock_movement`)
-- [ ] Ödeme sözü (`payment_promise`)
+- [x] FR-23 · Ödeme sözü (`payment_promise`)
 - [ ] İşlem ve giriş kaydı (`audit_log`, `login_log`)
 - [ ] Yeni özelliklerin unit, integration ve sayfa başına Selenium testleri
 
 | Yetki | Yönetici | Esnaf | Kasiyer |
 |---|---|---|---|
-| Müşterileri ve hesapları görme, veresiye, tahsilat ve satış girme | ✔ | ✔ | ✔ |
+| Müşterileri ve hesapları görme, veresiye, tahsilat, satış ve ödeme sözü girme | ✔ | ✔ | ✔ |
 | Müşteri ekleme, düzenleme, silme; hareket iptali | ✔ | ✔ | - |
 | Borç hatırlatma, dükkân bilgileri, ürün, kategori ve stok yönetimi | ✔ | ✔ | - |
 | Kullanıcı yönetimi | ✔ | - | - |

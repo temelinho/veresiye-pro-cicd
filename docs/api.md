@@ -40,6 +40,10 @@ Kurallar [requirements.md](requirements.md) dosyasındadır; bu belge isteklerin
 | GET | `/api/customers/{id}/sales` | - | `200` satış dizisi |
 | POST | `/api/customers/{id}/sales` | satış | `201` satış |
 | GET | `/api/sales/{id}` | - | `200` satış |
+| GET | `/api/promises` | - | `200` açık ödeme sözleri |
+| POST | `/api/promises/{id}/close` | `{status}`: `KEPT` veya `CANCELLED` | `200` ödeme sözü |
+| GET | `/api/customers/{id}/promises` | - | `200` ödeme sözü dizisi |
+| POST | `/api/customers/{id}/promises` | ödeme sözü | `201` ödeme sözü |
 | GET | `/api/me` | - | `200` giriş yapan kullanıcı ve `permissions` dizisi |
 | GET | `/api/users` | - | `200` kullanıcı dizisi |
 | POST | `/api/users` | yeni kullanıcı | `201` kullanıcı |
@@ -55,6 +59,7 @@ Kurallar [requirements.md](requirements.md) dosyasındadır; bu belge isteklerin
 | ürün | `name`, `categoryId`, `price`; hepsi zorunlu. Değiştirirken `active` (`true` veya `false`) da zorunlu |
 | stok | `type` (`IN` giriş, `OUT` çıkış), `quantity`; ikisi de zorunlu |
 | satış | `items`: `{productId, quantity}` dizisi, zorunlu |
+| ödeme sözü | `dueDate` (`2027-01-15` biçiminde), `amount`; ikisi de zorunlu |
 | yeni kullanıcı | `username`, `fullName`, `password`, `role` (`ADMIN`, `OWNER` veya `CASHIER`); hepsi zorunlu |
 | kullanıcı | `fullName`, `role`, `active` (`true` veya `false`); hepsi zorunlu. `password` gönderilmezse değişmez |
 
@@ -102,6 +107,13 @@ Stok hareketi (`type`: `IN`, `OUT`, `SALE` veya `SALE_CANCEL`; çıkışta `quan
 {"id": 4, "type": "SALE", "quantity": -2, "createdAt": "2027-01-02T12:30:00"}
 ```
 
+Ödeme sözü (`status`: `OPEN`, `KEPT` veya `CANCELLED`; `overdue`, açık sözün günü geçtiyse `true`):
+
+```json
+{"id": 1, "customerId": 1, "customerName": "Ayşe Yılmaz", "dueDate": "2027-01-15", "amount": 250.00,
+ "status": "OPEN", "overdue": false, "createdAt": "2027-01-02T12:30:00"}
+```
+
 Kullanıcı:
 
 ```json
@@ -124,6 +136,6 @@ Kullanıcı:
 | `403` | `CROSS_SITE_REQUEST`, `FORBIDDEN` |
 | `404` | `NOT_FOUND` |
 | `405` | `METHOD_NOT_ALLOWED`; izin verilenler `Allow` başlığındadır |
-| `409` | İş kuralı ihlali: `DUPLICATE_PHONE`, `NO_DEBT`, `PAYMENT_EXCEEDS_DEBT`, `CREDIT_LIMIT_EXCEEDED`, `BALANCE_NOT_ZERO`, `ALREADY_CANCELLED`, `CANCEL_EXCEEDS_BALANCE`, `NO_EMAIL`, `ALREADY_SENT_TODAY`, `NO_SHOP_PROFILE`, `DUPLICATE_USERNAME`, `OWN_ACCOUNT`, `DUPLICATE_PRODUCT`, `DUPLICATE_CATEGORY`, `CATEGORY_NOT_EMPTY`, `INSUFFICIENT_STOCK`, `PRODUCT_INACTIVE` |
+| `409` | İş kuralı ihlali: `DUPLICATE_PHONE`, `NO_DEBT`, `PAYMENT_EXCEEDS_DEBT`, `CREDIT_LIMIT_EXCEEDED`, `BALANCE_NOT_ZERO`, `ALREADY_CANCELLED`, `CANCEL_EXCEEDS_BALANCE`, `NO_EMAIL`, `ALREADY_SENT_TODAY`, `NO_SHOP_PROFILE`, `DUPLICATE_USERNAME`, `OWN_ACCOUNT`, `DUPLICATE_PRODUCT`, `DUPLICATE_CATEGORY`, `CATEGORY_NOT_EMPTY`, `INSUFFICIENT_STOCK`, `PRODUCT_INACTIVE`, `PROMISE_EXCEEDS_DEBT`, `OPEN_PROMISE_EXISTS`, `PROMISE_CLOSED` |
 | `500` | `INTERNAL_ERROR`: beklenmeyen hata, her zaman uygulama hatasıdır |
 | `502` | `MAIL_FAILED` |

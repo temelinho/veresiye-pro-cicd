@@ -29,6 +29,7 @@ public class CustomerDetailServlet extends BaseServlet {
         // Satıştan gelen hareketler fişe bağlanır: hareket no -> satış no
         req.setAttribute("saleIds", servlet.app().sales().history(id).stream()
                 .collect(Collectors.toMap(Sale::entryId, Sale::id)));
+        servlet.app().promises().openPromise(id).ifPresent(p -> req.setAttribute("openPromise", p));
         servlet.app().reminders().history(id).stream().findFirst()
                 .ifPresent(last -> req.setAttribute("lastReminder", last));
     }

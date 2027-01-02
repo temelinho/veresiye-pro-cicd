@@ -12,6 +12,7 @@ import com.veresiyepro.model.Category;
 import com.veresiyepro.model.LedgerEntry;
 import com.veresiyepro.model.LedgerSummary;
 import com.veresiyepro.model.MailMessage;
+import com.veresiyepro.model.PaymentPromise;
 import com.veresiyepro.model.Product;
 import com.veresiyepro.model.Reminder;
 import com.veresiyepro.model.ReminderTemplate;
@@ -72,6 +73,10 @@ import java.util.logging.Logger;
  * GET    /api/customers/{id}/sales  müşterinin satışları
  * POST   /api/customers/{id}/sales  ürün seçerek veresiye satış
  * GET    /api/sales/{id}            satış
+ * GET    /api/promises              açık ödeme sözleri
+ * POST   /api/promises/{id}/close   sözü kapat
+ * GET    /api/customers/{id}/promises müşterinin ödeme sözleri
+ * POST   /api/customers/{id}/promises ödeme sözü al
  * GET    /api/me                    giriş yapan kullanıcı ve yetkileri
  * GET    /api/users                 kullanıcılar
  * POST   /api/users                 yeni kullanıcı
@@ -174,6 +179,16 @@ public class ApiServlet extends HttpServlet {
             write(resp, 200, saleJson(app().sales().get(parseId(p[2]))));
             return;
         }
+        if (p.length == 2 && p[1].equals("promises")) {
+            requireMethod(method, "GET");
+            write(resp, 200, app().promises().listOpen().stream().map(ApiServlet::promiseJson).toList());
+            return;
+        }
+        if (p.length == 4 && p[1].equals("promises") && p[3].equals("close")) {
+            requireMethod(method, "POST");
+            write(resp, 200, promiseJson(app().promises().close(parseId(p[2]), text(readBody(req), "status"))));
+            return;
+        }
         if (p.length >= 2 && p[1].equals("customers")) {
             if (p.length == 2) {
                 customers(method, req, resp);
@@ -190,6 +205,10 @@ public class ApiServlet extends HttpServlet {
             }
             if (p.length == 4 && p[3].equals("sales")) {
                 sales(method, id, req, resp);
+                return;
+            }
+            if (p.length == 4 && p[3].equals("promises")) {
+                promises(method, id, req, resp);
                 return;
             }
             if (p.length == 4 && p[3].equals("reminder-draft")) {
@@ -286,6 +305,17 @@ public class ApiServlet extends HttpServlet {
             write(resp, 200, app().sales().history(id).stream().map(ApiServlet::saleJson).toList());
         } else if (method.equals("POST")) {
             write(resp, 201, saleJson(app().sales().sell(currentUser(req), id, saleLines(readBody(req)))));
+        } else {
+            throw new MethodNotAllowed("GET, POST");
+        }
+    }
+
+    private void promises(String method, long id, HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (method.equals("GET")) {
+            write(resp, 200, app().promises().history(id).stream().map(ApiServlet::promiseJson).toList());
+        } else if (method.equals("POST")) {
+            JsonNode body = readBody(req);
+            write(resp, 201, promiseJson(app().promises().promise(id, text(body, "dueDate"), text(body, "amount"))));
         } else {
             throw new MethodNotAllowed("GET, POST");
         }
@@ -421,6 +451,19 @@ public class ApiServlet extends HttpServlet {
         m.put("price", p.price());
         m.put("stock", p.stock());
         m.put("active", p.active());
+        return m;
+    }
+
+    static Map<String, Object> promiseJson(PaymentPromise p) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", p.id());
+        m.put("customerId", p.customerId());
+        m.put("customerName", p.customerName());
+        m.put("dueDate", p.dueDate());
+        m.put("amount", p.amount());
+        m.put("status", p.status().name());
+        m.put("overdue", p.overdue());
+        m.put("createdAt", p.createdAt());
         return m;
     }
 
