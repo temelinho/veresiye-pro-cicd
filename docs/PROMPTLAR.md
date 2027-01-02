@@ -535,3 +535,14 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
   Unit Test aşamasında durdu, sonraki dört aşama çalışmadı ve canlı sürüm değişmedi. Test ardından düzeltildi.
 - **Commit:** `test: pipeline'ın durduğunu göstermek için bir test bilerek bozuldu`,
   `test: bilerek bozulan test düzeltildi`, `docs: bozuk test denemesinin sonucu belgelere eklendi`
+
+## 49 · Gerçek mail servisi
+
+- **Tarih:** 2027-01-02 · **Model:** Claude Opus 5.6
+- **Prompt:**
+  > mail servisini de halledelim ardından diğerini yapariz
+- **Sonuç:** Hatırlatma mailleri için Brevo göndericisi eklendi; yeni kütüphane gerekmedi. Anahtar ve gönderen adresi
+  ortam değişkeninden okunur, tanımlı değilse deneme modu sürer. Sahte bir servisle denendi: istek içeriği ve Türkçe
+  karakterler doğru, servis hatasında kayıt oluşturmayan hata fırlatılıyor. Testlerin gerçek mail göndermesi `pom.xml`
+  içinde engellendi. Brevo ile gerçek gönderim henüz denenmedi; hesabı kullanıcı açacak.
+- **Commit:** `feat: hatırlatma mailleri Brevo ile gönderiliyor`

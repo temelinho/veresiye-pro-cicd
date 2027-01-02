@@ -2,7 +2,7 @@ package com.veresiyepro.service;
 
 import com.veresiyepro.model.MailMessage;
 
-/** Mail gönderen dış servis. Testlerde ve servis bağlanana kadar taklidi kullanılır. */
+/** Mail gönderen dış servis. Testlerde ve servis ayarlanmamışsa taklidi kullanılır. */
 public interface MailSender {
 
     /** @throws MailException mail gönderilemezse */

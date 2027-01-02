@@ -13,7 +13,7 @@ Code Commit → Build → Unit Test → Integration Test → E2E Test → AI Age
 
 | # | Aşama | Durum | Bağlı olduğu aşama |
 |---|---|---|---|
-| 1 | Uygulama | 🟡 Özellikler bitti; yalnızca mail servisinin bağlanması duruyor | - |
+| 1 | Uygulama | 🟡 Özellikler bitti; mail servisinin kodu hazır, Brevo hesabı bekleniyor | - |
 | 2 | Unit testler | ✅ Tamamlandı (153 test geçiyor, satır kapsamı %92,8) | 1 |
 | 3 | Integration testler | ✅ Tamamlandı (92 test geçiyor) | 1 |
 | 4 | CI pipeline (GitHub Actions) | ✅ Tamamlandı (altı aşama kurulu; başarısız aşama sonrakileri durduruyor) | 2, 3 |
@@ -90,7 +90,8 @@ Proje sahibinin kararıyla kapsam bu üç özellik kadar genişletildi. SMS, top
 - [x] FR-17 · Dükkân bilgileri: dükkân adı, sahibi, telefon, e-posta (`/shop`, `/api/shop`)
 - [x] FR-18 · Müşteriye isteğe bağlı e-posta alanı
 - [x] FR-19 · Borç hatırlatma maili (deneme modunda; `/customers/reminder`, `/reminder-template`)
-- [ ] Gerçek mail servisinin bağlanması
+- [x] Gerçek mail göndericisi (Brevo)
+- [ ] Brevo hesabının ve anahtarının canlı uygulamaya tanımlanması
 
 FR-19 kuralları:
 - Mail yalnızca dükkân sahibi isterse gider, kendiliğinden gönderilmez.
@@ -98,7 +99,7 @@ FR-19 kuralları:
 - Borcu veya e-postası olmayan müşteriye gönderilmez; aynı müşteriye aynı gün ikinci kez gönderilmez.
 - Dükkân bilgileri kaydedilmemişse gönderilmez; müşteri mailin kimden geldiğini bilmelidir.
 - Gönderim başarısız olursa "gönderildi" olarak kaydedilmez.
-- Gerçek servis bağlanana kadar gönderim taklit edilir; testler hiçbir zaman gerçek mail göndermez.
+- Mail servisi ayarlanmamışsa gönderim taklit edilir; testler hiçbir zaman gerçek mail göndermez.
 
 **Bitiş ölçütü:** Özellikler eklendi, proje derleniyor, README'deki gereksinim ve API tabloları güncel.
 Bundan sonra yeni özellik eklenmez; aksi hâlde yazılan testlerin değişmesi gerekir.
@@ -236,7 +237,7 @@ Pipeline'ı durdurma kuralı:
 
 - [x] Bir testi bilerek bozup pipeline'ın durduğunu ve deploy yapılmadığını gösterme
 - [x] README: canlı adres, pipeline durumu, ekran görüntüleri
-- [x] Prompt günlüğünün kontrolü (48 kayıt, commit başlıkları `git log` ile eşleşiyor)
+- [x] Prompt günlüğünün kontrolü (49 kayıt, commit başlıkları `git log` ile eşleşiyor)
 - [x] Sunum akışı ([SUNUM.md](SUNUM.md))
 
 ---

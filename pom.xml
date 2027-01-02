@@ -142,6 +142,11 @@
                     <includes>
                         <include>**/*Test.java</include>
                     </includes>
+                    <!-- Bilgisayarda mail anahtarı tanımlı olsa bile testler gerçek mail göndermesin -->
+                    <environmentVariables>
+                        <VERESIYE_MAIL_API_KEY/>
+                        <VERESIYE_MAIL_FROM/>
+                    </environmentVariables>
                     <!-- Kapsam dosyası bilerek göreli yolda: jacoco:prepare-agent mutlak yol verir ve klasör
                          adında Türkçe karakter varsa Windows'ta yol bozulup rapor oluşmaz -->
                     <argLine>-javaagent:@{org.jacoco:org.jacoco.agent:jar:runtime}=destfile=target/jacoco.exec,includes=com.veresiyepro.* -Dfile.encoding=UTF-8</argLine>
@@ -159,6 +164,11 @@
                     </includes>
                     <!-- Hiç test bulunamazsa aşama başarılı görünmesin -->
                     <failIfNoTests>true</failIfNoTests>
+                    <!-- Bilgisayarda mail anahtarı tanımlı olsa bile testler gerçek mail göndermesin -->
+                    <environmentVariables>
+                        <VERESIYE_MAIL_API_KEY/>
+                        <VERESIYE_MAIL_FROM/>
+                    </environmentVariables>
                     <argLine>-Dfile.encoding=UTF-8</argLine>
                     <systemPropertyVariables>
                         <headless>${headless}</headless>

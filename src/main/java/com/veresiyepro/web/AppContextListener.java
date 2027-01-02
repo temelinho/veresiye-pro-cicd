@@ -2,6 +2,8 @@ package com.veresiyepro.web;
 
 import com.veresiyepro.App;
 import com.veresiyepro.db.Database;
+import com.veresiyepro.service.BrevoMailSender;
+import com.veresiyepro.service.MailSender;
 import com.veresiyepro.service.SimulatedMailSender;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
@@ -25,6 +27,8 @@ import java.util.stream.Stream;
  *   <li>veresiye.password / VERESIYE_PASSWORD - giriş parolası; zorunlu, yoksa uygulama açılmaz</li>
  *   <li>veresiye.seed / VERESIYE_SEED_DEMO - "true" ise boş veritabanına örnek kayıtlar ekler</li>
  *   <li>VERESIYE_SECURE_COOKIE - "true" ise oturum çerezi yalnızca HTTPS ile gönderilir</li>
+ *   <li>VERESIYE_MAIL_API_KEY ve VERESIYE_MAIL_FROM - Brevo anahtarı ve doğrulanmış gönderen adresi; ikisi
+ *       birden tanımlı değilse uygulama deneme modunda çalışır ve mail göndermez</li>
  *   <li>APP_VERSION - /health'te görünen sürüm</li>
  * </ul>
  */
@@ -54,7 +58,7 @@ public class AppContextListener implements ServletContextListener {
         // Veritabanı zamanı mikrosaniyeye kadar saklar; saat daha hassas olursa kayıt anında dönen
         // değer, sonradan okunan değerden farklı olur
         Clock clock = Clock.tick(Clock.system(ZoneId.of("Europe/Istanbul")), Duration.ofNanos(1_000));
-        App app = App.create(pool, clock, new SimulatedMailSender(), version);
+        App app = App.create(pool, clock, mailSender(), version);
 
         if ("true".equalsIgnoreCase(firstNonBlank(ctx.getInitParameter("veresiye.seed"),
                 System.getenv("VERESIYE_SEED_DEMO"), "false"))) {
@@ -69,6 +73,18 @@ public class AppContextListener implements ServletContextListener {
         if (pool != null) {
             pool.dispose();
         }
+    }
+
+    private static MailSender mailSender() {
+        String apiKey = firstNonBlank(System.getenv("VERESIYE_MAIL_API_KEY"));
+        String from = firstNonBlank(System.getenv("VERESIYE_MAIL_FROM"));
+        if (apiKey == null || from == null) {
+            if (apiKey != null || from != null) {
+                LOG.warning("VERESIYE_MAIL_API_KEY ve VERESIYE_MAIL_FROM birlikte tanımlanmalı; deneme modu açık");
+            }
+            return new SimulatedMailSender();
+        }
+        return new BrevoMailSender(BrevoMailSender.DEFAULT_URL, apiKey.strip(), from.strip());
     }
 
     private static Credentials credentials(ServletContext ctx) {

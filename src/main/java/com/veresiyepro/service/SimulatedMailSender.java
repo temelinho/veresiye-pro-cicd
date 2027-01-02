@@ -4,7 +4,7 @@ import com.veresiyepro.model.MailMessage;
 
 import java.util.logging.Logger;
 
-/** Gerçek servis bağlanana kadar kullanılan taklit: hiçbir yere mail göndermez. */
+/** Mail servisi ayarlanmamışsa kullanılan taklit: hiçbir yere mail göndermez. */
 public class SimulatedMailSender implements MailSender {
 
     private static final Logger LOG = Logger.getLogger(SimulatedMailSender.class.getName());
