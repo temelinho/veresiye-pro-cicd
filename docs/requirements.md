@@ -175,3 +175,12 @@ kodlarıdır. Alan hatalarının hepsi `400` ve `VALIDATION_ERROR` döner; `fiel
 - Söz borcu değiştirmez; ödeme gelince tahsilat ayrıca girilir.
 - Söz "tutuldu" veya "iptal" olarak kapatılır. Kapanmış söz yeniden kapatılamaz: `409` (`PROMISE_CLOSED`).
 - Açık sözler gününe göre sıralı listelenir, günü geçenler işaretlenir.
+
+## FR-24 · İşlem ve giriş kaydı
+
+- Başarılı her değişiklik kaydedilir: kim, ne zaman, hangi işlem, hangi istek. Reddedilen veya hatalı istek yazılmaz.
+- Giriş sayfasındaki her deneme ve API'deki başarısız denemeler kaydedilir. API'de başarılı giriş, kullanıcının bilgisi
+  sunucu açıldıktan sonra ilk kez doğrulandığında yazılır, sonraki isteklerde yinelenmez.
+- Kayıtlı olmayan kullanıcı adı yazılmaz; oraya yanlışlıkla parola girilmiş olabilir.
+- Parola ve API istek gövdesi kayda geçmez.
+- Kayıtları yalnızca yönetici görür, kimse değiştiremez veya silemez. En yeni 100 kayıt gösterilir.

@@ -24,7 +24,9 @@ public class LoginServlet extends BaseServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String username = req.getParameter("username");
-        if (app().users().authenticate(username, req.getParameter("password")).isEmpty()) {
+        boolean success = app().users().authenticate(username, req.getParameter("password")).isPresent();
+        app().audit().recordLogin(username, false, success);
+        if (!success) {
             resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             req.setAttribute("error", "Kullanıcı adı veya parola hatalı.");
             req.setAttribute("form", formValues(req, "username"));

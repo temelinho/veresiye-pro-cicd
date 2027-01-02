@@ -44,6 +44,8 @@ Kurallar [requirements.md](requirements.md) dosyasındadır; bu belge isteklerin
 | POST | `/api/promises/{id}/close` | `{status}`: `KEPT` veya `CANCELLED` | `200` ödeme sözü |
 | GET | `/api/customers/{id}/promises` | - | `200` ödeme sözü dizisi |
 | POST | `/api/customers/{id}/promises` | ödeme sözü | `201` ödeme sözü |
+| GET | `/api/audit-log` | - | `200` en yeni 100 işlem |
+| GET | `/api/login-log` | - | `200` en yeni 100 giriş denemesi |
 | GET | `/api/me` | - | `200` giriş yapan kullanıcı ve `permissions` dizisi |
 | GET | `/api/users` | - | `200` kullanıcı dizisi |
 | POST | `/api/users` | yeni kullanıcı | `201` kullanıcı |
@@ -119,6 +121,19 @@ Kullanıcı:
 ```json
 {"id": 2, "username": "kasa1", "fullName": "Veli Kaya", "role": "CASHIER", "active": true,
  "createdAt": "2027-01-02T12:30:00"}
+```
+
+İşlem kaydı (`action` gereken yetkidir; `detail` API isteklerinde `null` olur):
+
+```json
+{"id": 3, "username": "kasa1", "action": "ENTRY_ADD", "request": "POST /customers/entries customerId=2",
+ "detail": "Veresiye yazıldı: 12,00 ₺", "createdAt": "2027-01-02T12:30:00"}
+```
+
+Giriş denemesi (`username`, kayıtlı bir kullanıcı adı değilse `null`; `api`, giriş sayfasındansa `false`):
+
+```json
+{"id": 5, "username": "kasa1", "api": false, "success": false, "createdAt": "2027-01-02T12:30:00"}
 ```
 
 ## Hatalar

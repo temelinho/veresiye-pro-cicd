@@ -8,10 +8,12 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.veresiyepro.App;
 import com.veresiyepro.model.CustomerAccount;
+import com.veresiyepro.model.AuditRecord;
 import com.veresiyepro.model.Category;
 import com.veresiyepro.model.LedgerEntry;
 import com.veresiyepro.model.LedgerSummary;
 import com.veresiyepro.model.MailMessage;
+import com.veresiyepro.model.LoginRecord;
 import com.veresiyepro.model.PaymentPromise;
 import com.veresiyepro.model.Product;
 import com.veresiyepro.model.Reminder;
@@ -77,6 +79,8 @@ import java.util.logging.Logger;
  * POST   /api/promises/{id}/close   sözü kapat
  * GET    /api/customers/{id}/promises müşterinin ödeme sözleri
  * POST   /api/customers/{id}/promises ödeme sözü al
+ * GET    /api/audit-log             son işlemler
+ * GET    /api/login-log             son giriş denemeleri
  * GET    /api/me                    giriş yapan kullanıcı ve yetkileri
  * GET    /api/users                 kullanıcılar
  * POST   /api/users                 yeni kullanıcı
@@ -131,6 +135,16 @@ public class ApiServlet extends HttpServlet {
         }
         if (p.length == 2 && p[1].equals("reminder-template")) {
             reminderTemplate(method, req, resp);
+            return;
+        }
+        if (p.length == 2 && p[1].equals("audit-log")) {
+            requireMethod(method, "GET");
+            write(resp, 200, app().audit().latestActions().stream().map(ApiServlet::auditJson).toList());
+            return;
+        }
+        if (p.length == 2 && p[1].equals("login-log")) {
+            requireMethod(method, "GET");
+            write(resp, 200, app().audit().latestLogins().stream().map(ApiServlet::loginJson).toList());
             return;
         }
         if (p.length == 2 && p[1].equals("me")) {
@@ -451,6 +465,27 @@ public class ApiServlet extends HttpServlet {
         m.put("price", p.price());
         m.put("stock", p.stock());
         m.put("active", p.active());
+        return m;
+    }
+
+    static Map<String, Object> auditJson(AuditRecord a) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", a.id());
+        m.put("username", a.username());
+        m.put("action", a.action().name());
+        m.put("request", a.request());
+        m.put("detail", a.detail());
+        m.put("createdAt", a.createdAt());
+        return m;
+    }
+
+    static Map<String, Object> loginJson(LoginRecord l) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", l.id());
+        m.put("username", l.username());
+        m.put("api", l.api());
+        m.put("success", l.success());
+        m.put("createdAt", l.createdAt());
         return m;
     }
 

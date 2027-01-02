@@ -3,7 +3,7 @@
 <c:set var="pageTitle" value="Kullanıcılar"/>
 <%@ include file="_header.jspf" %>
 
-<p><a id="back-link" href="${ctx}/">← Müşteri listesi</a></p>
+<p><a id="back-link" href="${ctx}/">← Müşteri listesi</a><c:if test="${currentUser.can('AUDIT_VIEW')}"> · <a id="audit-link" href="${ctx}/audit">İşlem kaydı</a></c:if></p>
 
 <div class="grid">
     <section class="panel">

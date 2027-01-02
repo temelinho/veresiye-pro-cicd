@@ -17,6 +17,7 @@ import java.util.Base64;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -28,6 +29,9 @@ public class AuthFilter extends HttpFilter {
 
     static final String SESSION_USER = "user";
     public static final String CURRENT_USER = "currentUser";
+    /** Sayfada yapılan değişikliğin başarı mesajı; yoksa değişiklik yapılmamıştır. */
+    static final String ACTION_DONE = "actionDone";
+    private static final Set<String> RECORD_PARAMETERS = new TreeSet<>(Set.of("customerId", "entryId", "id"));
     private static final Set<String> PUBLIC_PATHS = Set.of("/health", "/login");
 
     /** Parola özeti bilerek yavaş hesaplanır; her API isteğinde beklememek için doğrulanan bilgi bellekte tutulur. */
@@ -72,6 +76,30 @@ public class AuthFilter extends HttpFilter {
             return;
         }
         chain.doFilter(req, resp);
+        if (needed != null && !AccessRules.SAFE_METHODS.contains(req.getMethod())) {
+            recordAction(req, resp, api, user.get(), needed);
+        }
+    }
+
+    /** FR-24: yalnızca başarılı değişiklikler yazılır. İstek gövdesi yazılmaz, içinde parola olabilir. */
+    private void recordAction(HttpServletRequest req, HttpServletResponse resp, boolean api, User user,
+                              Permission action) {
+        String detail = (String) req.getAttribute(ACTION_DONE);
+        boolean done = api ? resp.getStatus() < 300 : detail != null;
+        if (!done) {
+            return;
+        }
+        StringBuilder request = new StringBuilder(req.getMethod()).append(' ').append(req.getServletPath());
+        if (api) {
+            request.append(req.getPathInfo());
+        } else {
+            for (String name : RECORD_PARAMETERS) {
+                if (req.getParameter(name) != null) {
+                    request.append(' ').append(name).append('=').append(req.getParameter(name).trim());
+                }
+            }
+        }
+        app().audit().recordAction(user, action, request.toString(), detail);
     }
 
     static boolean isLoggedIn(HttpServletRequest req) {
@@ -92,7 +120,11 @@ public class AuthFilter extends HttpFilter {
     }
 
     private UserService users() {
-        return ((App) getServletContext().getAttribute(AppContextListener.APP_ATTRIBUTE)).users();
+        return app().users();
+    }
+
+    private App app() {
+        return (App) getServletContext().getAttribute(AppContextListener.APP_ATTRIBUTE);
     }
 
     private Optional<User> basicAuthUser(HttpServletRequest req) {
@@ -119,7 +151,9 @@ public class AuthFilter extends HttpFilter {
                 return user;
             }
         }
+        // Bellekteki bilgiyle doğrulanan istekler yeni giriş sayılmaz, kayda yazılmaz
         Optional<User> user = users().authenticate(username, password);
+        app().audit().recordLogin(username, true, user.isPresent());
         user.ifPresent(u -> verified.put(username, new Verified(new Credentials(username, password), u.passwordHash())));
         return user;
     }

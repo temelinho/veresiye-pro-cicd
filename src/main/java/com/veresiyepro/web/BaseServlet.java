@@ -39,6 +39,9 @@ abstract class BaseServlet extends HttpServlet {
 
     protected void flash(HttpServletRequest req, String type, String message) {
         req.getSession().setAttribute("flash", new Flash(type, message));
+        if (type.equals("success")) {
+            req.setAttribute(AuthFilter.ACTION_DONE, message);
+        }
     }
 
     protected void redirect(HttpServletRequest req, HttpServletResponse resp, String path) throws IOException {

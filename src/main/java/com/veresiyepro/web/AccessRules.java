@@ -30,6 +30,7 @@ final class AccessRules {
             case "/products" -> safe ? null : Permission.PRODUCT_EDIT;
             case "/products/edit", "/products/stock", "/categories", "/categories/delete" -> Permission.PRODUCT_EDIT;
             case "/users", "/users/edit" -> Permission.USER_MANAGE;
+            case "/audit" -> Permission.AUDIT_VIEW;
             case "/logout" -> null;
             default -> safe ? null : Permission.USER_MANAGE;
         };
@@ -42,6 +43,9 @@ final class AccessRules {
         String sub = p.length > 3 ? p[3] : "";
         if (resource.equals("users") || resource.equals("roles")) {
             return Permission.USER_MANAGE;
+        }
+        if (resource.equals("audit-log") || resource.equals("login-log")) {
+            return Permission.AUDIT_VIEW;
         }
         if (SAFE_METHODS.contains(method)) {
             return sub.equals("reminder-draft") ? Permission.REMINDER_SEND : null;

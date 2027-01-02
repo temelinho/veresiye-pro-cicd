@@ -78,7 +78,7 @@ MERGE INTO role (code, name, sort_order) KEY (code) VALUES
 MERGE INTO role_permission (role_code, permission) KEY (role_code, permission) VALUES
     ('ADMIN', 'CUSTOMER_EDIT'), ('ADMIN', 'CUSTOMER_DELETE'), ('ADMIN', 'ENTRY_ADD'), ('ADMIN', 'ENTRY_CANCEL'),
     ('ADMIN', 'REMINDER_SEND'), ('ADMIN', 'SHOP_EDIT'), ('ADMIN', 'USER_MANAGE'),
-    ('ADMIN', 'PRODUCT_EDIT'), ('OWNER', 'PRODUCT_EDIT'),
+    ('ADMIN', 'AUDIT_VIEW'), ('ADMIN', 'PRODUCT_EDIT'), ('OWNER', 'PRODUCT_EDIT'),
     ('OWNER', 'CUSTOMER_EDIT'), ('OWNER', 'CUSTOMER_DELETE'), ('OWNER', 'ENTRY_ADD'), ('OWNER', 'ENTRY_CANCEL'),
     ('OWNER', 'REMINDER_SEND'), ('OWNER', 'SHOP_EDIT'),
     ('CASHIER', 'ENTRY_ADD');
@@ -142,6 +142,25 @@ CREATE TABLE IF NOT EXISTS payment_promise (
     status      VARCHAR(10)   NOT NULL CHECK (status IN ('OPEN', 'KEPT', 'CANCELLED')),
     created_at  TIMESTAMP     NOT NULL,
     CONSTRAINT fk_promise_customer FOREIGN KEY (customer_id) REFERENCES customer (id) ON DELETE CASCADE
+);
+
+-- Başarılı değişiklikler ve giriş denemeleri (FR-24)
+CREATE TABLE IF NOT EXISTS audit_log (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username   VARCHAR(100) NOT NULL,
+    action     VARCHAR(30)  NOT NULL,
+    request    VARCHAR(300) NOT NULL,
+    detail     VARCHAR(300),
+    created_at TIMESTAMP    NOT NULL
+);
+
+-- username, kayıtlı bir kullanıcı adı yazılmadıysa boştur
+CREATE TABLE IF NOT EXISTS login_log (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username   VARCHAR(100),
+    api        BOOLEAN   NOT NULL,
+    success    BOOLEAN   NOT NULL,
+    created_at TIMESTAMP NOT NULL
 );
 
 -- Bu sütunlardan önce oluşturulmuş veritabanları için

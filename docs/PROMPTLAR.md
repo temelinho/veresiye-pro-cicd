@@ -612,3 +612,13 @@ Yeni kayıtlar en alta eklenir. Kaydın kendi commit'i, "Commit" satırındaki b
 - **Sonuç:** `payment_promise` tablosu, iki sayfa ve API eklendi; veritabanı 14 tablo oldu. Kurallar yerelde elle denendi;
   günü geçen söz, kaydın tarihi geçici veritabanında geriye alınarak denendi. Testleri henüz yazılmadı.
 - **Commit:** `feat: ödeme sözü eklendi (FR-23)`
+
+## 56 · İşlem ve giriş kaydı (FR-24)
+
+- **Tarih:** 2027-01-02 · **Model:** Claude Opus 5.6
+- **Prompt:** 55 numaralı kayıttaki istek:
+  > kalan işleri başla ve bitir
+- **Sonuç:** `audit_log` ve `login_log` tabloları, işlem kaydı sayfası ve API'si eklendi; veritabanı 16 tablo oldu. Yerelde
+  elle denendi: yalnızca başarılı işlemler yazıldı, parola kayda geçmedi, önceki sürümün veritabanı sorunsuz açıldı.
+  Aşama 9 için geriye FR-20 ile FR-24 arasındaki özelliklerin testleri kaldı.
+- **Commit:** `feat: işlem ve giriş kaydı eklendi (FR-24)`

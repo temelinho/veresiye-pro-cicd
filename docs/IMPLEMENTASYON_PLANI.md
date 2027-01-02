@@ -251,7 +251,7 @@ Hocanın ek şartları: en az 15 tablo ve farklı yetkileri olan en az 2-3 rol. 
 - [x] FR-21 · Ürünler ve kategoriler (`category`, `product`)
 - [x] FR-22 · Veresiye satış ve satış kalemleri (`sale`, `sale_item`), stok hareketi (`stock_movement`)
 - [x] FR-23 · Ödeme sözü (`payment_promise`)
-- [ ] İşlem ve giriş kaydı (`audit_log`, `login_log`)
+- [x] FR-24 · İşlem ve giriş kaydı (`audit_log`, `login_log`)
 - [ ] Yeni özelliklerin unit, integration ve sayfa başına Selenium testleri
 
 | Yetki | Yönetici | Esnaf | Kasiyer |
@@ -259,7 +259,7 @@ Hocanın ek şartları: en az 15 tablo ve farklı yetkileri olan en az 2-3 rol. 
 | Müşterileri ve hesapları görme, veresiye, tahsilat, satış ve ödeme sözü girme | ✔ | ✔ | ✔ |
 | Müşteri ekleme, düzenleme, silme; hareket iptali | ✔ | ✔ | - |
 | Borç hatırlatma, dükkân bilgileri, ürün, kategori ve stok yönetimi | ✔ | ✔ | - |
-| Kullanıcı yönetimi | ✔ | - | - |
+| Kullanıcı yönetimi, işlem ve giriş kayıtları | ✔ | - | - |
 
 **Bitiş ölçütü:** Veritabanında en az 15 kullanılan tablo var ve her rol yalnızca izin verilen işlemleri yapabiliyor.
 

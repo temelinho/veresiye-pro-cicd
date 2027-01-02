@@ -2,16 +2,26 @@ package com.veresiyepro.model;
 
 /** Rollere verilen yetkiler. Hangi rolün hangisine sahip olduğu role_permission tablosundadır. */
 public enum Permission {
-    /** Müşteri ekleme ve düzenleme. */
-    CUSTOMER_EDIT,
-    CUSTOMER_DELETE,
-    /** Veresiye ve tahsilat girme. */
-    ENTRY_ADD,
-    ENTRY_CANCEL,
+    CUSTOMER_EDIT("Müşteri ekleme, düzenleme"),
+    CUSTOMER_DELETE("Müşteri silme"),
+    ENTRY_ADD("Veresiye, tahsilat, satış, söz"),
+    ENTRY_CANCEL("Hareket iptali"),
     /** Borç hatırlatma ve hatırlatma metni. */
-    REMINDER_SEND,
-    SHOP_EDIT,
-    /** Ürün ve kategori ekleme, değiştirme. */
-    PRODUCT_EDIT,
-    USER_MANAGE
+    REMINDER_SEND("Borç hatırlatma"),
+    SHOP_EDIT("Dükkân bilgileri"),
+    /** Ürün, kategori ve stok. */
+    PRODUCT_EDIT("Ürün ve stok"),
+    USER_MANAGE("Kullanıcı yönetimi"),
+    /** İşlem ve giriş kayıtlarını görme. */
+    AUDIT_VIEW("Kayıtları görme");
+
+    private final String label;
+
+    Permission(String label) {
+        this.label = label;
+    }
+
+    public String getLabel() {
+        return label;
+    }
 }

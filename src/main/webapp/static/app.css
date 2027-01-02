@@ -226,3 +226,8 @@ label.check input { width: auto; }
 @media (max-width: 1000px) {
     .topbar { flex-wrap: wrap; }
 }
+.table-scroll { overflow-x: auto; }
+#action-table td, #login-table td { padding: 10px 8px; }
+#action-table .request { color: var(--muted); font-size: 13px; }
+#action-table .date, #login-table .date { white-space: nowrap; }
+#action-table .detail { min-width: 200px; overflow-wrap: break-word; }
